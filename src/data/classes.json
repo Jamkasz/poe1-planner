@@ -1,0 +1,185 @@
+[
+  {
+    "id": 1,
+    "key": "barbarian",
+    "name": "Barbarian",
+    "icon": "class-barbarian.png",
+    "endurancePerLevel": 16,
+    "healthMult": 6,
+    "accuracy": 25,
+    "deflection": 15,
+    "skillBonus": { "athletics": 2, "survival": 1 },
+    "pickNoun": "Ability",
+    "sub": null
+  },
+  {
+    "id": 2,
+    "key": "chanter",
+    "name": "Chanter",
+    "icon": "class-chanter.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 25,
+    "deflection": 25,
+    "skillBonus": { "lore": 2, "mechanics": 1 },
+    "pickNoun": "Invocation",
+    "sub": null
+  },
+  {
+    "id": 3,
+    "key": "cipher",
+    "name": "Cipher",
+    "icon": "class-cipher.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 25,
+    "deflection": 20,
+    "skillBonus": { "stealth": 1, "lore": 1, "mechanics": 1 },
+    "pickNoun": "Power",
+    "sub": null
+  },
+  {
+    "id": 4,
+    "key": "druid",
+    "name": "Druid",
+    "icon": "class-druid.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 20,
+    "deflection": 20,
+    "skillBonus": { "lore": 1, "survival": 2 },
+    "pickNoun": "Spell",
+    "sub": {
+      "label": "Spirit Form",
+      "options": [
+        { "id": 1, "name": "Bear", "playable": true },
+        { "id": 2, "name": "Boar", "playable": true },
+        { "id": 3, "name": "Cat", "playable": true },
+        { "id": 4, "name": "Stag", "playable": true },
+        { "id": 5, "name": "Wolf", "playable": true },
+        { "id": 6, "name": "Stelgaer", "playable": false }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "key": "fighter",
+    "name": "Fighter",
+    "icon": "class-fighter.png",
+    "endurancePerLevel": 14,
+    "healthMult": 5,
+    "accuracy": 30,
+    "deflection": 30,
+    "skillBonus": { "athletics": 1, "lore": 1, "survival": 1 },
+    "pickNoun": "Ability",
+    "sub": null
+  },
+  {
+    "id": 6,
+    "key": "monk",
+    "name": "Monk",
+    "icon": "class-monk.png",
+    "endurancePerLevel": 14,
+    "healthMult": 6,
+    "accuracy": 30,
+    "deflection": 25,
+    "skillBonus": { "stealth": 1, "athletics": 1, "survival": 1 },
+    "pickNoun": "Ability",
+    "sub": null
+  },
+  {
+    "id": 7,
+    "key": "paladin",
+    "name": "Paladin",
+    "icon": "class-paladin.png",
+    "endurancePerLevel": 14,
+    "healthMult": 5,
+    "accuracy": 25,
+    "deflection": 20,
+    "skillBonus": { "athletics": 2, "lore": 1 },
+    "pickNoun": "Ability",
+    "sub": {
+      "label": "Order",
+      "options": [
+        { "id": 1, "name": "Bleak Walkers", "playable": true },
+        { "id": 2, "name": "Darcozzi Paladini", "playable": true },
+        { "id": 3, "name": "Goldpact Knights", "playable": true },
+        { "id": 4, "name": "Kind Wayfarers", "playable": true },
+        { "id": 5, "name": "The Shieldbearers of St. Elcga", "playable": true },
+        { "id": 6, "name": "Frermàs mes Canc Suolias", "playable": false }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "key": "priest",
+    "name": "Priest",
+    "icon": "class-priest.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 20,
+    "deflection": 15,
+    "skillBonus": { "athletics": 1, "lore": 2 },
+    "pickNoun": "Spell",
+    "sub": {
+      "label": "Deity",
+      "options": [
+        { "id": 1, "name": "Berath", "playable": true },
+        { "id": 2, "name": "Eothas", "playable": true },
+        { "id": 3, "name": "Magran", "playable": true },
+        { "id": 4, "name": "Skaen", "playable": true },
+        { "id": 5, "name": "Wael", "playable": true }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "key": "ranger",
+    "name": "Ranger",
+    "icon": "class-ranger.png",
+    "endurancePerLevel": 12,
+    "healthMult": 5,
+    "accuracy": 30,
+    "deflection": 20,
+    "skillBonus": { "stealth": 1, "survival": 2 },
+    "pickNoun": "Ability",
+    "sub": {
+      "label": "Animal Companion",
+      "options": [
+        { "id": 1, "name": "Antelope", "playable": true },
+        { "id": 2, "name": "Bear", "playable": true },
+        { "id": 3, "name": "Boar", "playable": true },
+        { "id": 4, "name": "Lion", "playable": true },
+        { "id": 5, "name": "Stag", "playable": true },
+        { "id": 6, "name": "Wolf", "playable": true },
+        { "id": 7, "name": "Arctic Fox", "playable": false }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "key": "rogue",
+    "name": "Rogue",
+    "icon": "class-rogue.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 30,
+    "deflection": 15,
+    "skillBonus": { "stealth": 1, "mechanics": 2 },
+    "pickNoun": "Ability",
+    "sub": null
+  },
+  {
+    "id": 11,
+    "key": "wizard",
+    "name": "Wizard",
+    "icon": "class-wizard.png",
+    "endurancePerLevel": 12,
+    "healthMult": 4,
+    "accuracy": 20,
+    "deflection": 10,
+    "skillBonus": { "lore": 2, "mechanics": 1 },
+    "pickNoun": "Spell",
+    "sub": null
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "name": "Human",
+    "group": "Human",
+    "playable": true,
+    "attrBonus": { "mig": 1, "res": 1 },
+    "abilityName": "Fighting Spirit",
+    "abilityText": "Once per encounter, 5 seconds after being reduced below 50% Endurance, the character temporarily gains bonuses to Accuracy and damage.",
+    "icon": "race-human.png"
+  },
+  {
+    "id": 2,
+    "name": "Wood Elf",
+    "group": "Elf",
+    "playable": true,
+    "attrBonus": { "dex": 1, "per": 1 },
+    "abilityName": "Distant Advantage",
+    "abilityText": "Grants +5 Accuracy, Deflection, and Reflex against distant enemies (4m or further).",
+    "icon": "race-wood-elf.png"
+  },
+  {
+    "id": 3,
+    "name": "Pale Elf",
+    "group": "Elf",
+    "playable": true,
+    "attrBonus": { "dex": 1, "per": 1 },
+    "abilityName": "Elemental Endurance",
+    "abilityText": "Grants +10 Burn and Freeze Damage Reduction.",
+    "icon": "race-pale-elf.png"
+  },
+  {
+    "id": 4,
+    "name": "Mountain Dwarf",
+    "group": "Dwarf",
+    "playable": true,
+    "attrBonus": { "mig": 2, "con": 1, "dex": -1 },
+    "abilityName": "Hale and Hardy",
+    "abilityText": "Grants a bonus to defense against Poison and Disease attacks.",
+    "icon": "race-mountain-dwarf.png"
+  },
+  {
+    "id": 5,
+    "name": "Boreal Dwarf",
+    "group": "Dwarf",
+    "playable": true,
+    "attrBonus": { "mig": 2, "con": 1, "dex": -1 },
+    "abilityName": "Hunter's Instincts",
+    "abilityText": "Grants +15 Accuracy against creatures of the Wilder or Primordial types.",
+    "icon": "race-boreal-dwarf.png"
+  },
+  {
+    "id": 6,
+    "name": "Coastal Aumaua",
+    "group": "Aumaua",
+    "playable": true,
+    "attrBonus": { "mig": 2 },
+    "abilityName": "Towering Physique",
+    "abilityText": "Grants bonuses to defense against Prone and Stun effects.",
+    "icon": "race-coastal-aumaua.png"
+  },
+  {
+    "id": 7,
+    "name": "Island Aumaua",
+    "group": "Aumaua",
+    "playable": true,
+    "attrBonus": { "mig": 2 },
+    "abilityName": "Armed to the Teeth",
+    "abilityText": "Grants an additional weapon set.",
+    "icon": "race-island-aumaua.png"
+  },
+  {
+    "id": 8,
+    "name": "Hearth Orlan",
+    "group": "Orlan",
+    "playable": true,
+    "attrBonus": { "mig": -1, "per": 2, "res": 1 },
+    "abilityName": "Minor Threat",
+    "abilityText": "Converts 10% of Hits to Crits when attacking the same enemy as an ally.",
+    "icon": "race-hearth-orlan.png"
+  },
+  {
+    "id": 9,
+    "name": "Wild Orlan",
+    "group": "Orlan",
+    "playable": true,
+    "attrBonus": { "mig": -1, "per": 2, "res": 1 },
+    "abilityName": "Defiant Resolve",
+    "abilityText": "Grants +10 to all Defenses for 10 seconds when targeted by a Will attack.",
+    "icon": "race-wild-orlan.png"
+  },
+  {
+    "id": 10,
+    "name": "Death Godlike",
+    "group": "Godlike",
+    "playable": true,
+    "attrBonus": { "dex": 1, "int": 1 },
+    "abilityName": "Death's Usher",
+    "abilityText": "Deals 1.2x damage against enemies with low Endurance.",
+    "icon": "race-death-godlike.png"
+  },
+  {
+    "id": 11,
+    "name": "Fire Godlike",
+    "group": "Godlike",
+    "playable": true,
+    "attrBonus": { "dex": 1, "int": 1 },
+    "abilityName": "Battle-Forged",
+    "abilityText": "While below 50% Endurance, grants +4 Damage Reduction and deals 2 burn damage to attackers.",
+    "icon": "race-fire-godlike.png"
+  },
+  {
+    "id": 12,
+    "name": "Nature Godlike",
+    "group": "Godlike",
+    "playable": true,
+    "attrBonus": { "dex": 1, "int": 1 },
+    "abilityName": "Wellspring of Life",
+    "abilityText": "Grants +3 Might, +2 Constitution, and +2 Dexterity while under 50% Endurance.",
+    "icon": "race-nature-godlike.png"
+  },
+  {
+    "id": 13,
+    "name": "Moon Godlike",
+    "group": "Godlike",
+    "playable": true,
+    "attrBonus": { "dex": 1, "int": 1 },
+    "abilityName": "Silver Tide",
+    "abilityText": "While below 75%, 50%, or 25% Endurance, heals nearby allies for 20 base Endurance.",
+    "icon": "race-moon-godlike.png"
+  },
+  {
+    "id": 14,
+    "name": "Avian Godlike",
+    "group": "Godlike",
+    "playable": false,
+    "attrBonus": { "dex": 1, "int": 1 },
+    "abilityName": "Elusive Quarry",
+    "abilityText": "Grants +10 Deflection against ranged attacks and bonuses to Defense and Perception while Endurance is below 50%.",
+    "icon": "race-avian-godlike.png"
+  }
+]

@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, test } from 'vitest';
+import App from './App';
+import { DATA } from '../data';
+
+function setup() {
+  const user = userEvent.setup();
+  render(<App />);
+  return user;
+}
+
+describe('CharacterPanel', () => {
+  test("shows 'Points: 15' and decreases to 14 when Might is increased; Might total shows 12 for a Human", async () => {
+    const user = setup();
+
+    expect(screen.getByText('Points: 15')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Increase MIG' }));
+
+    expect(screen.getByText('Points: 14')).toBeInTheDocument();
+
+    const row = document.querySelector('[data-attr="mig"]');
+    expect(row).not.toBeNull();
+    expect(within(row as HTMLElement).getByText('12')).toBeInTheDocument();
+  });
+
+  test('changing culture to The Living Lands changes the background options and keeps a valid background selected', async () => {
+    const user = setup();
+
+    const background = screen.getByLabelText('Background') as HTMLSelectElement;
+    const before = Array.from(background.options).map((option) => option.value);
+
+    const livingLands = DATA.cultures.find((culture) => culture.name === 'The Living Lands');
+    expect(livingLands).toBeDefined();
+    await user.selectOptions(screen.getByLabelText('Culture'), String(livingLands!.id));
+
+    const after = screen.getByLabelText('Background') as HTMLSelectElement;
+    expect(livingLands!.backgroundIds).toContain(Number(after.value));
+    expect(Array.from(after.options).map((option) => option.value)).not.toEqual(before);
+  });
+
+  test('selecting class Paladin shows an Order select with 5 options; selecting Fighter hides it', async () => {
+    const user = setup();
+
+    const paladin = DATA.classes.find((klass) => klass.key === 'paladin');
+    const fighter = DATA.classes.find((klass) => klass.key === 'fighter');
+    expect(paladin).toBeDefined();
+    expect(fighter).toBeDefined();
+
+    await user.selectOptions(screen.getByLabelText('Class'), String(paladin!.id));
+
+    const order = screen.getByLabelText('Order') as HTMLSelectElement;
+    expect(order.options.length).toBe(5);
+
+    await user.selectOptions(screen.getByLabelText('Class'), String(fighter!.id));
+
+    expect(screen.queryByLabelText('Order')).not.toBeInTheDocument();
+  });
+
+  test('endurance for a new Barbarian at level 1 reads 48', () => {
+    setup();
+
+    const region = screen.getByRole('region', { name: 'Stats at level 1' });
+    expect(within(region).getByText('48')).toBeInTheDocument();
+  });
+
+  test('the name input rejects more than 32 characters', async () => {
+    const user = setup();
+
+    const name = screen.getByLabelText('Name') as HTMLInputElement;
+    await user.type(name, 'a'.repeat(40));
+
+    expect(name.value).toHaveLength(32);
+  });
+
+  test("focusing the Race select shows that race's ability name in the detail panel", () => {
+    setup();
+
+    fireEvent.focus(screen.getByLabelText('Race'));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByText('Fighting Spirit')).toBeInTheDocument();
+  });
+});

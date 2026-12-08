@@ -1,0 +1,34 @@
+:root {
+  /* Base tokens — exact values from docs/mockups/mockup.css / docs/plan.md.
+     --ink-dim was darkened from #5f523d to #4a3f2e to reach 4.5:1 on --parchment-dark. */
+  --bg: #0d1214; --stone: #2c2f31; --stone-hi: #54585a; --stone-lo: #1a1c1e; --stone-edge: #0a0c0d;
+  --silver: #cfd1cd; --silver-lo: #9a9e9c; --light: #dcd8cc; --light-dim: #9c9a90;
+  --parchment: #d6caaa; --parchment-dark: #bfb18d; --rule: #86775a;
+  --ink: #2a2118; --ink-dim: #4a3f2e; --red: #7a1c12;
+  --font: 'EB Garamond', Georgia, serif; --gap: 14px;
+
+  /* Derived tokens covering every other colour literal in docs/mockups/mockup.css. */
+  --backdrop-hi: #1f2e33;
+  --backdrop-mid: #121a1d;
+  --button-glow: #7a7e80;
+  --white: #fff;
+  --input-fill: #efe6cc88;
+  --header-top: #3b3f41;
+  --header-edge: #5c6062;
+  --shadow-soft: #0009;
+  --slot-empty: #1a1f2199;
+  --panel-glow: #6b5a3655;
+  --panel-shadow: #0008;
+  --tab-top: #45494b;
+  --rule-faint: #86775a66;
+  --gold: #e6c46a;
+  --hover-fill: #2a211814;
+  --hover-border: #86775a88;
+  --icon-top: #3a3d3f;
+  --icon-bottom: #17191a;
+  --icon-inner: #6a6e70;
+  --selected-fill: #7a1c121f;
+  --shadow-deep: #000c;
+  --icon-empty: #2a211822;
+  --veil: #000a;
+}

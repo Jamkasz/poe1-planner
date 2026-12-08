@@ -1,0 +1,47 @@
+[
+  {
+    "key": "mig",
+    "name": "Might",
+    "abbr": "MIG",
+    "effects": [{ "amount": 3, "unit": "%", "label": "Damage and Healing" }]
+  },
+  {
+    "key": "con",
+    "name": "Constitution",
+    "abbr": "CON",
+    "effects": [{ "amount": 5, "unit": "%", "label": "Endurance and Health" }]
+  },
+  {
+    "key": "dex",
+    "name": "Dexterity",
+    "abbr": "DEX",
+    "effects": [{ "amount": 3, "unit": "%", "label": "Action Speed" }]
+  },
+  {
+    "key": "per",
+    "name": "Perception",
+    "abbr": "PER",
+    "effects": [
+      { "amount": 1, "unit": "", "label": "Accuracy" },
+      { "amount": 3, "unit": "", "label": "Interrupt" }
+    ]
+  },
+  {
+    "key": "int",
+    "name": "Intellect",
+    "abbr": "INT",
+    "effects": [
+      { "amount": 6, "unit": "%", "label": "Area of Effect" },
+      { "amount": 5, "unit": "%", "label": "Duration" }
+    ]
+  },
+  {
+    "key": "res",
+    "name": "Resolve",
+    "abbr": "RES",
+    "effects": [
+      { "amount": 1, "unit": "", "label": "Deflection" },
+      { "amount": 3, "unit": "", "label": "Concentration" }
+    ]
+  }
+]

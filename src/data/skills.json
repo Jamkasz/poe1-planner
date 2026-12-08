@@ -1,0 +1,7 @@
+[
+  { "key": "stealth", "name": "Stealth" },
+  { "key": "athletics", "name": "Athletics" },
+  { "key": "lore", "name": "Lore" },
+  { "key": "mechanics", "name": "Mechanics" },
+  { "key": "survival", "name": "Survival" }
+]
