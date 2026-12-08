@@ -61,7 +61,7 @@ Each has an id so the implementation plan can reference it.
 - **F14 Downstream validity.** If a change makes a later pick illegal (for example removing an ability a later talent requires), that later pick is removed and the user is told which picks were removed.
 - **F15 Derived stats per level.** Endurance, Health, Accuracy, Deflection, Fortitude, Reflex, Will, computed for the selected level from class, level and attribute totals only (no talents, no gear).
 - **F16 Build summary.** A read-only list of every level with what was chosen at it (abilities, phrases, talents, skill increases). Clicking a level selects it.
-- **F17 Detail panel.** Hovering or focusing any ability, talent, phrase, race, class or background shows its icon, name, activation or usage, effects and description in a parchment panel. Each has a link to its wiki page.
+- **F17 Detail panel.** Hovering or focusing any ability, talent, phrase, race, class or background shows its icon, name, activation or usage, effects and description in a parchment panel. Each has a link to its wiki page. On phones the same details open inline under the tapped row instead.
 
 ### Party
 
@@ -111,13 +111,20 @@ Each has an id so the implementation plan can reference it.
 
 ## 6. Look and feel
 
-Recreate the game's character-creation screen with CSS only. No textures or fonts taken from the game.
+Recreate the game's character-creation screen with CSS only: parchment panels with dark ink text inside dark stone frames, on a dark blue-grey backdrop. No textures or fonts taken from the game.
 
-- **Palette:** near-black warm brown background; panels in aged parchment; borders and dividers in dull bronze/gold; selected items in a brighter gold; unavailable items dimmed.
-- **Type:** an open-license serif with small-caps headings (for example Cinzel for headings, EB Garamond for body), bundled with the site.
-- **Frames:** double-line bronze borders with notched corners, drawn in CSS.
-- **Icons:** the game's square ability icons, 40 px, in a bronze frame; a gold frame when picked.
-- **Controls:** no native-looking buttons or selects; plus/minus steppers styled like the game's attribute arrows.
+**The approved mockups in `docs/mockups/` are the visual specification** (`main-party.html`, `caster.html`, `companion.html`, `equipment.html`, styled by `mockup.css`). They were reviewed at desktop and phone width and signed off before implementation. The points below summarise them.
+
+- **Palette:** parchment panels (`#d6caaa` to `#bfb18d`) with near-black brown ink; dark stone frames and header tabs; pewter buttons that turn light silver when selected; dark red for bonuses, effects and counters; unavailable controls faded.
+- **Type:** one open-license book serif (EB Garamond) in normal case, bundled with the site. Bold for headings and totals. No all-caps display font.
+- **Frames:** a thick stone border with a thin inner rule, and a stone header tab across the top of each panel.
+- **Icons:** the game's square ability icons, 40 px, in a dark stone square; a dark red ring when picked.
+- **Controls:** stone-style buttons and plus/minus steppers; selects and inputs sit on the parchment with a thin rule border.
+- **Detail box:** parchment, bold title with a rule, description with a drop cap, effect lines in dark red.
+- **Pick lists:** two columns of rows (icon, name, one effect line, Pick button) in a fixed order; rows never jump when picked.
+- **Single mode:** the party bar is replaced by one "Character" dropdown.
+- **Equipment (phase 2):** a "Levels / Equipment" tab pair above the middle column; gear slots are labelled rows (icon, slot, item name, one effect line), not a bare paper-doll.
+- **Phone (below 720 px):** one column in the order party bar, character, level, summary. The detail box is hidden; tapping a row shows its details inline directly under it.
 
 Desktop layout (three columns under a party bar):
 
