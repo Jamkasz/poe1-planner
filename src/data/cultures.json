@@ -2,6 +2,7 @@
   {
     "id": 1,
     "name": "Aedyr",
+    "description": "The Aedyr Empire is currently the largest and most powerful force in this part of the world. It is centered around the Equator and has a tropical climate. Though the empire has colonies in numerous areas of the world, Greater Aedyr is at its heart and houses the majority of its human and elven nations.",
     "playable": true,
     "attrBonus": { "res": 1 },
     "backgroundIds": [1, 3, 4, 5, 6, 10, 11, 12, 13, 20]
@@ -9,6 +10,7 @@
   {
     "id": 2,
     "name": "Deadfire Archipelago",
+    "description": "Consisting of the nation of Naasitaq, dozens of aumaua settlements, and hundreds of lawless, pirate-infested islands that stretch along the southern sea, Deadfire is home to boreal dwarves, aumaua, and a mixed variety of other races. Deadfire Archipelago is the \"last stop\" for anyone headed east - a multitude of monstrous sea creatures infest the ocean beyond, making travel virtually impossible.",
     "playable": true,
     "attrBonus": { "dex": 1 },
     "backgroundIds": [1, 6, 7, 10, 11, 12, 13, 17, 20]
@@ -16,6 +18,7 @@
   {
     "id": 3,
     "name": "Ixamitl Plains",
+    "description": "Located to the northeast of Eir Glanfath, the Ixamitl Plains are a large expanse of fertile savannas that are extensively farmed by human and orlan residents. The Ixamitl culture is one of the oldest in the world, though one of the least imperialistic, having spread out little over the past several thousand years.",
     "playable": true,
     "attrBonus": { "res": 1 },
     "backgroundIds": [1, 5, 6, 10, 11, 12, 13, 16, 18]
@@ -23,6 +26,7 @@
   {
     "id": 4,
     "name": "Old Vailia",
+    "description": "Once the crown jewel of the southern seas, Old Vailia is now the crumbled remnants of an empire of warring merchant nations. Counting many humans and dwarves among their ranks, the Old Vailian countries are still forces to be reckoned with and are proud of their rich cultural heritage.",
     "playable": true,
     "attrBonus": { "int": 1 },
     "backgroundIds": [1, 2, 4, 5, 6, 10, 11, 12, 13, 20]
@@ -30,6 +34,7 @@
   {
     "id": 5,
     "name": "Rauatai",
+    "description": "Dominated by the aumaua nation of Rauatai, the gulf itself is host to a number of nations, most of them aumaua, orlan, and dwarven. Though these countries are relatively young, they are some of the most advanced colonial settlements in the east. The gulf is a land of riches and resources for those who can take them, though the entire coast is often pummeled by violent storms.",
     "playable": true,
     "attrBonus": { "con": 1 },
     "backgroundIds": [1, 5, 6, 10, 11, 12, 13, 18, 20]
@@ -37,6 +42,7 @@
   {
     "id": 6,
     "name": "The Living Lands",
+    "description": "The Living Lands is the mountainous region of a large northern island renowned for its diversity of plant and animal life. Its weather is unpredictable and its ecosystems vary dramatically from valley to valley. The Living Lands are home to an assortment of races in a variety of colonial and independent settlements.",
     "playable": true,
     "attrBonus": { "mig": 1 },
     "backgroundIds": [4, 6, 7, 10, 11, 12, 13, 19]
@@ -44,6 +50,7 @@
   {
     "id": 7,
     "name": "The White that Wends",
+    "description": "A large, cracked southern expanse of polar ice, the White that Wends is home to pale elves and small colonies of daring explorers, outcasts, and adventurers. While virtually no plant life grows in the White, it is home to many hardy species of dangerous animals that forage from the sea or prey upon each other to survive.",
     "playable": true,
     "attrBonus": { "per": 1 },
     "backgroundIds": [1, 6, 7, 10, 11, 13, 15]
@@ -51,6 +58,7 @@
   {
     "id": 8,
     "name": "The Dyrwood",
+    "description": "A colonial nation founded by settlers from the Aedyr Empire. Following a series of conflicts with Aedyr, the territory became independent in 2672 AI, and is now ruled by a duc, who is elected by seven erls that oversee its erldoms.",
     "playable": false,
     "attrBonus": { "res": 1 },
     "backgroundIds": [1, 6, 10, 11, 12, 13]
@@ -58,6 +66,7 @@
   {
     "id": 9,
     "name": "Eir Glanfath",
+    "description": "A territory comprised of the forest southeast of the Bael River, populated indigenously by a group of loosely affiliated tribes collectively known as Glanfathans, and governed by a council of its six most powerful tribes. Eir Glanfath is home to a large number of ruined Engwithan sites, which Glanfathans hold sacred. The ruins have been at the center of a number of large-scale conflicts with Dyrwoodan colonists, whose settlements often encroach on Glanfathan territory and who frequently seek to plunder the ruins for their relics.",
     "playable": false,
     "attrBonus": { "con": 1 },
     "backgroundIds": [1, 6, 10, 11, 12, 13]
@@ -65,6 +74,7 @@
   {
     "id": 10,
     "name": "Naasitaq",
+    "description": "Naasitaq is a remote southern island nation, located in the Deadfire Archipelago. Many boreal dwarves and aumaua share the rocky tundra and snow-covered forests with far-roaming caravan elves who drift near the shoreline. Naasitaq is the biggest and most stable nation around. Various nations and empires fight over the islands, to the east of which are sea monsters that invariably annihilate any ships that attempt to go exploring (many of them dwarven).",
     "playable": false,
     "attrBonus": { "per": 1 },
     "backgroundIds": [1, 6, 10, 11, 12, 13]
@@ -72,6 +82,7 @@
   {
     "id": 11,
     "name": "The Vailian Republics",
+    "description": "A mercantile power and former colony of a larger, more ancient nation, Old Vailia. The Republics lie to the south of Dyrwood and Eir Glanfath, and are ruled by a duc elected by the \"consuagli asegia,\" a council of 14 ducs, including its five most prominent, the \"ducs bels.\"",
     "playable": false,
     "attrBonus": { "int": 1 },
     "backgroundIds": [1, 6, 10, 11, 12, 13]

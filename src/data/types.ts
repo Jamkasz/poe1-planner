@@ -42,6 +42,7 @@ export interface Background {
 export interface Culture {
   id: number;
   name: string;
+  description: string;
   playable: boolean;
   attrBonus: Partial<Record<AttrKey, number>>;
   backgroundIds: number[];

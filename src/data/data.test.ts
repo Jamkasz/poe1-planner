@@ -57,6 +57,12 @@ describe('races and cultures', () => {
   test('there are 7 playable cultures', () => {
     expect(DATA.cultures.filter((culture) => culture.playable)).toHaveLength(7);
   });
+
+  test('every culture has a non-empty description', () => {
+    for (const culture of DATA.cultures) {
+      expect(culture.description.trim().length).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('backgrounds', () => {

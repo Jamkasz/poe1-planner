@@ -64,7 +64,7 @@ function cultureInspectable(culture: Culture): Inspectable {
     icon: '',
     name: culture.name,
     lines: attributeBonusLines(culture.attrBonus),
-    description: '',
+    description: culture.description,
     wiki: null,
   };
 }

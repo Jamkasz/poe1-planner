@@ -92,5 +92,6 @@ describe('CharacterPanel', () => {
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText('Aedyr')).toBeInTheDocument();
     expect(within(details).getByText('+1 Resolve')).toBeInTheDocument();
+    expect(within(details).getByText(/largest and most powerful force/)).toBeInTheDocument();
   });
 });
