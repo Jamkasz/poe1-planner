@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
-import type { Background, ClassDef, Race, SkillKey } from '../data/types';
+import type { AttrKey, Background, ClassDef, Culture, Race, SkillKey } from '../data/types';
 import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rules/attrs';
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
@@ -19,8 +19,8 @@ function signed(value: number): string {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
-function raceBonusLines(race: Race): string[] {
-  return Object.entries(race.attrBonus).map(([key, value]) => {
+function attributeBonusLines(bonus: Partial<Record<AttrKey, number>>): string[] {
+  return Object.entries(bonus).map(([key, value]) => {
     const attribute = DATA.attributes.find((item) => item.key === key);
     return `${signed(value ?? 0)} ${attribute?.name ?? key}`;
   });
@@ -37,7 +37,7 @@ function raceInspectable(race: Race): Inspectable {
   return {
     icon: race.icon,
     name: race.name,
-    lines: [race.abilityName, ...raceBonusLines(race)],
+    lines: [race.abilityName, ...attributeBonusLines(race.attrBonus)],
     description: race.abilityText,
     wiki: null,
   };
@@ -54,6 +54,16 @@ function classInspectable(klass: ClassDef): Inspectable {
       `Deflection: ${klass.deflection}`,
       ...skillLines(klass.skillBonus),
     ],
+    description: '',
+    wiki: null,
+  };
+}
+
+function cultureInspectable(culture: Culture): Inspectable {
+  return {
+    icon: '',
+    name: culture.name,
+    lines: attributeBonusLines(culture.attrBonus),
     description: '',
     wiki: null,
   };
@@ -154,7 +164,18 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           <select
             id="character-culture"
             value={character.cultureId}
-            onChange={(event) => dispatch({ type: 'setCulture', cultureId: Number(event.target.value) })}
+            onMouseEnter={() => {
+              if (culture) inspect(cultureInspectable(culture));
+            }}
+            onFocus={() => {
+              if (culture) inspect(cultureInspectable(culture));
+            }}
+            onChange={(event) => {
+              const cultureId = Number(event.target.value);
+              dispatch({ type: 'setCulture', cultureId });
+              const next = DATA.cultures.find((item) => item.id === cultureId);
+              if (next) inspect(cultureInspectable(next));
+            }}
           >
             {DATA.cultures
               .filter((item) => item.playable)

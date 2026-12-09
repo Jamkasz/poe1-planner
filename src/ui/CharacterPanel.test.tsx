@@ -83,4 +83,14 @@ describe('CharacterPanel', () => {
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText('Fighting Spirit')).toBeInTheDocument();
   });
+
+  test('focusing the Culture select shows its attribute bonus in the detail panel', () => {
+    setup();
+
+    fireEvent.focus(screen.getByLabelText('Culture'));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByText('Aedyr')).toBeInTheDocument();
+    expect(within(details).getByText('+1 Resolve')).toBeInTheDocument();
+  });
 });
