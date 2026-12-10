@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { AttrKey, Background, ClassDef, Culture, Race, SkillKey } from '../data/types';
@@ -83,17 +83,36 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
   const [inspected, setInspected] = useState<Inspectable | null>(null);
   const character = state.build.slots[state.build.active];
 
+  const inspect = useCallback(
+    (item: Inspectable) => {
+      setInspected(item);
+      onInspect(item);
+    },
+    [onInspect],
+  );
+
+  const race = DATA.races.find((item) => item.id === character?.raceId);
+  const culture = DATA.cultures.find((item) => item.id === character?.cultureId);
+  const background = DATA.backgrounds.find((item) => item.id === character?.backgroundId);
+  const klass = DATA.classes.find((item) => item.id === character?.classId);
+
+  const previousSelection = useRef<string | null>(null);
+
+  useEffect(() => {
+    const key = [race?.id, culture?.id, background?.id, klass?.id].join('|');
+    const previousKey = previousSelection.current;
+    if (previousKey === key) return;
+    previousSelection.current = key;
+    if (previousKey === null) return;
+
+    const previous = previousKey.split('|').map(Number);
+    if (race && previous[0] !== race.id) inspect(raceInspectable(race));
+    else if (culture && previous[1] !== culture.id) inspect(cultureInspectable(culture));
+    else if (background && previous[2] !== background.id) inspect(backgroundInspectable(background));
+    else if (klass && previous[3] !== klass.id) inspect(classInspectable(klass));
+  }, [race, culture, background, klass, inspect]);
+
   if (!character) return null;
-
-  const inspect = (item: Inspectable) => {
-    setInspected(item);
-    onInspect(item);
-  };
-
-  const race = DATA.races.find((item) => item.id === character.raceId);
-  const culture = DATA.cultures.find((item) => item.id === character.cultureId);
-  const background = DATA.backgrounds.find((item) => item.id === character.backgroundId);
-  const klass = DATA.classes.find((item) => item.id === character.classId);
 
   const raceGroups = new Map<string, Race[]>();
   for (const item of DATA.races) {
@@ -106,6 +125,20 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
   const backgrounds = (culture?.backgroundIds ?? [])
     .map((id) => DATA.backgrounds.find((item) => item.id === id))
     .filter((item): item is Background => item !== undefined);
+
+  const backgroundNames = backgrounds
+    .slice(0, 3)
+    .map((item) => item.name)
+    .join(', ');
+  const racePreview = race ? `${attributeBonusLines(race.attrBonus).join(', ')} · ${race.abilityName}` : '';
+  const culturePreview = culture
+    ? `${attributeBonusLines(culture.attrBonus).join(', ')} · Backgrounds: ${backgroundNames}`
+    : '';
+  const backgroundPreview = background ? skillLines(background.skillBonus).join(', ') : '';
+  const classSummary = klass
+    ? `Accuracy ${klass.accuracy} · Deflection ${klass.deflection} · Endurance ${klass.endurancePerLevel}/level`
+    : '';
+  const classSkills = klass ? skillLines(klass.skillBonus).join(', ') : '';
 
   const stats = derivedStats(character, state.level);
   const statRows: [string, number][] = [
@@ -143,10 +176,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               if (race) inspect(raceInspectable(race));
             }}
             onChange={(event) => {
-              const raceId = Number(event.target.value);
-              dispatch({ type: 'setRace', raceId });
-              const next = DATA.races.find((item) => item.id === raceId);
-              if (next) inspect(raceInspectable(next));
+              dispatch({ type: 'setRace', raceId: Number(event.target.value) });
             }}
           >
             {[...raceGroups.entries()].map(([group, list]) => (
@@ -159,6 +189,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </optgroup>
             ))}
           </select>
+          {race ? (
+            <p className="preview-line" data-preview="race">
+              {racePreview}
+            </p>
+          ) : null}
 
           <label htmlFor="character-culture">Culture</label>
           <select
@@ -171,10 +206,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               if (culture) inspect(cultureInspectable(culture));
             }}
             onChange={(event) => {
-              const cultureId = Number(event.target.value);
-              dispatch({ type: 'setCulture', cultureId });
-              const next = DATA.cultures.find((item) => item.id === cultureId);
-              if (next) inspect(cultureInspectable(next));
+              dispatch({ type: 'setCulture', cultureId: Number(event.target.value) });
             }}
           >
             {DATA.cultures
@@ -185,6 +217,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
                 </option>
               ))}
           </select>
+          {culture ? (
+            <p className="preview-line" data-preview="culture">
+              {culturePreview}
+            </p>
+          ) : null}
 
           <label htmlFor="character-background">Background</label>
           <select
@@ -197,10 +234,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               if (background) inspect(backgroundInspectable(background));
             }}
             onChange={(event) => {
-              const backgroundId = Number(event.target.value);
-              dispatch({ type: 'setBackground', backgroundId });
-              const next = DATA.backgrounds.find((item) => item.id === backgroundId);
-              if (next) inspect(backgroundInspectable(next));
+              dispatch({ type: 'setBackground', backgroundId: Number(event.target.value) });
             }}
           >
             {backgrounds.map((item) => (
@@ -209,6 +243,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </option>
             ))}
           </select>
+          {background ? (
+            <p className="preview-line" data-preview="background">
+              {backgroundPreview}
+            </p>
+          ) : null}
 
           <label htmlFor="character-class">Class</label>
           <select
@@ -221,10 +260,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               if (klass) inspect(classInspectable(klass));
             }}
             onChange={(event) => {
-              const classId = Number(event.target.value);
-              dispatch({ type: 'setClass', classId });
-              const next = DATA.classes.find((item) => item.id === classId);
-              if (next) inspect(classInspectable(next));
+              dispatch({ type: 'setClass', classId: Number(event.target.value) });
             }}
           >
             {DATA.classes.map((item) => (
@@ -233,6 +269,13 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </option>
             ))}
           </select>
+          {klass ? (
+            <p className="preview-line" data-preview="class">
+              {classSummary}
+              <br />
+              Skills: {classSkills}
+            </p>
+          ) : null}
 
           {klass && klass.sub ? (
             <>

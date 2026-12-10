@@ -118,4 +118,75 @@ describe('CharacterPanel', () => {
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText(klass!.description)).toBeInTheDocument();
   });
+
+  test('changing the Race select leaves the detail panel on the new race', async () => {
+    const user = setup();
+    const target = DATA.races.filter((item) => item.playable)[1];
+    expect(target).toBeDefined();
+
+    await user.selectOptions(screen.getByLabelText('Race'), String(target.id));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: target.name })).toBeInTheDocument();
+  });
+
+  test('changing the Culture select leaves the detail panel on the new culture', async () => {
+    const user = setup();
+    const target = DATA.cultures.find((item) => item.name === 'The Living Lands');
+    expect(target).toBeDefined();
+
+    await user.selectOptions(screen.getByLabelText('Culture'), String(target!.id));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
+  });
+
+  test('changing the Background select leaves the detail panel on the new background', async () => {
+    const user = setup();
+    const target = DATA.backgrounds.find((item) => item.name === 'Hunter');
+    expect(target).toBeDefined();
+
+    await user.selectOptions(screen.getByLabelText('Background'), String(target!.id));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
+    expect(within(details).getByText(target!.description)).toBeInTheDocument();
+  });
+
+  test('changing the Class select leaves the detail panel on the new class', async () => {
+    const user = setup();
+    const target = DATA.classes.find((item) => item.key === 'monk');
+    expect(target).toBeDefined();
+
+    await user.selectOptions(screen.getByLabelText('Class'), String(target!.id));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
+    expect(within(details).getByText(target!.description)).toBeInTheDocument();
+  });
+
+  test('each select shows a compact preview line for the current choice', () => {
+    setup();
+
+    expect(document.querySelector('[data-preview="race"]')).toHaveTextContent(
+      '+1 Might, +1 Resolve · Fighting Spirit',
+    );
+    expect(document.querySelector('[data-preview="culture"]')).toHaveTextContent(
+      '+1 Resolve · Backgrounds: Aristocrat, Clergy, Colonist',
+    );
+    expect(document.querySelector('[data-preview="background"]')).toHaveTextContent('+2 Lore');
+    const classLine = document.querySelector('[data-preview="class"]');
+    expect(classLine).toHaveTextContent('Accuracy 25 · Deflection 15 · Endurance 16/level');
+    expect(classLine).toHaveTextContent('Skills: +2 Athletics, +1 Survival');
+  });
+
+  test('preview lines follow a changed class choice', async () => {
+    const user = setup();
+
+    await user.selectOptions(screen.getByLabelText('Class'), '6');
+
+    const classLine = document.querySelector('[data-preview="class"]');
+    expect(classLine).toHaveTextContent('Accuracy 30 · Deflection 25 · Endurance 14/level');
+    expect(classLine).toHaveTextContent('Skills: +1 Stealth, +1 Athletics, +1 Survival');
+  });
 });
