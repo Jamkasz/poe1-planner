@@ -94,4 +94,28 @@ describe('CharacterPanel', () => {
     expect(within(details).getByText('+1 Resolve')).toBeInTheDocument();
     expect(within(details).getByText(/largest and most powerful force/)).toBeInTheDocument();
   });
+
+  test("focusing the Background select shows that background's description in the detail panel", () => {
+    setup();
+
+    const select = screen.getByLabelText('Background') as HTMLSelectElement;
+    fireEvent.focus(select);
+    const background = DATA.backgrounds.find((item) => item.id === Number(select.value));
+    expect(background).toBeDefined();
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByText(background!.description)).toBeInTheDocument();
+  });
+
+  test("focusing the Class select shows that class's description in the detail panel", () => {
+    setup();
+
+    const select = screen.getByLabelText('Class') as HTMLSelectElement;
+    fireEvent.focus(select);
+    const klass = DATA.classes.find((item) => item.id === Number(select.value));
+    expect(klass).toBeDefined();
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByText(klass!.description)).toBeInTheDocument();
+  });
 });

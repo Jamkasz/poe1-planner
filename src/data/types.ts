@@ -37,6 +37,7 @@ export interface Race {
 export interface Background {
   id: number;
   name: string;
+  description: string;
   skillBonus: Partial<Record<SkillKey, number>>;
 }
 export interface Culture {
@@ -56,6 +57,7 @@ export interface ClassDef {
   id: number;
   key: ClassKey;
   name: string;
+  description: string;
   icon: string;
   endurancePerLevel: number;
   healthMult: number;

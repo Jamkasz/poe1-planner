@@ -5,6 +5,16 @@ function expectUniqueIds(list: { id: number }[]): void {
   expect(new Set(ids).size).toBe(ids.length);
 }
 
+const WIKI_MARKUP = /\[\[|\{\{|</;
+
+function expectCleanLore(entries: { name: string; description: string }[]): void {
+  for (const entry of entries) {
+    expect(entry.name).toBeDefined();
+    expect(entry.description.trim().length).toBeGreaterThan(0);
+    expect(entry.description).not.toMatch(WIKI_MARKUP);
+  }
+}
+
 describe('data ids', () => {
   test('ids are unique per table', () => {
     expectUniqueIds(DATA.races);
@@ -47,6 +57,10 @@ describe('classes', () => {
     expect(playableCount('druid')).toBe(5);
     expect(playableCount('ranger')).toBe(6);
   });
+
+  test('every class has a non-empty description with no wiki markup', () => {
+    expectCleanLore(DATA.classes);
+  });
 });
 
 describe('races and cultures', () => {
@@ -86,5 +100,9 @@ describe('backgrounds', () => {
       const sum = Object.values(background.skillBonus).reduce((total, value) => total + value, 0);
       expect(sum).toBe(2);
     }
+  });
+
+  test('every background has a non-empty description with no wiki markup', () => {
+    expectCleanLore(DATA.backgrounds);
   });
 });

@@ -54,7 +54,7 @@ function classInspectable(klass: ClassDef): Inspectable {
       `Deflection: ${klass.deflection}`,
       ...skillLines(klass.skillBonus),
     ],
-    description: '',
+    description: klass.description,
     wiki: null,
   };
 }
@@ -74,7 +74,7 @@ function backgroundInspectable(background: Background): Inspectable {
     icon: '',
     name: background.name,
     lines: skillLines(background.skillBonus),
-    description: '',
+    description: background.description,
     wiki: null,
   };
 }
