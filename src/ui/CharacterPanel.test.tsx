@@ -75,7 +75,7 @@ describe('CharacterPanel', () => {
     expect(name.value).toHaveLength(32);
   });
 
-  test("focusing the Race select shows that race's ability name in the detail panel", () => {
+  test("focusing the Race field shows that race's ability name in the detail panel", () => {
     setup();
 
     fireEvent.focus(screen.getByLabelText('Race'));
@@ -119,12 +119,13 @@ describe('CharacterPanel', () => {
     expect(within(details).getByText(klass!.description)).toBeInTheDocument();
   });
 
-  test('changing the Race select leaves the detail panel on the new race', async () => {
+  test('changing the Race field leaves the detail panel on the new race', async () => {
     const user = setup();
     const target = DATA.races.filter((item) => item.playable)[1];
     expect(target).toBeDefined();
 
-    await user.selectOptions(screen.getByLabelText('Race'), String(target.id));
+    await user.click(screen.getByLabelText('Race'));
+    await user.click(screen.getByRole('option', { name: new RegExp(target.name) }));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('heading', { name: target.name })).toBeInTheDocument();
@@ -185,5 +186,84 @@ describe('CharacterPanel', () => {
       expect(select).toHaveAttribute('aria-describedby', id);
       expect(document.getElementById(id)).toHaveTextContent(description);
     }
+  });
+
+  test('the Race list shows all 13 playable races in data order, in 6 groups', async () => {
+    const user = setup();
+    await user.click(screen.getByLabelText('Race'));
+
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    const options = within(list).getAllByRole('option');
+    expect(options).toHaveLength(13);
+    expect(options.map((option) => option.id)).toEqual(
+      DATA.races.filter((item) => item.playable).map((item) => `character-race-option-${item.id}`),
+    );
+
+    const groups = Array.from(list.querySelectorAll('.grp')).map((node) => node.textContent);
+    expect(groups).toEqual(['Human', 'Elf', 'Dwarf', 'Aumaua', 'Orlan', 'Godlike']);
+  });
+
+  test('Race rows show their effect line and mark the current race', async () => {
+    const user = setup();
+    await user.click(screen.getByLabelText('Race'));
+
+    const human = screen.getByRole('option', { name: /Human/ });
+    expect(human).toHaveAttribute('aria-selected', 'true');
+    expect(human).toHaveTextContent('+1 Might, +1 Resolve');
+    expect(human).toHaveTextContent('current');
+
+    const woodElf = screen.getByRole('option', { name: /Wood Elf/ });
+    expect(woodElf).toHaveAttribute('aria-selected', 'false');
+    expect(woodElf).toHaveTextContent('+1 Dexterity, +1 Perception');
+  });
+
+  test('choosing a race closes the list, shows it on the trigger and keeps focus there', async () => {
+    const user = setup();
+    const trigger = screen.getByLabelText('Race');
+    await user.click(trigger);
+
+    await user.click(screen.getByRole('option', { name: /Wood Elf/ }));
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(trigger).toHaveTextContent('Wood Elf');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  test('Escape closes the Race list, returns focus to the trigger and keeps the old race', async () => {
+    const user = setup();
+    const trigger = screen.getByLabelText('Race');
+    await user.click(trigger);
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveTextContent('Human');
+  });
+
+  test('Tab closes the Race list and moves focus to the next field', async () => {
+    const user = setup();
+    await user.click(screen.getByLabelText('Race'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    await user.tab();
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText('Culture'));
+  });
+
+  test('clicking outside the Race list closes it without changing the race', async () => {
+    const user = setup();
+    const trigger = screen.getByLabelText('Race');
+    await user.click(trigger);
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    fireEvent.pointerDown(document.body);
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(trigger).toHaveTextContent('Human');
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
   });
 });

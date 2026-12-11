@@ -7,6 +7,8 @@ import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
 import Icon from './Icon';
+import PopList from './PopList';
+import type { PopGroup } from './PopList';
 import Stepper from './Stepper';
 
 type CharacterPanelProps = {
@@ -122,6 +124,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     raceGroups.set(item.group, list);
   }
 
+  const racePopGroups: PopGroup[] = [...raceGroups.entries()].map(([groupLabel, list]) => ({
+    label: groupLabel,
+    items: list.map((item) => ({ id: item.id, inspectable: raceInspectable(item) })),
+  }));
+
   const backgrounds = (culture?.backgroundIds ?? [])
     .map((id) => DATA.backgrounds.find((item) => item.id === id))
     .filter((item): item is Background => item !== undefined);
@@ -157,30 +164,14 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           />
 
           <label htmlFor="character-race">Race</label>
-          <select
+          <PopList
             id="character-race"
+            label="Race"
+            groups={racePopGroups}
             value={character.raceId}
-            aria-describedby="character-race-bonus"
-            onMouseEnter={() => {
-              if (race) inspect(raceInspectable(race));
-            }}
-            onFocus={() => {
-              if (race) inspect(raceInspectable(race));
-            }}
-            onChange={(event) => {
-              dispatch({ type: 'setRace', raceId: Number(event.target.value) });
-            }}
-          >
-            {[...raceGroups.entries()].map(([group, list]) => (
-              <optgroup key={group} label={group}>
-                {list.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+            onPick={(raceId) => dispatch({ type: 'setRace', raceId })}
+            onHover={inspect}
+          />
           <span id="character-race-bonus" className="sr-only">
             {race
               ? `Racial bonus: ${attributeBonusLines(race.attrBonus).join(', ')}. Ability: ${race.abilityName}.`
