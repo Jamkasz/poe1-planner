@@ -50,6 +50,66 @@ describe('PopList', () => {
     expect(within(details).getByRole('heading', { name: playableRaces[1].name })).toBeInTheDocument();
   });
 
+  test('a closed field previews its current entry on hover and on focus, once each', async () => {
+    const user = userEvent.setup();
+    const current = playableRaces[0];
+    const onHover = vi.fn();
+    render(
+      <PopList
+        id="probe-race"
+        label="Probe race"
+        groups={[{ items: playableRaces.slice(0, 3).map((race) => ({
+          id: race.id,
+          inspectable: { icon: '', name: race.name, lines: [], description: '', wiki: null },
+        })) }]}
+        value={current.id}
+        onPick={() => {}}
+        onHover={onHover}
+      />,
+    );
+    const trigger = screen.getByRole('combobox');
+
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
+    expect(onHover).toHaveBeenCalledTimes(1);
+    expect(onHover.mock.calls[0][0]).toMatchObject({ name: current.name });
+
+    fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
+    expect(onHover).toHaveBeenCalledTimes(1);
+
+    // jsdom fires a stray pointer enter on focus, so the test points again at the closed field.
+    onHover.mockClear();
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
+    expect(onHover).toHaveBeenCalledTimes(1);
+    expect(onHover.mock.calls[0][0]).toMatchObject({ name: current.name });
+    const afterPreview = onHover.mock.calls.length;
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    for (const call of onHover.mock.calls.slice(afterPreview)) {
+      expect(call[0]).toMatchObject({ name: current.name });
+    }
+  });
+
+  test('focusing the closed Race field fills the side panel with the current entry', async () => {
+    setup();
+    const trigger = screen.getByLabelText('Race');
+    fireEvent.focus(trigger);
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: playableRaces[0].name })).toBeInTheDocument();
+    expect(details).not.toHaveTextContent(/Hover or focus an entry/);
+  });
+
+  test('hovering the closed Culture field shows that entry', async () => {
+    setup();
+    const trigger = screen.getByLabelText('Culture');
+    fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
+
+    const aedyr = DATA.cultures.find((culture) => culture.name === 'Aedyr');
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByRole('heading', { name: aedyr!.name })).toBeInTheDocument();
+  });
+
   test('type-ahead opens the list at Wood Elf and not Human', async () => {
     const user = setup();
     const trigger = screen.getByLabelText('Race');
@@ -157,7 +217,11 @@ describe('PopList', () => {
     await user.click(trigger);
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(onHover).not.toHaveBeenCalled();
+    // The only call may come from the closed field's own preview, never from opening the list.
+    for (const call of onHover.mock.calls) {
+      expect(call[0]).toMatchObject({ name: playableRaces[0].name });
+    }
+    onHover.mockClear();
 
     await user.keyboard('{ArrowDown}');
 

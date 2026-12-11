@@ -257,6 +257,11 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
         onFocus={() => {
           if (!open && selected) onHover(selected.inspectable);
         }}
+        // A closed field only shows its current entry, so pointing at it previews that entry.
+        // Leaving it keeps the details on screen.
+        onPointerEnter={(event) => {
+          if (!open && selected && event.pointerType === 'mouse') onHover(selected.inspectable);
+        }}
       >
         {selected ? (
           <>
