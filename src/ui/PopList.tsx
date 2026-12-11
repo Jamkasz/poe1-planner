@@ -64,11 +64,11 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
 
   const activate = useCallback(
     (item: PopItem | undefined) => {
-      if (!item) return;
+      if (!item || item.id === activeId) return;
       setActiveId(item.id);
       onHover(item.inspectable);
     },
-    [onHover],
+    [activeId, onHover],
   );
 
   const openAt = useCallback(
@@ -110,9 +110,11 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     };
     update();
     window.addEventListener('resize', update);
+    window.visualViewport?.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
     return () => {
       window.removeEventListener('resize', update);
+      window.visualViewport?.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
   }, [open]);
@@ -220,11 +222,6 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     }
   };
 
-  const statusText =
-    open && active
-      ? `${active.inspectable.name}.${activeEffect !== null ? ` ${activeEffect}.` : ''}`
-      : '';
-
   return (
     <div
       className="popwrap"
@@ -239,6 +236,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
         id={id}
         ref={triggerRef}
         className="pfield"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={`${id}-list`}
@@ -252,7 +250,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
             return;
           }
           const initial = items.find((item) => item.id === value) ?? items[0];
-          activate(initial);
+          if (initial) setActiveId(initial.id);
           setOpen(true);
         }}
         onFocus={() => {
@@ -272,9 +270,11 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
         <span className="chev" aria-hidden="true" />
       </button>
 
-      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {statusText}
-      </span>
+      {open && active && (
+        <span key={active.id} className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`${active.inspectable.name}.${activeEffect !== null ? ` ${activeEffect}.` : ''}`}
+        </span>
+      )}
 
       {open && (
         <ul
@@ -341,7 +341,9 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
                         {effect !== null && <span className="fx2">{effect}</span>}
                       </div>
                     </li>
-                    {item.id === activeId ? (
+                    {/* Hidden from screen readers on purpose: the polite status above already
+                        speaks this row's name and effect line. */}
+                    {item.id === activeId && item.id !== value ? (
                       <li className="inline" role="presentation" aria-hidden="true">
                         <div className="phone-detail">
                           <div className="head">

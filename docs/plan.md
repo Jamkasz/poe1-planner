@@ -740,7 +740,7 @@ open Background under The Living Lands and confirm only that culture's list appe
 ```ts
 export type PopItem = { id: number; inspectable: Inspectable }
 export type PopGroup = { label?: string; items: PopItem[] }
-export function rowEffect(lines: string[]): string
+export function rowEffect(lines: string[]): string | null
 export interface PopListProps {
   id: string;
   label: string;

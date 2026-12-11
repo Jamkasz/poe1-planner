@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import App from './App';
+import PopList from './PopList';
 import { DATA } from '../data';
 
 const playableRaces = DATA.races.filter((item) => item.playable);
@@ -102,6 +103,66 @@ describe('PopList', () => {
     expect(within(wrap).getByRole('status')).toHaveTextContent(
       `${playableRaces[1].name}. +1 Dexterity, +1 Perception.`,
     );
+
+    const firstStatus = within(wrap).getByRole('status');
+    await user.keyboard('{ArrowDown}');
+    const secondStatus = within(wrap).getByRole('status');
+    expect(secondStatus).not.toBe(firstStatus);
+    expect(secondStatus).toHaveTextContent(playableRaces[2].name);
+
+    await user.keyboard('{End}');
+    const lastStatus = within(wrap).getByRole('status');
+    const lastText = lastStatus.textContent;
+
+    await user.keyboard('{ArrowDown}');
+
+    expect(within(wrap).getByRole('status')).toBe(lastStatus);
+    expect(lastStatus).toHaveTextContent(lastText ?? '');
+
+    await user.keyboard('{Escape}');
+    expect(within(wrap).queryByRole('status')).toBeNull();
+  });
+
+  test('opening by click keeps the panel still and only a real move calls onHover', async () => {
+    const user = userEvent.setup();
+    const onHover = vi.fn();
+    const groups = [
+      {
+        items: playableRaces.slice(0, 3).map((race) => ({
+          id: race.id,
+          inspectable: {
+            icon: '',
+            name: race.name,
+            lines: [],
+            description: '',
+            wiki: null,
+          },
+        })),
+      },
+    ];
+    render(
+      <PopList
+        id="probe-race"
+        label="Probe race"
+        groups={groups}
+        value={playableRaces[0].id}
+        onPick={() => {}}
+        onHover={onHover}
+      />,
+    );
+    const trigger = screen.getByRole('combobox');
+    trigger.focus();
+    onHover.mockClear();
+
+    await user.click(trigger);
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(onHover).not.toHaveBeenCalled();
+
+    await user.keyboard('{ArrowDown}');
+
+    expect(onHover).toHaveBeenCalledTimes(1);
+    expect(onHover.mock.calls[0][0]).toMatchObject({ name: playableRaces[1].name });
   });
 
   test('the open list exposes stable ids, aria-expanded and aria-activedescendant', async () => {
@@ -143,6 +204,8 @@ describe('PopList', () => {
     const user = setup();
     const trigger = screen.getByLabelText('Race');
     await user.click(trigger);
+
+    expect(screen.getByRole('listbox', { name: 'Race' }).querySelector('li.inline')).toBeNull();
 
     const woodElf = screen.getByRole('option', { name: new RegExp(playableRaces[1].name) });
     fireEvent.click(woodElf);

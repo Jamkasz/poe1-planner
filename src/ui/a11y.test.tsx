@@ -25,6 +25,7 @@ describe('accessibility', () => {
       expect(field.tagName).toBe('BUTTON');
       expect(field).toHaveAccessibleName(label);
       expect(field).toHaveAttribute('aria-haspopup', 'listbox');
+      expect(field).toHaveAttribute('role', 'combobox');
     }
   });
 
