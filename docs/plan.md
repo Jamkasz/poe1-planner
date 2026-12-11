@@ -15,7 +15,7 @@
 - Do slices in order. Do not start a slice until the previous slice's gate passes (see "Slice rules").
 - All paths are relative to the project root `poe1-planner/`.
 - When a step says "Run", run exactly that command and compare with "Expected". If it differs, fix the code, not the test, unless the step says otherwise.
-- **Visual spec:** the approved mockups in `docs/mockups/` (`main-party.html`, `caster.html`, `companion.html`, `equipment.html`, styled by `mockup.css`). Serve that folder (`python3 -m http.server` inside it) and open them at 1440 px and 375 px wide. The built UI must look like them: same colours, frames, spacing, column layout and phone layout. Where this plan and a mockup disagree on appearance, the mockup wins; where they disagree on behaviour, this plan wins. The mockups are static, with lettered squares standing in for icons.
+- **Visual spec:** the approved mockups in `docs/mockups/` (`main-party.html`, `caster.html`, `companion.html`, `equipment.html`, `custom-select-b.html`, styled by `mockup.css` and, for the last one, by `app-real.css`). Serve that folder (`python3 -m http.server` inside it) and open them at 1440 px and 375 px wide. The built UI must look like them: same colours, frames, spacing, column layout and phone layout. Where this plan and a mockup disagree on appearance, the mockup wins; where they disagree on behaviour, this plan wins. The mockups are static, with lettered squares standing in for icons, except `custom-select-b.html`, which shows the app's own empty diamond because the app ships no icon files.
 - If a fact in this plan disagrees with what the wiki returns, stop and report it. Do not guess.
 - Never add a dependency that is not listed under Tech Stack.
 - Phase 1 is Slices 1–9 plus the release check. Phase 2 (equipment) is Slice 10 and starts only after Phase 1 is deployed.
@@ -722,6 +722,66 @@ UI:
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run `npm test`. Expected: PASS.
 - [ ] **Step 5:** Slice gate. Commit: `feat: share links, autosave and reset`.
+
+### Slice 7b (extra, approved by the Owner): Custom selection lists
+
+**User value:** in the Race, Culture, Background and Class lists the player reads what each option does
+before choosing, on the same screen, without the list closing on them. (F2-F5, F17, N7)
+
+**Demo:** open Race; arrow down two rows and watch the detail panel change; press Enter; reopen and confirm
+Wood Elf sits where the data puts it; at a phone width tap a row, read the preview under it, then choose;
+open Background under The Living Lands and confirm only that culture's list appears.
+
+**Files:** Create `src/ui/PopList.tsx`, `src/ui/PopList.test.tsx`. Modify `src/ui/CharacterPanel.tsx`,
+`src/ui/CharacterPanel.test.tsx`, `src/ui/a11y.test.tsx`, `src/ui/app.css`.
+
+**Produces:**
+
+```ts
+export type PopItem = { id: number; inspectable: Inspectable }
+export type PopGroup = { label?: string; items: PopItem[] }
+export function rowEffect(lines: string[]): string
+export interface PopListProps {
+  id: string;
+  label: string;
+  groups: PopGroup[];
+  value: number;
+  onPick: (id: number) => void;
+  onHover: (item: Inspectable) => void;
+}
+export default function PopList(props: PopListProps): JSX.Element
+```
+
+**Steps:**
+
+- [ ] **Step 1:** Build `PopList` with the popover under the field, the groups, the two-line rows, the
+  `rowEffect` helper, and the Escape, click outside, choose and Tab close. Run
+  `npm test -- src/ui/PopList.test.tsx`. Expected: PASS.
+- [ ] **Step 2:** Keep focus on the trigger, move `aria-activedescendant` with the arrow, Home, End and
+  type-ahead keys without wrapping, and drive the sidebar `DetailPanel` from the active row through
+  `onHover`. Run the same command. Expected: PASS.
+- [ ] **Step 3:** Below 720 px turn the popover into the full width sheet with the preview inline under the
+  active row. Run `npm test`. Expected: PASS.
+- [ ] **Step 4:** Add the hidden polite status region, stable row ids and `aria-selected` on the current row
+  only. Run `npm test`. Expected: PASS. Do an NVDA and VoiceOver pass and write down the result.
+- [ ] **Step 5:** Switch Race, Culture, Background and Class to `PopList`, add the
+  `Backgrounds for <culture>` line, keep the sub choice a select. Update the four focus tests in
+  `CharacterPanel.test.tsx` and the role counts in `a11y.test.tsx`. Run
+  `npm test -- src/ui/CharacterPanel.test.tsx src/ui/a11y.test.tsx`. Expected: PASS.
+- [ ] **Step 6:** Compare with `docs/mockups/custom-select-b.html` at 1440 and 375 px, fix visible gaps.
+  Run `npm run lint && npm run typecheck && npm test && npm run build`. Expected: PASS.
+- [ ] **Step 7:** Walk the Demo by hand. Slice gate. Commit: `feat: custom selection lists with effect lines`.
+
+**Rules for this slice:**
+
+- No new dependency and no component library. The list is plain React with `useRef`, `useState` and
+  `useEffect`, and CSS in `app.css`.
+- Options keep their data order at all times. A hidden row never moves the others.
+- Background options are always exactly the chosen culture's `backgroundIds`. The F4 reset runs before the
+  list opens, so a background from the old culture can never be shown or picked.
+- The row text and its effect line come from the same data as `DetailPanel`, so the two can never disagree.
+- The keyboard, screen reader, focus and close rules agreed with the design (see the approved
+  `docs/mockups/custom-select-b.html` page and F17, N7) are part of done, not polish.
 
 ### Slice 8: Party and story companions
 

@@ -129,9 +129,37 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     items: list.map((item) => ({ id: item.id, inspectable: raceInspectable(item) })),
   }));
 
+  const culturePopGroups: PopGroup[] = [
+    {
+      items: DATA.cultures
+        .filter((item) => item.playable)
+        .map((item) => ({ id: item.id, inspectable: cultureInspectable(item) })),
+    },
+  ];
+
+  const classPopGroups: PopGroup[] = [
+    {
+      items: DATA.classes.map((item) => ({ id: item.id, inspectable: classInspectable(item) })),
+    },
+  ];
+
   const backgrounds = (culture?.backgroundIds ?? [])
     .map((id) => DATA.backgrounds.find((item) => item.id === id))
     .filter((item): item is Background => item !== undefined);
+
+  const backgroundValue = backgrounds.some((item) => item.id === character.backgroundId)
+    ? character.backgroundId
+    : (backgrounds[0]?.id ?? character.backgroundId);
+
+  const backgroundPopGroups: PopGroup[] = [
+    {
+      label: culture ? `Backgrounds for ${culture.name}` : undefined,
+      items: backgrounds.map((item) => ({
+        id: item.id,
+        inspectable: backgroundInspectable(item),
+      })),
+    },
+  ];
 
   const backgroundNames = backgrounds
     .slice(0, 3)
@@ -179,28 +207,14 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           </span>
 
           <label htmlFor="character-culture">Culture</label>
-          <select
+          <PopList
             id="character-culture"
+            label="Culture"
+            groups={culturePopGroups}
             value={character.cultureId}
-            aria-describedby="character-culture-bonus"
-            onMouseEnter={() => {
-              if (culture) inspect(cultureInspectable(culture));
-            }}
-            onFocus={() => {
-              if (culture) inspect(cultureInspectable(culture));
-            }}
-            onChange={(event) => {
-              dispatch({ type: 'setCulture', cultureId: Number(event.target.value) });
-            }}
-          >
-            {DATA.cultures
-              .filter((item) => item.playable)
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-          </select>
+            onPick={(cultureId) => dispatch({ type: 'setCulture', cultureId })}
+            onHover={inspect}
+          />
           <span id="character-culture-bonus" className="sr-only">
             {culture
               ? `Culture bonus: ${attributeBonusLines(culture.attrBonus).join(', ')}. Backgrounds: ${backgroundNames}.`
@@ -208,51 +222,27 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           </span>
 
           <label htmlFor="character-background">Background</label>
-          <select
+          <PopList
             id="character-background"
-            value={character.backgroundId}
-            aria-describedby="character-background-bonus"
-            onMouseEnter={() => {
-              if (background) inspect(backgroundInspectable(background));
-            }}
-            onFocus={() => {
-              if (background) inspect(backgroundInspectable(background));
-            }}
-            onChange={(event) => {
-              dispatch({ type: 'setBackground', backgroundId: Number(event.target.value) });
-            }}
-          >
-            {backgrounds.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+            label="Background"
+            groups={backgroundPopGroups}
+            value={backgroundValue}
+            onPick={(backgroundId) => dispatch({ type: 'setBackground', backgroundId })}
+            onHover={inspect}
+          />
           <span id="character-background-bonus" className="sr-only">
             {background ? `Skill bonus: ${skillLines(background.skillBonus).join(', ')}.` : ''}
           </span>
 
           <label htmlFor="character-class">Class</label>
-          <select
+          <PopList
             id="character-class"
+            label="Class"
+            groups={classPopGroups}
             value={character.classId}
-            aria-describedby="character-class-bonus"
-            onMouseEnter={() => {
-              if (klass) inspect(classInspectable(klass));
-            }}
-            onFocus={() => {
-              if (klass) inspect(classInspectable(klass));
-            }}
-            onChange={(event) => {
-              dispatch({ type: 'setClass', classId: Number(event.target.value) });
-            }}
-          >
-            {DATA.classes.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+            onPick={(classId) => dispatch({ type: 'setClass', classId })}
+            onHover={inspect}
+          />
           <span id="character-class-bonus" className="sr-only">
             {klass
               ? `Accuracy ${klass.accuracy}, deflection ${klass.deflection}, endurance ${klass.endurancePerLevel} per level. Skill bonus: ${skillLines(klass.skillBonus).join(', ')}.`

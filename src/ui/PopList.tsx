@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Inspectable } from './App';
 import Icon from './Icon';
 import { rowEffect } from './rowEffect';
@@ -22,13 +23,68 @@ type PopListProps = {
   onHover: (item: Inspectable) => void;
 };
 
+const MAX_LIST_HEIGHT = 480;
+const MIN_SPACE_BELOW = 160;
+const LIST_GAP = 2;
+const VIEWPORT_EDGE = 8;
+const TYPEAHEAD_MS = 2000;
+
+function isPrintable(event: ReactKeyboardEvent): boolean {
+  return (
+    event.key.length === 1 &&
+    event.key !== ' ' &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey
+  );
+}
+
+function isPhoneWidth(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 720px)').matches
+  );
+}
+
 export default function PopList({ id, label, groups, value, onPick, onHover }: PopListProps) {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [maxHeight, setMaxHeight] = useState<number | null>(null);
+  const [above, setAbove] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const typeahead = useRef({ text: '', at: 0 });
 
   const items = groups.flatMap((group) => group.items);
   const selected = items.find((item) => item.id === value);
+  const activeIndex = items.findIndex((item) => item.id === activeId);
+  const active = activeIndex >= 0 ? items[activeIndex] : selected;
+  const activeEffect = active ? rowEffect(active.inspectable.lines) : null;
+
+  const activate = useCallback(
+    (item: PopItem | undefined) => {
+      if (!item) return;
+      setActiveId(item.id);
+      onHover(item.inspectable);
+    },
+    [onHover],
+  );
+
+  const openAt = useCallback(
+    (itemId: number) => {
+      const item = items.find((entry) => entry.id === itemId) ?? items[0];
+      if (!item) return;
+      activate(item);
+      setOpen(true);
+    },
+    [activate, items],
+  );
+
+  const closeAndFocus = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -41,23 +97,141 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [open]);
 
-  const close = () => {
-    setOpen(false);
-    triggerRef.current?.focus();
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const below = Math.max(0, window.innerHeight - rect.bottom - LIST_GAP - VIEWPORT_EDGE);
+      const aboveSpace = Math.max(0, rect.top - LIST_GAP - VIEWPORT_EDGE);
+      const useAbove = below < MIN_SPACE_BELOW && aboveSpace > below;
+      setAbove(useAbove);
+      setMaxHeight(Math.min(MAX_LIST_HEIGHT, useAbove ? aboveSpace : below));
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !listRef.current || activeId === null) return;
+    const list = listRef.current;
+    const row = document.getElementById(`${id}-option-${activeId}`);
+    if (!row || !list.contains(row)) return;
+    const top = row.offsetTop;
+    const bottom = top + row.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight;
+    }
+  }, [open, activeId, id]);
+
+  const typeAhead = (character: string) => {
+    const now = Date.now();
+    if (now - typeahead.current.at > TYPEAHEAD_MS) typeahead.current.text = '';
+    typeahead.current.text += character.toLowerCase();
+    typeahead.current.at = now;
+    const current = Math.max(
+      0,
+      activeIndex >= 0 ? activeIndex : items.findIndex((item) => item.id === value),
+    );
+    const match = items.findIndex(
+      (item, index) =>
+        index >= current && item.inspectable.name.toLowerCase().startsWith(typeahead.current.text),
+    );
+    if (match < 0) return;
+    if (!open) setOpen(true);
+    activate(items[match]);
   };
+
+  const handleClosedKey = (event: ReactKeyboardEvent) => {
+    if (items.length === 0) return;
+    const current = Math.max(
+      0,
+      items.findIndex((item) => item.id === value),
+    );
+    let index: number | null = null;
+    if (event.key === 'ArrowDown') index = Math.min(items.length - 1, current + 1);
+    else if (event.key === 'ArrowUp') index = Math.max(0, current - 1);
+    else if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = items.length - 1;
+
+    if (index !== null) {
+      event.preventDefault();
+      openAt(items[index].id);
+    } else if (isPrintable(event)) {
+      event.preventDefault();
+      typeAhead(event.key);
+    }
+  };
+
+  const move = (step: 1 | -1) => {
+    if (items.length === 0) return;
+    const current = activeIndex >= 0 ? activeIndex : Math.max(0, items.findIndex((item) => item.id === value));
+    const next = Math.min(items.length - 1, Math.max(0, current + step));
+    activate(items[next]);
+  };
+
+  const handleOpenKey = (event: ReactKeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeAndFocus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      move(1);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      move(-1);
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      activate(items[0]);
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      activate(items[items.length - 1]);
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (active) {
+        onPick(active.id);
+        closeAndFocus();
+      }
+      return;
+    }
+    if (isPrintable(event)) {
+      event.preventDefault();
+      typeAhead(event.key);
+    }
+  };
+
+  const statusText =
+    open && active
+      ? `${active.inspectable.name}.${activeEffect !== null ? ` ${activeEffect}.` : ''}`
+      : '';
 
   return (
     <div
       className="popwrap"
       ref={wrapRef}
       onKeyDown={(event) => {
-        if (!open) return;
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          close();
-        } else if (event.key === 'Tab') {
-          setOpen(false);
-        }
+        if (open) handleOpenKey(event);
+        else handleClosedKey(event);
       }}
     >
       <button
@@ -69,9 +243,20 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-describedby={`${id}-bonus`}
-        onClick={() => setOpen((current) => !current)}
+        aria-activedescendant={
+          open && activeId !== null ? `${id}-option-${activeId}` : undefined
+        }
+        onClick={() => {
+          if (open) {
+            setOpen(false);
+            return;
+          }
+          const initial = items.find((item) => item.id === value) ?? items[0];
+          activate(initial);
+          setOpen(true);
+        }}
         onFocus={() => {
-          if (selected) onHover(selected.inspectable);
+          if (!open && selected) onHover(selected.inspectable);
         }}
       >
         {selected ? (
@@ -87,8 +272,19 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
         <span className="chev" aria-hidden="true" />
       </button>
 
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {statusText}
+      </span>
+
       {open && (
-        <ul className="pop" id={`${id}-list`} role="listbox" aria-label={label}>
+        <ul
+          className={above ? 'pop above' : 'pop'}
+          id={`${id}-list`}
+          ref={listRef}
+          role="listbox"
+          aria-label={label}
+          style={maxHeight !== null ? { maxHeight: `${maxHeight}px` } : undefined}
+        >
           {groups.map((group, groupIndex) => (
             <Fragment key={group.label ?? groupIndex}>
               {group.label ? (
@@ -100,39 +296,76 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
                 const effect = rowEffect(item.inspectable.lines);
                 const current = item.id === value;
                 return (
-                  <li
-                    key={item.id}
-                    id={`${id}-option-${item.id}`}
-                    className={current ? 'opt current' : 'opt'}
-                    role="option"
-                    aria-selected={current}
-                    onMouseEnter={() => onHover(item.inspectable)}
-                    onClick={() => {
-                      onPick(item.id);
-                      close();
-                    }}
-                  >
-                    <span className="opt-ico" aria-hidden="true">
-                      <Icon
-                        file={item.inspectable.icon}
-                        label={item.inspectable.name}
-                        size={24}
-                        picked={current}
-                      />
-                    </span>
-                    <div>
-                      <span className="nm">
-                        {item.inspectable.name}
-                        {current ? (
-                          <>
-                            {' '}
-                            <span className="now">current</span>
-                          </>
-                        ) : null}
+                  <Fragment key={item.id}>
+                    <li
+                      id={`${id}-option-${item.id}`}
+                      className={[
+                        'opt',
+                        current ? 'current' : '',
+                        item.id === activeId ? 'active' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      role="option"
+                      aria-selected={current}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === 'mouse') activate(item);
+                      }}
+                      onClick={() => {
+                        if (isPhoneWidth() && item.id !== activeId) {
+                          activate(item);
+                          return;
+                        }
+                        onPick(item.id);
+                        closeAndFocus();
+                      }}
+                    >
+                      <span className="opt-ico" aria-hidden="true">
+                        <Icon
+                          file={item.inspectable.icon}
+                          label={item.inspectable.name}
+                          size={24}
+                          picked={current}
+                        />
                       </span>
-                      {effect !== null && <span className="fx2">{effect}</span>}
-                    </div>
-                  </li>
+                      <div>
+                        <span className="nm">
+                          {item.inspectable.name}
+                          {current ? (
+                            <>
+                              {' '}
+                              <span className="now">current</span>
+                            </>
+                          ) : null}
+                        </span>
+                        {effect !== null && <span className="fx2">{effect}</span>}
+                      </div>
+                    </li>
+                    {item.id === activeId ? (
+                      <li className="inline" role="presentation" aria-hidden="true">
+                        <div className="phone-detail">
+                          <div className="head">
+                            <Icon
+                              file={item.inspectable.icon}
+                              label={item.inspectable.name}
+                              size={24}
+                            />
+                            <strong>{item.inspectable.name}</strong>
+                          </div>
+                          {item.inspectable.description !== '' && (
+                            <p className="desc">{item.inspectable.description}</p>
+                          )}
+                          {item.inspectable.lines.length > 0 && (
+                            <ul>
+                              {item.inspectable.lines.map((line, index) => (
+                                <li key={index}>{line}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </li>
+                    ) : null}
+                  </Fragment>
                 );
               })}
             </Fragment>

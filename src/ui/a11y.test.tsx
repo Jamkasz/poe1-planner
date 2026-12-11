@@ -17,6 +17,17 @@ describe('accessibility', () => {
     for (const control of controls) expect(control).toHaveAccessibleName();
   });
 
+  test('the four character fields are named buttons, not hidden native selects', () => {
+    render(<App />);
+
+    for (const label of ['Race', 'Culture', 'Background', 'Class']) {
+      const field = screen.getByLabelText(label);
+      expect(field.tagName).toBe('BUTTON');
+      expect(field).toHaveAccessibleName(label);
+      expect(field).toHaveAttribute('aria-haspopup', 'listbox');
+    }
+  });
+
   test('every img has alt text', () => {
     render(<App />);
 

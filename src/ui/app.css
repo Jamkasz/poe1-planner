@@ -163,10 +163,14 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
   margin: 0;
   padding: 4px 0;
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(480px, calc(100vh - 80px));
   background: linear-gradient(170deg, var(--parchment), var(--parchment-dark));
   border: 1px solid var(--rule);
   box-shadow: 0 14px 28px var(--shadow-deep), inset 0 0 0 1px var(--rule-faint);
 }
+.pop.above { top: auto; bottom: calc(100% + 2px); }
 .pop .grp {
   padding: 6px 8px 2px;
   font-size: 13px;
@@ -185,10 +189,18 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
   cursor: pointer;
 }
 .pop .opt:hover { background: var(--selected-fill); border-color: var(--hover-border); }
+.pop .opt.active { background: var(--selected-fill); border-color: var(--hover-border); }
 .pop .opt > div { min-width: 0; }
 .pop .opt .nm { display: block; font-weight: 500; }
 .pop .opt .now { color: var(--ink-dim); }
 .pop .opt .fx2 { display: block; color: var(--red); font-size: 14.5px; line-height: 1.15; }
+.pop li.inline { padding: 0; list-style: none; }
+.pop li.inline .phone-detail {
+  margin-top: 0;
+  padding: 6px 8px 8px 38px;
+  border-top: 0;
+  background: var(--hover-fill);
+}
 
 .attr {
   display: grid;
@@ -269,6 +281,9 @@ footer a { color: var(--light); }
   header h1 { flex-basis: 100%; font-size: 20px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .col.right { display: none; }
+  .pop { left: -118px; right: 0; }
+  .pop .opt { padding: 3px 6px; }
+  .pop li.inline .phone-detail { display: block; }
   .phone-detail { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
   .phone-detail .head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
   .phone-detail .desc { margin: 6px 0 0; }

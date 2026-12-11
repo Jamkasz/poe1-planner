@@ -26,22 +26,48 @@ describe('CharacterPanel', () => {
     expect(within(row as HTMLElement).getByText('12')).toBeInTheDocument();
   });
 
-  test('changing culture to The Living Lands changes the background options and keeps a valid background selected', async () => {
+  test('changing culture to The Living Lands rebuilds the background list to that culture only', async () => {
     const user = setup();
-
-    const background = screen.getByLabelText('Background') as HTMLSelectElement;
-    const before = Array.from(background.options).map((option) => option.value);
 
     const livingLands = DATA.cultures.find((culture) => culture.name === 'The Living Lands');
     expect(livingLands).toBeDefined();
-    await user.selectOptions(screen.getByLabelText('Culture'), String(livingLands!.id));
+    await user.click(screen.getByLabelText('Culture'));
+    await user.click(screen.getByRole('option', { name: new RegExp(livingLands!.name) }));
 
-    const after = screen.getByLabelText('Background') as HTMLSelectElement;
-    expect(livingLands!.backgroundIds).toContain(Number(after.value));
-    expect(Array.from(after.options).map((option) => option.value)).not.toEqual(before);
+    const background = screen.getByLabelText('Background');
+    await user.click(background);
+
+    const list = screen.getByRole('listbox', { name: 'Background' });
+    expect(within(list).getAllByRole('option').map((option) => option.id)).toEqual(
+      livingLands!.backgroundIds.map((id) => `character-background-option-${id}`),
+    );
+    expect(within(list).getByText(`Backgrounds for ${livingLands!.name}`)).toBeInTheDocument();
+
+    const first = DATA.backgrounds.find((item) => item.id === livingLands!.backgroundIds[0]);
+    expect(first).toBeDefined();
+    expect(background).toHaveTextContent(first!.name);
   });
 
-  test('selecting class Paladin shows an Order select with 5 options; selecting Fighter hides it', async () => {
+  test('changing culture after picking a foreign background resets it to the new culture first', async () => {
+    const user = setup();
+
+    await user.click(screen.getByLabelText('Background'));
+    await user.click(screen.getByRole('option', { name: /Slave/ }));
+    expect(screen.getByLabelText('Background')).toHaveTextContent('Slave');
+
+    const livingLands = DATA.cultures.find((culture) => culture.name === 'The Living Lands');
+    expect(livingLands).toBeDefined();
+    expect(livingLands!.backgroundIds).not.toContain(20);
+
+    await user.click(screen.getByLabelText('Culture'));
+    await user.click(screen.getByRole('option', { name: new RegExp(livingLands!.name) }));
+
+    const first = DATA.backgrounds.find((item) => item.id === livingLands!.backgroundIds[0]);
+    expect(first).toBeDefined();
+    expect(screen.getByLabelText('Background')).toHaveTextContent(first!.name);
+  });
+
+  test('selecting class Paladin shows an Order select with its playable options; selecting Fighter hides it', async () => {
     const user = setup();
 
     const paladin = DATA.classes.find((klass) => klass.key === 'paladin');
@@ -49,12 +75,14 @@ describe('CharacterPanel', () => {
     expect(paladin).toBeDefined();
     expect(fighter).toBeDefined();
 
-    await user.selectOptions(screen.getByLabelText('Class'), String(paladin!.id));
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(paladin!.name) }));
 
     const order = screen.getByLabelText('Order') as HTMLSelectElement;
-    expect(order.options.length).toBe(5);
+    expect(order.options.length).toBe(paladin!.sub!.options.filter((option) => option.playable).length);
 
-    await user.selectOptions(screen.getByLabelText('Class'), String(fighter!.id));
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(fighter!.name) }));
 
     expect(screen.queryByLabelText('Order')).not.toBeInTheDocument();
   });
@@ -75,19 +103,19 @@ describe('CharacterPanel', () => {
     expect(name.value).toHaveLength(32);
   });
 
-  test("focusing the Race field shows that race's ability name in the detail panel", () => {
-    setup();
+  test("opening the Race field shows that race's ability name in the detail panel", async () => {
+    const user = setup();
 
-    fireEvent.focus(screen.getByLabelText('Race'));
+    await user.click(screen.getByLabelText('Race'));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText('Fighting Spirit')).toBeInTheDocument();
   });
 
-  test('focusing the Culture select shows its attribute bonus in the detail panel', () => {
-    setup();
+  test('opening the Culture field shows its attribute bonus in the detail panel', async () => {
+    const user = setup();
 
-    fireEvent.focus(screen.getByLabelText('Culture'));
+    await user.click(screen.getByLabelText('Culture'));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText('Aedyr')).toBeInTheDocument();
@@ -95,25 +123,29 @@ describe('CharacterPanel', () => {
     expect(within(details).getByText(/largest and most powerful force/)).toBeInTheDocument();
   });
 
-  test("focusing the Background select shows that background's description in the detail panel", () => {
-    setup();
+  test("opening the Background field shows that background's description in the detail panel", async () => {
+    const user = setup();
 
-    const select = screen.getByLabelText('Background') as HTMLSelectElement;
-    fireEvent.focus(select);
-    const background = DATA.backgrounds.find((item) => item.id === Number(select.value));
+    const trigger = screen.getByLabelText('Background');
+    const name = trigger.querySelector('.pfield-name')?.textContent;
+    const background = DATA.backgrounds.find((item) => item.name === name);
     expect(background).toBeDefined();
+
+    await user.click(trigger);
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText(background!.description)).toBeInTheDocument();
   });
 
-  test("focusing the Class select shows that class's description in the detail panel", () => {
-    setup();
+  test("opening the Class field shows that class's description in the detail panel", async () => {
+    const user = setup();
 
-    const select = screen.getByLabelText('Class') as HTMLSelectElement;
-    fireEvent.focus(select);
-    const klass = DATA.classes.find((item) => item.id === Number(select.value));
+    const trigger = screen.getByLabelText('Class');
+    const name = trigger.querySelector('.pfield-name')?.textContent;
+    const klass = DATA.classes.find((item) => item.name === name);
     expect(klass).toBeDefined();
+
+    await user.click(trigger);
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByText(klass!.description)).toBeInTheDocument();
@@ -131,42 +163,45 @@ describe('CharacterPanel', () => {
     expect(within(details).getByRole('heading', { name: target.name })).toBeInTheDocument();
   });
 
-  test('changing the Culture select leaves the detail panel on the new culture', async () => {
+  test('changing the Culture field leaves the detail panel on the new culture', async () => {
     const user = setup();
     const target = DATA.cultures.find((item) => item.name === 'The Living Lands');
     expect(target).toBeDefined();
 
-    await user.selectOptions(screen.getByLabelText('Culture'), String(target!.id));
+    await user.click(screen.getByLabelText('Culture'));
+    await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
   });
 
-  test('changing the Background select leaves the detail panel on the new background', async () => {
+  test('changing the Background field leaves the detail panel on the new background', async () => {
     const user = setup();
     const target = DATA.backgrounds.find((item) => item.name === 'Hunter');
     expect(target).toBeDefined();
 
-    await user.selectOptions(screen.getByLabelText('Background'), String(target!.id));
+    await user.click(screen.getByLabelText('Background'));
+    await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
 
-  test('changing the Class select leaves the detail panel on the new class', async () => {
+  test('changing the Class field leaves the detail panel on the new class', async () => {
     const user = setup();
     const target = DATA.classes.find((item) => item.key === 'monk');
     expect(target).toBeDefined();
 
-    await user.selectOptions(screen.getByLabelText('Class'), String(target!.id));
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
 
-  test('each character select has an accessible name and a bonus description', () => {
+  test('each character field has an accessible name and a bonus description', () => {
     setup();
 
     const expectations: [string, string, string][] = [
