@@ -123,6 +123,7 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 }
 
 .popwrap { position: relative; z-index: 5; }
+.popwrap.open { z-index: 20; }
 
 .pfield {
   display: flex;
@@ -179,6 +180,8 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
   color: var(--ink-dim);
   border-bottom: 1px solid var(--rule-faint);
 }
+.pop .grpwrap { padding: 0; list-style: none; }
+.pop .grpwrap > ul { margin: 0; padding: 0; list-style: none; }
 .pop .opt {
   display: flex;
   align-items: center;

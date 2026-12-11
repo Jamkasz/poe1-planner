@@ -124,12 +124,18 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     const list = listRef.current;
     const row = document.getElementById(`${id}-option-${activeId}`);
     if (!row || !list.contains(row)) return;
+    const inline = row.nextElementSibling as HTMLElement | null;
+    const previewHeight = inline?.classList.contains('inline') ? inline.offsetHeight : 0;
     const top = row.offsetTop;
-    const bottom = top + row.offsetHeight;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) {
-      list.scrollTop = bottom - list.clientHeight;
-    }
+    const rowHeight = row.offsetHeight;
+    const bottom = top + rowHeight + previewHeight;
+    const viewTop = list.scrollTop;
+    const viewBottom = viewTop + list.clientHeight;
+    if (bottom - top > list.clientHeight) {
+      // Row plus preview is taller than the sheet, so show the row and the preview start.
+      if (top < viewTop || top + rowHeight > viewBottom) list.scrollTop = Math.max(0, top - 2);
+    } else if (top < viewTop) list.scrollTop = top;
+    else if (bottom > viewBottom) list.scrollTop = bottom - list.clientHeight;
   }, [open, activeId, id]);
 
   const typeAhead = (character: string) => {
@@ -137,13 +143,8 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     if (now - typeahead.current.at > TYPEAHEAD_MS) typeahead.current.text = '';
     typeahead.current.text += character.toLowerCase();
     typeahead.current.at = now;
-    const current = Math.max(
-      0,
-      activeIndex >= 0 ? activeIndex : items.findIndex((item) => item.id === value),
-    );
-    const match = items.findIndex(
-      (item, index) =>
-        index >= current && item.inspectable.name.toLowerCase().startsWith(typeahead.current.text),
+    const match = items.findIndex((item) =>
+      item.inspectable.name.toLowerCase().startsWith(typeahead.current.text),
     );
     if (match < 0) return;
     if (!open) setOpen(true);
@@ -224,7 +225,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
 
   return (
     <div
-      className="popwrap"
+      className={open ? 'popwrap open' : 'popwrap'}
       ref={wrapRef}
       onKeyDown={(event) => {
         if (open) handleOpenKey(event);
@@ -285,14 +286,8 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
           aria-label={label}
           style={maxHeight !== null ? { maxHeight: `${maxHeight}px` } : undefined}
         >
-          {groups.map((group, groupIndex) => (
-            <Fragment key={group.label ?? groupIndex}>
-              {group.label ? (
-                <li className="grp" role="presentation">
-                  {group.label}
-                </li>
-              ) : null}
-              {group.items.map((item) => {
+          {groups.map((group, groupIndex) => {
+            const rows = group.items.map((item) => {
                 const effect = rowEffect(item.inspectable.lines);
                 const current = item.id === value;
                 return (
@@ -369,9 +364,18 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
                     ) : null}
                   </Fragment>
                 );
-              })}
-            </Fragment>
-          ))}
+            });
+            return group.label ? (
+              <li key={group.label} className="grpwrap" role="group" aria-label={group.label}>
+                <div className="grp" aria-hidden="true">
+                  {group.label}
+                </div>
+                <ul role="presentation">{rows}</ul>
+              </li>
+            ) : (
+              <Fragment key={groupIndex}>{rows}</Fragment>
+            );
+          })}
         </ul>
       )}
     </div>

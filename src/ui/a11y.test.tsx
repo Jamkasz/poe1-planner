@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import App from './App';
 
@@ -27,6 +27,29 @@ describe('accessibility', () => {
       expect(field).toHaveAttribute('aria-haspopup', 'listbox');
       expect(field).toHaveAttribute('role', 'combobox');
     }
+  });
+
+  test('race families are named groups and all 13 options stay in the listbox', () => {
+    render(<App />);
+    fireEvent.click(screen.getByLabelText('Race'));
+
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    expect(within(list).getAllByRole('option')).toHaveLength(13);
+
+    const named = within(list)
+      .getAllByRole('group')
+      .map((group) => group.getAttribute('aria-label'));
+    expect(named).toHaveLength(6);
+    expect(named).toEqual(expect.arrayContaining(['Elf', 'Dwarf', 'Aumaua', 'Orlan', 'Godlike', 'Human']));
+  });
+
+  test('the Character panel phone preview is hidden from screen readers', () => {
+    render(<App />);
+    fireEvent.focus(screen.getByLabelText('Race'));
+
+    const heading = screen.getByRole('heading', { name: 'Character' });
+    const panel = heading.closest('section') as HTMLElement;
+    expect(panel.querySelector('.phone-detail')).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('every img has alt text', () => {

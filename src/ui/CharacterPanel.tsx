@@ -270,7 +270,9 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
         </div>
 
         {inspected !== null && (
-          <div className="phone-detail">
+          // Visual phone preview only. The field's name and description are already spoken by
+          // its label and aria-describedby, so repeating them here would read the name twice.
+          <div className="phone-detail" aria-hidden="true">
             <div className="head">
               <Icon file={inspected.icon} label={inspected.name} size={24} />
               <strong>{inspected.name}</strong>

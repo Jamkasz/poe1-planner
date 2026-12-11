@@ -165,6 +165,37 @@ describe('PopList', () => {
     expect(onHover.mock.calls[0][0]).toMatchObject({ name: playableRaces[1].name });
   });
 
+  test('type-ahead wraps to the first matching row from the top', async () => {
+    const user = setup();
+    const raceTrigger = screen.getByLabelText('Race');
+    raceTrigger.focus();
+
+    await user.keyboard('{End}');
+    await user.keyboard('w');
+
+    const woodElf = playableRaces.find((race) => race.name === 'Wood Elf');
+    expect(woodElf).toBeDefined();
+    expect(raceTrigger).toHaveAttribute(
+      'aria-activedescendant',
+      `character-race-option-${woodElf!.id}`,
+    );
+
+    await user.keyboard('{Escape}');
+
+    const aedyr = DATA.cultures.find((culture) => culture.name === 'Aedyr');
+    expect(aedyr).toBeDefined();
+    const cultureTrigger = screen.getByLabelText('Culture');
+    cultureTrigger.focus();
+
+    await user.keyboard('{End}');
+    await user.keyboard('a');
+
+    expect(cultureTrigger).toHaveAttribute(
+      'aria-activedescendant',
+      `character-culture-option-${aedyr!.id}`,
+    );
+  });
+
   test('the open list exposes stable ids, aria-expanded and aria-activedescendant', async () => {
     const user = setup();
     const trigger = screen.getByLabelText('Race');
@@ -175,6 +206,7 @@ describe('PopList', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
     expect(trigger).toHaveAttribute('aria-controls', list.id);
+    expect(trigger.parentElement).toHaveClass('open');
     expect(trigger).toHaveAttribute(
       'aria-activedescendant',
       `character-race-option-${playableRaces[0].id}`,
@@ -185,6 +217,43 @@ describe('PopList', () => {
       playableRaces.map((item) => `character-race-option-${item.id}`),
     );
     expect(options.filter((option) => option.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+
+    await user.keyboard('{Escape}');
+    expect(trigger.parentElement).not.toHaveClass('open');
+  });
+
+  test('the sheet scrolls a bottom row and its inline preview into view', async () => {
+    const user = setup();
+    const trigger = screen.getByLabelText('Race');
+    await user.click(trigger);
+
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    Object.defineProperty(list, 'clientHeight', { configurable: true, value: 300 });
+
+    const offsetTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetTop');
+    const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+    Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.id === `character-race-option-${playableRaces[1].id}` ? 260 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.classList.contains('inline')) return 200;
+        if (this.classList.contains('opt')) return 40;
+        return 0;
+      },
+    });
+
+    try {
+      await user.keyboard('{ArrowDown}');
+      expect(list.scrollTop).toBe(200);
+    } finally {
+      if (offsetTop) Object.defineProperty(HTMLElement.prototype, 'offsetTop', offsetTop);
+      if (offsetHeight) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', offsetHeight);
+    }
   });
 
   test('on a phone the first tap previews and the second tap chooses', async () => {
