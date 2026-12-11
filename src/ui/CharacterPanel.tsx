@@ -130,15 +130,6 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     .slice(0, 3)
     .map((item) => item.name)
     .join(', ');
-  const racePreview = race ? `${attributeBonusLines(race.attrBonus).join(', ')} · ${race.abilityName}` : '';
-  const culturePreview = culture
-    ? `${attributeBonusLines(culture.attrBonus).join(', ')} · Backgrounds: ${backgroundNames}`
-    : '';
-  const backgroundPreview = background ? skillLines(background.skillBonus).join(', ') : '';
-  const classSummary = klass
-    ? `Accuracy ${klass.accuracy} · Deflection ${klass.deflection} · Endurance ${klass.endurancePerLevel}/level`
-    : '';
-  const classSkills = klass ? skillLines(klass.skillBonus).join(', ') : '';
 
   const stats = derivedStats(character, state.level);
   const statRows: [string, number][] = [
@@ -169,6 +160,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           <select
             id="character-race"
             value={character.raceId}
+            aria-describedby="character-race-bonus"
             onMouseEnter={() => {
               if (race) inspect(raceInspectable(race));
             }}
@@ -189,16 +181,17 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </optgroup>
             ))}
           </select>
-          {race ? (
-            <p className="preview-line" data-preview="race">
-              {racePreview}
-            </p>
-          ) : null}
+          <span id="character-race-bonus" className="sr-only">
+            {race
+              ? `Racial bonus: ${attributeBonusLines(race.attrBonus).join(', ')}. Ability: ${race.abilityName}.`
+              : ''}
+          </span>
 
           <label htmlFor="character-culture">Culture</label>
           <select
             id="character-culture"
             value={character.cultureId}
+            aria-describedby="character-culture-bonus"
             onMouseEnter={() => {
               if (culture) inspect(cultureInspectable(culture));
             }}
@@ -217,16 +210,17 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
                 </option>
               ))}
           </select>
-          {culture ? (
-            <p className="preview-line" data-preview="culture">
-              {culturePreview}
-            </p>
-          ) : null}
+          <span id="character-culture-bonus" className="sr-only">
+            {culture
+              ? `Culture bonus: ${attributeBonusLines(culture.attrBonus).join(', ')}. Backgrounds: ${backgroundNames}.`
+              : ''}
+          </span>
 
           <label htmlFor="character-background">Background</label>
           <select
             id="character-background"
             value={character.backgroundId}
+            aria-describedby="character-background-bonus"
             onMouseEnter={() => {
               if (background) inspect(backgroundInspectable(background));
             }}
@@ -243,16 +237,15 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </option>
             ))}
           </select>
-          {background ? (
-            <p className="preview-line" data-preview="background">
-              {backgroundPreview}
-            </p>
-          ) : null}
+          <span id="character-background-bonus" className="sr-only">
+            {background ? `Skill bonus: ${skillLines(background.skillBonus).join(', ')}.` : ''}
+          </span>
 
           <label htmlFor="character-class">Class</label>
           <select
             id="character-class"
             value={character.classId}
+            aria-describedby="character-class-bonus"
             onMouseEnter={() => {
               if (klass) inspect(classInspectable(klass));
             }}
@@ -269,13 +262,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
               </option>
             ))}
           </select>
-          {klass ? (
-            <p className="preview-line" data-preview="class">
-              {classSummary}
-              <br />
-              Skills: {classSkills}
-            </p>
-          ) : null}
+          <span id="character-class-bonus" className="sr-only">
+            {klass
+              ? `Accuracy ${klass.accuracy}, deflection ${klass.deflection}, endurance ${klass.endurancePerLevel} per level. Skill bonus: ${skillLines(klass.skillBonus).join(', ')}.`
+              : ''}
+          </span>
 
           {klass && klass.sub ? (
             <>

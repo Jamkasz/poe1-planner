@@ -110,12 +110,16 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 
 .form { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; align-items: center; }
 .form label { font-weight: 700; }
-.form .preview-line {
-  grid-column: 2;
-  margin: -2px 0 2px;
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--ink-dim);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .attr {
@@ -198,7 +202,6 @@ footer a { color: var(--light); }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .col.right { display: none; }
   .phone-detail { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
-  .form .preview-line { grid-column: 1 / -1; }
   .phone-detail .head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
   .phone-detail .desc { margin: 6px 0 0; }
   .phone-detail ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--red); }

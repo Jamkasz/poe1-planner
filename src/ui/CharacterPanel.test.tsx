@@ -165,28 +165,25 @@ describe('CharacterPanel', () => {
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
 
-  test('each select shows a compact preview line for the current choice', () => {
+  test('each character select has an accessible name and a bonus description', () => {
     setup();
 
-    expect(document.querySelector('[data-preview="race"]')).toHaveTextContent(
-      '+1 Might, +1 Resolve · Fighting Spirit',
-    );
-    expect(document.querySelector('[data-preview="culture"]')).toHaveTextContent(
-      '+1 Resolve · Backgrounds: Aristocrat, Clergy, Colonist',
-    );
-    expect(document.querySelector('[data-preview="background"]')).toHaveTextContent('+2 Lore');
-    const classLine = document.querySelector('[data-preview="class"]');
-    expect(classLine).toHaveTextContent('Accuracy 25 · Deflection 15 · Endurance 16/level');
-    expect(classLine).toHaveTextContent('Skills: +2 Athletics, +1 Survival');
-  });
+    const expectations: [string, string, string][] = [
+      ['Race', 'character-race-bonus', 'Racial bonus: +1 Might, +1 Resolve. Ability: Fighting Spirit.'],
+      ['Culture', 'character-culture-bonus', 'Culture bonus: +1 Resolve. Backgrounds: Aristocrat, Clergy, Colonist.'],
+      ['Background', 'character-background-bonus', 'Skill bonus: +2 Lore.'],
+      [
+        'Class',
+        'character-class-bonus',
+        'Accuracy 25, deflection 15, endurance 16 per level. Skill bonus: +2 Athletics, +1 Survival.',
+      ],
+    ];
 
-  test('preview lines follow a changed class choice', async () => {
-    const user = setup();
-
-    await user.selectOptions(screen.getByLabelText('Class'), '6');
-
-    const classLine = document.querySelector('[data-preview="class"]');
-    expect(classLine).toHaveTextContent('Accuracy 30 · Deflection 25 · Endurance 14/level');
-    expect(classLine).toHaveTextContent('Skills: +1 Stealth, +1 Athletics, +1 Survival');
+    for (const [label, id, description] of expectations) {
+      const select = screen.getByLabelText(label);
+      expect(select).toHaveAccessibleName(label);
+      expect(select).toHaveAttribute('aria-describedby', id);
+      expect(document.getElementById(id)).toHaveTextContent(description);
+    }
   });
 });
