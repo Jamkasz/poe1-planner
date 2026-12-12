@@ -160,10 +160,21 @@ describe('abilities', () => {
   });
 
   test('tiered auto counts match the wiki', () => {
-    expect(autoTiered('druid')).toBe(53);
+    // 63 counted tiers; the druid's ten first level spells are a character creation pick
+    // enforced in the rules, so only 53 stay granted. The owner's rule, 2026-12-12.
+    expect(
+      DATA.abilities.filter(
+        (ability) =>
+          ability.learn === 'auto' &&
+          ability.classId === classIdOf('druid') &&
+          ability.tier !== null,
+      ),
+    ).toHaveLength(53);
     // The plan expected 55; the wiki now lists 58 tiered Optional spells, the five deity-specific
-    // "Symbol of X" spells at tier 8 included (checked on the wiki in Slice 3).
-    expect(autoTiered('priest')).toBe(58);
+    // "Symbol of X" spells at tier 8 included (checked on the wiki in Slice 3). Nine first level
+    // spells of the ten are now a pick; Holy Radiance is the class's own automatic ability.
+    expect(autoTiered('priest')).toBe(49);
+    expect(autoTiered('druid')).toBe(53);
   });
 
   test('every tiered ability has learnLevel equal to its tier unlock level', () => {

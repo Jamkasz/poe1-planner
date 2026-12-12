@@ -230,7 +230,10 @@ async function main() {
     const tier = field(row, 'ability level') === '' ? null : toNumber(field(row, 'ability level'), null);
     const automatic =
       field(row, 'learn type') === 'Automatic' ||
-      (SPELL_CLASSES.has(klass.name) && kind === 'spell' && tier !== null) ||
+      // A druid picks one first level spell at creation and gains every higher tier. A priest
+      // learns each tier's spells while leveling, so only the druid is a first level pick.
+      (klass.key === 'druid' && kind === 'spell' && tier !== null && field(row, 'learn type') !== 'Optional') ||
+      (SPELL_CLASSES.has(klass.name) && kind === 'spell' && tier !== null && tier > 1) ||
       // The druid's spirit form effects (Terrifying Roar, Knock Down) carry no learn type at all.
       SPIRIT_FORM_EFFECTS.has(name);
     const learnLevel =

@@ -204,14 +204,69 @@ describe('Ability and talent picks', () => {
     await user.click(screen.getByRole('button', { name: '15' }));
 
     const granted = () =>
-      screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
-    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
-    expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
+      (screen
+        .queryByRole('heading', { name: 'Granted at this level' })
+        ?.closest('section') ?? null) as HTMLElement | null;
+    expect(granted()).not.toBeNull();
+    expect(within(granted() as HTMLElement).getByText('Fire Stag')).toBeInTheDocument();
+    expect(within(granted() as HTMLElement).queryByText('Call to the Primordials')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '16' }));
 
-    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
-    expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
-    expect(within(granted()).queryByText("Nature's Mark")).not.toBeInTheDocument();
+    expect(within(granted() as HTMLElement).getByText('Fire Stag')).toBeInTheDocument();
+    expect(within(granted() as HTMLElement).queryByText('Call to the Primordials')).not.toBeInTheDocument();
+    expect(within(granted() as HTMLElement).queryByText("Nature's Mark")).not.toBeInTheDocument();
+  });
+
+  test('a level 1 Druid grants only its own form effects and offers a one-of-ten spell pick, with no Spiritshift rows', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+
+    expect(screen.getByRole('button', { name: '15' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Spells (1 to pick)' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Pick / })).toHaveLength(10);
+
+    const granted = () =>
+      screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted()).getByText('Druid Bear Terrifying Roar')).toBeInTheDocument();
+    expect(within(granted()).queryByText(/^Spiritshift /)).not.toBeInTheDocument();
+    expect(within(granted()).queryByText('Knock Down')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Pick Sunbeam' }));
+    expect(screen.getByRole('heading', { name: 'Spells (0 to pick)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pick Tanglefoot' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+    await user.click(screen.getByRole('button', { name: '1' }));
+    expect(screen.getByRole('button', { name: 'Unpick Sunbeam' })).toBeInTheDocument();
+  });
+
+  test('a level 1 Druid switching form shows that form effects in Granted instead', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+
+    await user.click(screen.getByRole('combobox', { name: 'Spirit Form' }));
+    await user.click(screen.getByRole('option', { name: /Wolf/ }));
+
+    const granted = () =>
+      screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted()).getByText('Knock Down')).toBeInTheDocument();
+    expect(within(granted()).queryByText('Druid Boar Regeneration')).not.toBeInTheDocument();
+  });
+
+  test('a level 1 Priest offers a one-of-nine spell pick and grants none of the first level spells', async () => {
+    const user = setup();
+    await chooseClass(user, /Priest/);
+
+    // A priest only gets the first tiers while leveling: 9 pickable spells. Holy Radiance is the
+    // class's own automatic ability, so it is the one row under Granted at level 1.
+    expect(screen.getByRole('heading', { name: 'Spells (1 to pick)' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Pick / })).toHaveLength(9);
+    const granted = screen.getByRole('heading', { name: 'Granted at this level' }).closest('section');
+    expect(granted).not.toBeNull();
+    expect((granted as HTMLElement).textContent).toContain('Holy Radiance');
+    for (const spell of ['Blessing', 'Halt', 'Withdraw', 'Armor of Faith']) {
+      expect(within(granted as HTMLElement).queryByText(spell)).not.toBeInTheDocument();
+    }
   });
 });

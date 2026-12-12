@@ -8,7 +8,9 @@ import {
   autoAbilities,
   availableAbilities,
   availableTalents,
+  grantedAbilities,
   knownAbilityIds,
+  knownDruidFirstSpell,
   knownTalentIds,
   sanitize,
 } from './picks';
@@ -61,6 +63,72 @@ test('an ability picked at level 1 is not offered at level 3 but is still offere
 
 test('autoAbilities(barbarian, 1) contains Carnage', () => {
   expect(autoAbilities(make('barbarian'), 1).map((item) => item.id)).toContain(carnage.id);
+});
+
+const tierOneSpells = (classKey: ClassKey) => {
+  const klass = DATA.classes.find((item) => item.key === classKey);
+  return DATA.abilities.filter(
+    (ability) => ability.classId === klass?.id && ability.tier === 1 && ability.kind === 'spell',
+  );
+};
+
+test.each([
+  ['druid', 10],
+  ['priest', 9],
+] as const)('a level 1 %s picks one first level spell; tiers 2 and up are automatic', (classKey, count) => {
+  const c = make(classKey);
+  const offered = availableAbilities(c, 1).map((item) => item.id).sort();
+  const spells = tierOneSpells(classKey);
+  const pickable = spells.filter((item) => item.learn === 'pick' || classKey === 'druid');
+  expect(pickable, 'first level picks').toHaveLength(count);
+  expect(offered).toEqual(pickable.map((item) => item.id).sort());
+  // The first level spells are not granted: the druid's are a pick, the priest's come from
+  // leveling, and Holy Radiance is the priest's own automatic ability.
+  const granted = grantedAbilities(c, 1);
+  expect(granted.filter((item) => item.tier === 1).map((item) => item.name)).toEqual(
+    classKey === 'priest' ? ['Holy Radiance'] : [],
+  );
+  // Nothing is offered to pick beyond the first level spells at any level: tiers 2 and up are
+  // granted, so a level 3 druid or priest has no ability pick of its own.
+  expect(availableAbilities(c, 3).filter((item) => item.tier !== 1)).toEqual([]);
+  expect(grantedAbilities(c, 3).filter((item) => item.tier === 2).length).toBeGreaterThan(0);
+});
+
+test('a druid first level spell is a pick that survives sanitize and is not granted', () => {
+  const sunbeam = byName(DATA.abilities, 'Sunbeam');
+
+  // The wiki marks the druid's first tier Optional like the rest; the rules let the druid pick one.
+  expect(sunbeam).toMatchObject({ learn: 'auto', tier: 1 });
+  expect(availableAbilities(make('druid'), 1).map((item) => item.id)).toContain(sunbeam.id);
+
+  const picked = make('druid', [{ level: 1, abilities: [sunbeam.id] }]);
+  expect(grantedAbilities(picked, 1)).toEqual([]);
+  expect(knownDruidFirstSpell(picked)?.id).toBe(sunbeam.id);
+  const { character, removed } = sanitize(picked);
+  expect(removed).toEqual([]);
+  expect(character.levels[0]?.abilities).toEqual([sunbeam.id]);
+  // First level spells are a pick offered at level 1, so they are never part of a level's grants.
+  expect(grantedAbilities(make('druid'), 3).filter((item) => item.tier === 1)).toEqual([]);
+  // A pick survives changing form: the Wolf form has no first level spell of its own.
+  const wolf = make('druid', [{ level: 1, abilities: [sunbeam.id] }], 5);
+  expect(sanitize(wolf).removed).toEqual([]);
+});
+
+test('a druid level 1 grants only the chosen form effects, never a Spiritshift row', () => {
+  const granted = grantedAbilities(make('druid', [], 5), 1);
+  expect(granted.map((item) => item.name)).toEqual(['Knock Down']);
+  const free = grantedAbilities(make('druid'), 1);
+  expect(free).toEqual([]);
+});
+
+test('druid and priest spells of tier 2 and up still show up once at 15', () => {
+  for (const classKey of ['druid', 'priest'] as const) {
+    const ids = grantedAbilities(make(classKey), 15)
+      .filter((item) => item.learnLevel === 15)
+      .map((item) => item.id);
+    expect(new Set(ids).size, classKey).toBe(ids.length);
+    expect(ids.length, classKey).toBeGreaterThan(0);
+  }
 });
 
 test("talents: none at minLevel above the level; Apprentice's Sneak Attack offered to a fighter, not to a rogue", () => {

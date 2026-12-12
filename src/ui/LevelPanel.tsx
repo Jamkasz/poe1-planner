@@ -1,7 +1,7 @@
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { Ability, Talent } from '../data/types';
-import { autoAbilities, availableAbilities, availableTalents } from '../rules/picks';
+import { availableAbilities, availableTalents, grantedAtLevel } from '../rules/picks';
 import { picksAt } from '../rules/progression';
 import type { Action, State } from '../rules/reducer';
 import {
@@ -60,10 +60,7 @@ export default function LevelPanel({
     detail: abilityToInspectable(ability),
   });
 
-  const grantedItems = autoAbilities(character, level)
-    .filter((ability) => ability.learnLevel >= level - 1)
-    .map(toItem);
-  const abilityItems = availableAbilities(character, level).map(toItem);
+  const grantedItems = grantedAtLevel(character, level).map(toItem);  const abilityItems = availableAbilities(character, level).map(toItem);
 
   const talents = availableTalents(character, level);
   const talentGroups = new Map<string, PickItem[]>();

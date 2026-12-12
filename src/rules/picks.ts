@@ -9,6 +9,12 @@ function classKeyOf(c: Character): ClassKey | null {
   return DATA.classes.find((item) => item.id === c.classId)?.key ?? null;
 }
 
+/** A druid picks one first level spell at character creation; the wiki marks the tier Optional. */
+function druidFirstSpell(c: Character, ability: Ability): boolean {
+  const klass = DATA.classes.find((item) => item.id === c.classId);
+  return klass?.key === 'druid' && ability.kind === 'spell' && ability.tier === 1;
+}
+
 function pickedAtOtherLevel(
   c: Character,
   level: number,
@@ -33,10 +39,10 @@ function availablePicks(c: Character, level: number): Ability[] {
   return DATA.abilities.filter(
     (ability) =>
       ability.classId === c.classId &&
-      ability.learn === 'pick' &&
       ability.kind !== 'phrase' &&
       ability.learnLevel <= level &&
-      !pickedAtOtherLevel(c, level, 'abilities', ability.id),
+      !pickedAtOtherLevel(c, level, 'abilities', ability.id) &&
+      (ability.learn === 'pick' || druidFirstSpell(c, ability)),
   );
 }
 
@@ -48,6 +54,45 @@ export function autoAbilities(c: Character, level: number): Ability[] {
       ability.learnLevel <= level &&
       (ability.subId === null || ability.subId === c.subId),
   );
+}
+
+/** A "Spiritshift <form>" row is the transformation itself, represented by the chosen form. */
+function isFormTransformation(ability: Ability): boolean {
+  return ability.name.startsWith('Spiritshift ') && ability.tier === null && ability.subId === null;
+}
+
+/** The automatic abilities a level page shows under Granted, without the rows it must not list. */
+export function grantedAbilities(c: Character, level: number): Ability[] {
+  return autoAbilities(c, level).filter(
+    // A form's own Spiritshift row would list every form at level 1 whatever was chosen.
+    (ability) => !isFormTransformation(ability) && !druidFirstSpell(c, ability),
+  );
+}
+
+/**
+ * What the Granted section lists at a level: the automatic abilities whose level is this one or,
+ * where a whole tier arrives at once, the previous level; and a druid's chosen first level spell,
+ * which is a grant once picked.
+ */
+export function grantedAtLevel(c: Character, level: number): Ability[] {
+  const shown = grantedAbilities(c, level);
+  const current = shown.filter((ability) => ability.learnLevel === level);
+  // Druids and priests gain a whole tier at once. When a level adds no new grant (16, say), the
+  // previous level's tier stays listed for one more level so the player can still read it.
+  const earlier = level > 1 ? shown.filter((ability) => ability.learnLevel === level - 1) : [];
+  const first = knownDruidFirstSpell(c);
+  return level === 1 && first ? [first, ...current] : [...current, ...earlier];
+}
+
+/** The druid's chosen first level spell, shown under Granted once it is picked. */
+export function knownDruidFirstSpell(c: Character): Ability | null {
+  for (const entry of c.levels) {
+    for (const id of entry.abilities) {
+      const ability = byId(DATA.abilities, id);
+      if (ability && druidFirstSpell(c, ability)) return ability;
+    }
+  }
+  return null;
 }
 
 export function knownAbilityIds(c: Character, throughLevel: number): Set<number> {
