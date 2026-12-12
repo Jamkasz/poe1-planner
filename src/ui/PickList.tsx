@@ -15,6 +15,8 @@ type PickListProps = {
   pickedIds: number[];
   canPickMore: boolean;
   readOnly: boolean;
+  /** The rows whose pick the planner re-laid out when a link opened; each gets a plain "moved" label. */
+  movedIds?: number[];
   onToggle: (id: number) => void;
   onInspect: (id: number | null) => void;
 };
@@ -24,6 +26,7 @@ export default function PickList({
   pickedIds,
   canPickMore,
   readOnly,
+  movedIds = [],
   onToggle,
   onInspect,
 }: PickListProps) {
@@ -53,6 +56,7 @@ export default function PickList({
               </span>
               <span className="pnm">{item.name}</span>
               <span className="pfx">{item.sub}</span>
+              {movedIds?.includes(item.id) && <span className="pmv">moved</span>}
               {!readOnly && (
                 <button
                   type="button"

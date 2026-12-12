@@ -12,7 +12,7 @@ const greaterLayOnHandsId = byName(DATA.talents, 'Greater Lay on Hands').id;
 test('initial state shape', () => {
   const state = initialState();
   // No build has been loaded yet, so nothing may be saved over the player's own build.
-  expect(state).toEqual({ build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null });
+  expect(state).toEqual({ build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null, moved: [] });
 });
 
 test('every action acts on the active slot', () => {
@@ -195,8 +195,9 @@ test('picking Lay on Hands at 1 and Greater Lay on Hands at 2 then unpicking Lay
   state = reducer(state, { type: 'togglePick', pick: 'ability', id: layOnHandsId });
 
   expect(state.build.slots[0]!.levels[1]!.talents).toEqual([]);
+  // The id travels with the entry so a link notice can tell which row changed; the words do not.
   expect(state.removed).toEqual([
-    { level: 2, type: 'talent', name: 'Greater Lay on Hands' },
+    { level: 2, type: 'talent', id: greaterLayOnHandsId, name: 'Greater Lay on Hands' },
   ]);
 });
 
@@ -214,7 +215,7 @@ test('setClass removes all picks', () => {
   const next = reducer(picked, { type: 'setClass', classId: 7 });
 
   expect(next.build.slots[0]!.levels[0]!.abilities).toEqual([]);
-  expect(next.removed).toContainEqual({ level: 1, type: 'ability', name: 'Frenzy' });
+  expect(next.removed).toContainEqual({ level: 1, type: 'ability', id: frenzyId, name: 'Frenzy' });
 });
 
 test('setNotes cuts the note to 500 characters', () => {
@@ -285,3 +286,4 @@ test('resetCharacter on a blank slot changes nothing', () => {
   const state: State = { ...base, build: { ...base.build, active: 1 } };
   expect(reducer(state, { type: 'resetCharacter' })).toBe(state);
 });
+

@@ -4,6 +4,7 @@ import { canChangeAttr } from './attrs';
 import { newBuild, newCharacter } from './build';
 import type { Build, Character, Removal } from './build';
 import { availableAbilities, availablePhrases, availableTalents, sanitize } from './picks';
+import type { MovedPick } from './picks';
 import { picksAt } from './progression';
 import { canLowerSkill, canRaiseSkill } from './skills';
 
@@ -14,6 +15,8 @@ export interface State {
   fromLink: boolean;
   /** The build the page was loaded with (from a link or the autosave), or null before that. */
   loadedWith: Build | null;
+  /** The picks a link had to have re-laid out when it opened, or none. */
+  moved: MovedPick[];
 }
 
 // Data ids of the two classes whose sub choice (spirit form, deity) changes what is granted.
@@ -32,12 +35,12 @@ export type Action =
   | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
   | { type: 'togglePick'; pick: 'ability' | 'phrase' | 'talent'; id: number }
   | { type: 'setNotes'; notes: string }
-  | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[] }
+  | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[]; moved?: MovedPick[] }
   | { type: 'resetCharacter' }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
-  return { build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null };
+  return { build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null, moved: [] };
 }
 
 function updateActive(state: State, update: (character: Character) => Character): State {
@@ -203,6 +206,7 @@ export function reducer(state: State, action: Action): State {
         removed: action.removed ?? [],
         fromLink: action.fromLink,
         loadedWith: action.build,
+        moved: action.moved ?? [],
       };
 
     // Reset clears the choices and keeps only the name, as the dialog promises.

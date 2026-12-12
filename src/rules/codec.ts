@@ -238,13 +238,14 @@ export async function encodeBuild(b: Build): Promise<string> {
   return `${VERSION}.${toBase64Url(bytes)}`;
 }
 
-export async function decodeBuild(s: string): Promise<{ build: Build; removed: Removal[] }> {
+export async function decodeBuild(s: string): Promise<{ build: Build; removed: Removal[]; sent: Build }> {
   const dot = s.indexOf('.');
   const version = dot === -1 ? s : s.slice(0, dot);
   if (/^\d+$/.test(version) && Number(version) > VERSION) throw new Error('newer version');
   if (!s.startsWith(`${VERSION}.`) || dot === -1) throw bad();
 
-  const build = fromWire(await readPayload(s.slice(dot + 1)));
+  const sentBuild = fromWire(await readPayload(s.slice(dot + 1)));
+  const build = structuredClone(sentBuild);
 
   // The link's own text is cut to the app's limits, and every pick is checked against the rules
   // exactly as a live edit is, so an old link never breaks the sheet.
@@ -256,5 +257,8 @@ export async function decodeBuild(s: string): Promise<{ build: Build; removed: R
     removed.push(...checked.removed);
     return checked.character;
   });
-  return { build, removed };
+  // The link's own build, before the check, so a notice can say what the check changed in it.
+  return { build, removed, sent: sentBuild };
 }
+
+

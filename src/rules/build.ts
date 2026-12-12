@@ -34,6 +34,8 @@ export interface Removal {
   level: number;
   type: 'ability' | 'phrase' | 'talent' | 'skill';
   name: string;
+  /** The pick's own id, kept for ability, phrase and talent; a skill has none. */
+  id?: number;
 }
 
 export function emptyLevel(): LevelPlan {

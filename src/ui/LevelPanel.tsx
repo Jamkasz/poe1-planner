@@ -12,6 +12,7 @@ import {
   skillTotal,
 } from '../rules/skills';
 import type { Inspectable } from './App';
+import { movedLevels } from './movedMessage';
 import PickList from './PickList';
 import type { PickItem } from './PickList';
 import { displayName } from './spiritForm';
@@ -124,10 +125,16 @@ export default function LevelPanel({
     return picked < levelQuota.abilities + levelQuota.phrases + levelQuota.talents;
   };
 
+  const movedAtLevel = (type: 'ability' | 'phrase' | 'talent'): number[] =>
+    state.moved.filter((entry) => entry.type === type && entry.shownAt === level).map((entry) => entry.id);
+
   return (
     <div className="col">
       <section className="panel" aria-label="Levels">
         <h2>Level {level}</h2>
+        {movedLevels(state.moved).includes(level) && (
+          <p className="level-note">Picks on this level were rearranged when the link opened.</p>
+        )}
         <div className="strip" role="group" aria-label="Choose a level">
           <button
             type="button"
@@ -167,6 +174,7 @@ export default function LevelPanel({
               pickedIds={[]}
               canPickMore={false}
               readOnly
+              movedIds={movedAtLevel('ability')}
               onToggle={() => {}}
               onInspect={inspect('ability')}
             />
@@ -184,6 +192,7 @@ export default function LevelPanel({
               pickedIds={entry?.abilities ?? []}
               canPickMore={abilityPicked < quota.abilities}
               readOnly={false}
+              movedIds={movedAtLevel('ability')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
               onInspect={inspect('ability')}
             />
@@ -198,6 +207,7 @@ export default function LevelPanel({
               pickedIds={entry?.phrases ?? []}
               canPickMore={phrasePicked < quota.phrases}
               readOnly={false}
+              movedIds={movedAtLevel('phrase')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'phrase', id })}
               onInspect={inspect('ability')}
             />
@@ -217,6 +227,7 @@ export default function LevelPanel({
                   pickedIds={entry?.talents ?? []}
                   canPickMore={talentPicked < quota.talents}
                   readOnly={false}
+                  movedIds={movedAtLevel('talent')}
                   onToggle={(id) => dispatch({ type: 'togglePick', pick: 'talent', id })}
                   onInspect={inspect('talent')}
                 />

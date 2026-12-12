@@ -306,6 +306,7 @@ test('sanitize: removing Lay on Hands from level 1 removes Greater Lay on Hands 
   expect(removed).toContainEqual({
     level: 2,
     type: 'talent',
+    id: greaterLayOnHands.id,
     name: 'Greater Lay on Hands',
   });
 });
@@ -320,8 +321,8 @@ test('sanitize: changing classId to another class removes every pick and reports
 
   expect(character.levels[0]?.abilities).toEqual([]);
   expect(character.levels[1]?.talents).toEqual([]);
-  expect(removed).toContainEqual({ level: 1, type: 'ability', name: 'Frenzy' });
-  expect(removed).toContainEqual({ level: 2, type: 'talent', name: 'Accurate Carnage' });
+  expect(removed).toContainEqual({ level: 1, type: 'ability', id: frenzy.id, name: 'Frenzy' });
+  expect(removed).toContainEqual({ level: 2, type: 'talent', id: accurateCarnage.id, name: 'Accurate Carnage' });
 });
 
 test('sanitize: a level with more picks than picksAt keeps only the first allowed', () => {
@@ -333,7 +334,7 @@ test('sanitize: a level with more picks than picksAt keeps only the first allowe
   const { character, removed } = sanitize(c);
 
   expect(character.levels[0]?.abilities).toEqual([barbaricYell.id]);
-  expect(removed).toContainEqual({ level: 1, type: 'ability', name: 'Frenzy' });
+  expect(removed).toContainEqual({ level: 1, type: 'ability', id: frenzy.id, name: 'Frenzy' });
 });
 
 test("sanitize: unknown ids (999999) are removed and reported with name 'Unknown'", () => {
@@ -342,7 +343,7 @@ test("sanitize: unknown ids (999999) are removed and reported with name 'Unknown
   const { character, removed } = sanitize(c);
 
   expect(character.levels[0]?.abilities).toEqual([]);
-  expect(removed).toContainEqual({ level: 1, type: 'ability', name: 'Unknown' });
+  expect(removed).toContainEqual({ level: 1, type: 'ability', id: 999999, name: 'Unknown' });
 });
 
 test('sanitize: overdrawn skills are lowered until points left is 0 or more', () => {

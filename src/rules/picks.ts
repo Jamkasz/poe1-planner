@@ -1,7 +1,7 @@
 import { DATA, byId } from '../data';
 import { SKILL_KEYS } from '../data/types';
 import type { Ability, AbilityKind, ClassKey, Talent } from '../data/types';
-import type { Character, LevelPlan, Removal } from './build';
+import type { Build, Character, LevelPlan, Removal } from './build';
 import { picksAt } from './progression';
 import { skillPointsLeft } from './skills';
 
@@ -184,7 +184,7 @@ export function sanitize(c: Character): { character: Character; removed: Removal
         target.abilities.length < quota.abilities &&
         availableAbilities(result, level).some((ability) => ability.id === id);
       if (allowed) target.abilities.push(id);
-      else removed.push({ level, type: 'ability', name: abilityName(id) });
+      else removed.push({ level, type: 'ability', id, name: abilityName(id) });
     }
 
     for (const id of source.phrases) {
@@ -193,7 +193,7 @@ export function sanitize(c: Character): { character: Character; removed: Removal
         target.phrases.length < quota.phrases &&
         availableByKind(result, level, 'phrase').some((ability) => ability.id === id);
       if (allowed) target.phrases.push(id);
-      else removed.push({ level, type: 'phrase', name: abilityName(id) });
+      else removed.push({ level, type: 'phrase', id, name: abilityName(id) });
     }
 
     for (const id of source.talents) {
@@ -201,7 +201,7 @@ export function sanitize(c: Character): { character: Character; removed: Removal
         target.talents.length < quota.talents &&
         availableTalents(result, level).some((talent) => talent.id === id);
       if (allowed) target.talents.push(id);
-      else removed.push({ level, type: 'talent', name: talentName(id) });
+      else removed.push({ level, type: 'talent', id, name: talentName(id) });
     }
 
     for (let skillIndex = SKILL_KEYS.length - 1; skillIndex >= 0; skillIndex -= 1) {
@@ -215,4 +215,59 @@ export function sanitize(c: Character): { character: Character; removed: Removal
   }
 
   return { character: result, removed };
+}
+/** A pick that had to be re-laid out: its level and kind, the finished sheet's level, and the row. */
+export interface MovedPick {
+  level: number;
+  type: 'ability' | 'phrase' | 'talent';
+  id: number;
+  /** The level whose page shows the row now, or null when it is one of the class's grants. */
+  shownAt: number | null;
+}
+
+/**
+ * The picks a link had to have re-laid out, read from the link's own build before it is checked.
+ * A pick is moved when the link puts it somewhere the rules refuse it, yet the checked sheet keeps
+ * it: in a level list, or among the class's grants. A pick dropped completely is not moved; the
+ * removed notice already names it.
+ *
+ * It reports what the rules changed in the link, not what any player saw before copying: the same
+ * link is rearranged the same way for everyone.
+ */
+export function reduceReload(link: Build, checked: Build): MovedPick[] {
+  const moved: MovedPick[] = [];
+  const lists = ['abilities', 'phrases', 'talents'] as const;
+  link.slots.forEach((slot, index) => {
+    const after = checked.slots[index];
+    if (!slot || !after) return;
+    const checkedOnce = sanitize(slot);
+    // The class's own grants, by id, with the level each one first arrives at.
+    const grantsAt = new Map<number, number>();
+    for (let level = 1; level <= 16; level += 1) {
+      for (const ability of grantedAbilities(checkedOnce.character, level)) {
+        if (ability.learnLevel === level && !grantsAt.has(ability.id)) grantsAt.set(ability.id, level);
+      }
+    }
+    for (const list of lists) {
+      const type = list === 'phrases' ? 'phrase' : list === 'talents' ? 'talent' : 'ability';
+      const sentIn = new Map<number, number>();
+      slot.levels.forEach((entry, position) => {
+        for (const id of entry[list]) if (!sentIn.has(id)) sentIn.set(id, position + 1);
+      });
+      for (const [id, level] of sentIn) {
+        const position = after.levels.findIndex((entry) => entry[list].includes(id));
+        const shownAt = position === -1 ? null : position + 1;
+        const keepable = checkedOnce.character.levels.some((entry) => entry[list].includes(id));
+        if (shownAt === level && keepable) continue;
+        if (shownAt !== null) {
+          moved.push({ level, type, id, shownAt });
+          continue;
+        }
+        // A class grant sent as a pick: the same pick, shown among the grants.
+        const grantLevel = grantsAt.get(id);
+        if (grantLevel !== undefined) moved.push({ level, type, id, shownAt: grantLevel });
+      }
+    }
+  });
+  return moved;
 }

@@ -182,7 +182,7 @@ describe('codec sanitizes', () => {
     const { build, removed } = await decodeBuild(await payloadLink(payload));
 
     expect(build.slots[0]!.levels[0]!.abilities).not.toContain(999999);
-    expect(removed).toEqual([{ level: 1, type: 'ability', name: 'Unknown' }]);
+    expect(removed).toEqual([{ level: 1, type: 'ability', id: 999999, name: 'Unknown' }]);
     // The rest is untouched.
     expect(build.mode).toBe('single');
   });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { Ability, Talent } from '../data/types';
 import { decodeBuild } from '../rules/codec';
+import { reduceReload } from '../rules/picks';
 import { initialState, reducer } from '../rules/reducer';
 import type { State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
@@ -9,6 +10,7 @@ import DetailPanel from './DetailPanel';
 import Footer from './Footer';
 import Header from './Header';
 import LevelPanel from './LevelPanel';
+import { movedMessage } from './movedMessage';
 import { removedMessage } from './removedMessage';
 import { displayName } from './spiritForm';
 import SummaryPanel from './SummaryPanel';
@@ -110,9 +112,9 @@ function App() {
 
     let cancelled = false;
     void decodeBuild(hash.slice(LINK_PREFIX.length)).then(
-      ({ build, removed }) => {
+      ({ build, removed, sent }) => {
         if (cancelled) return;
-        dispatch({ type: 'load', build, fromLink: true, removed });
+        dispatch({ type: 'load', build, fromLink: true, removed, moved: reduceReload(sent, build) });
       },
       (error: unknown) => {
         if (cancelled) return;
@@ -181,7 +183,7 @@ function App() {
       </div>
       <Footer />
       <Toast
-        message={linkMessage ?? removedMessage(state.removed)}
+        message={linkMessage ?? removedMessage(state.removed) ?? movedMessage(state.moved)}
         tone={linkMessage !== null ? 'error' : 'info'}
         onDone={() => {
           if (linkMessage !== null) setLinkMessage(null);

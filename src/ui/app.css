@@ -375,8 +375,18 @@ h3 em { font-weight: 400; font-size: 15px; color: var(--red); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A short label, in the row's own colours: the pick moved when the link opened, and the sheet says so. */
+.picklist .pmv {
+  margin-left: 6px;
+  color: var(--ink-dim);
+  font-size: 12px;
+  line-height: 1;
+  text-transform: lowercase;
+}
 .picklist .pbtn { grid-area: btn; padding: 0 8px; height: 24px; font-size: 14px; }
 .picklist.read-only > li.pickrow { cursor: default; }
+/* One sentence under the level heading when the link's picks on that level were re-laid out. */
+.level-note { margin: 0 0 10px; color: var(--ink-dim); font-size: 14px; }
 .picklist > li.inline { display: none; grid-column: 1 / -1; padding: 0; list-style: none; }
 .picklist > li.inline .phone-detail {
   margin-top: 0;
