@@ -1,7 +1,7 @@
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { Ability, Talent } from '../data/types';
-import { availableAbilities, availableTalents, grantedAtLevel } from '../rules/picks';
+import { availableAbilities, availablePhrases, availableTalents, grantedAtLevel } from '../rules/picks';
 import { picksAt } from '../rules/progression';
 import type { Action, State } from '../rules/reducer';
 import {
@@ -63,6 +63,7 @@ export default function LevelPanel({
 
   const grantedItems = grantedAtLevel(character, level).map(toItem);
   const abilityItems = availableAbilities(character, level).map(toItem);
+  const phraseItems = availablePhrases(character, level).map(toItem);
 
   const talents = availableTalents(character, level);
   const talentGroups = new Map<string, PickItem[]>();
@@ -79,7 +80,7 @@ export default function LevelPanel({
   }
 
   const details = new Map<number, Inspectable>();
-  for (const item of [...grantedItems, ...abilityItems, ...talentGroups.values()].flat()) {
+  for (const item of [...grantedItems, ...abilityItems, ...phraseItems, ...talentGroups.values()].flat()) {
     details.set(item.id, item.detail);
   }
 
@@ -90,6 +91,7 @@ export default function LevelPanel({
   };
 
   const abilityPicked = entry?.abilities.length ?? 0;
+  const phrasePicked = entry?.phrases.length ?? 0;
   const talentPicked = entry?.talents.length ?? 0;
 
   const missingPicks = (value: number) => {
@@ -162,6 +164,20 @@ export default function LevelPanel({
               canPickMore={abilityPicked < quota.abilities}
               readOnly={false}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
+              onInspect={inspect}
+            />
+          </section>
+        )}
+
+        {quota.phrases > 0 && (
+          <section className="picksec">
+            <h3>Phrases ({Math.max(0, quota.phrases - phrasePicked)} to pick)</h3>
+            <PickList
+              items={phraseItems}
+              pickedIds={entry?.phrases ?? []}
+              canPickMore={phrasePicked < quota.phrases}
+              readOnly={false}
+              onToggle={(id) => dispatch({ type: 'togglePick', pick: 'phrase', id })}
               onInspect={inspect}
             />
           </section>

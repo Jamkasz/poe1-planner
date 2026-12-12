@@ -7,6 +7,7 @@ import type { Character } from './build';
 import {
   autoAbilities,
   availableAbilities,
+  availablePhrases,
   availableTalents,
   grantedAbilities,
   grantedAtLevel,
@@ -14,6 +15,7 @@ import {
   knownTalentIds,
   sanitize,
 } from './picks';
+import { picksAt } from './progression';
 
 type LevelChange = {
   level: number;
@@ -63,6 +65,65 @@ test('an ability picked at level 1 is not offered at level 3 but is still offere
 
 test('autoAbilities(barbarian, 1) contains Carnage', () => {
   expect(autoAbilities(make('barbarian'), 1).map((item) => item.id)).toContain(carnage.id);
+});
+
+test.each([
+  ['wizard', 1, { abilities: 4, phrases: 0, talents: 0 }],
+  ['wizard', 2, { abilities: 1, phrases: 0, talents: 1 }],
+  ['wizard', 3, { abilities: 2, phrases: 0, talents: 0 }],
+  ['cipher', 1, { abilities: 2, phrases: 0, talents: 0 }],
+  ['cipher', 16, { abilities: 1, phrases: 0, talents: 1 }],
+  ['chanter', 1, { abilities: 1, phrases: 2, talents: 0 }],
+  ['chanter', 2, { abilities: 1, phrases: 0, talents: 1 }],
+  ['chanter', 3, { abilities: 0, phrases: 1, talents: 0 }],
+  ['druid', 3, { abilities: 0, phrases: 0, talents: 0 }],
+] as const)('picksAt(%s, %i)', (k, l, want) => expect(picksAt(k, l)).toEqual(want));
+
+test('wizard level 1 offers only tier 1 spells; level 3 adds tier 2', () => {
+  const wizard = make('wizard');
+  expect(new Set(availableAbilities(wizard, 1).map((item) => item.tier))).toEqual(new Set([1]));
+  expect(new Set(availableAbilities(wizard, 3).map((item) => item.tier))).toEqual(new Set([1, 2]));
+});
+
+test('fighter is never offered phrases; chanter level 1 offers tier 1 phrases only', () => {
+  expect(availablePhrases(make('fighter'), 1)).toEqual([]);
+  const phrases = availablePhrases(make('chanter'), 1);
+  expect(phrases.length).toBeGreaterThan(0);
+  expect(new Set(phrases.map((item) => item.tier))).toEqual(new Set([1]));
+  expect(new Set(phrases.map((item) => item.kind))).toEqual(new Set(['phrase']));
+});
+
+test('druid has no available abilities at any level; autoAbilities(druid, 3) contains all 9 tier-2 druid spells', () => {
+  const druid = make('druid');
+  // The Owner confirmed the level 1 pick: the first tier spells stay a pick, and nothing else is
+  // ever offered because every higher tier is granted.
+  expect(availableAbilities(druid, 1).filter((item) => item.tier === 2)).toEqual([]);
+  // The rule is a pick rule, not a level rule: from level 2 the list can name only rows the
+  // automatic mark owns, so no higher tier is ever on offer. The pick quota, not the list, is what
+  // keeps the level 1 choice to level 1 (see picksAt(druid, 3) above).
+  for (let level = 2; level <= 16; level += 1) {
+    const offered = availableAbilities(druid, level);
+    expect(offered.filter((item) => item.learn === 'pick'), `level ${level}`).toEqual([]);
+    expect(offered.filter((item) => item.tier !== 1), `level ${level}`).toEqual([]);
+  }
+  expect(autoAbilities(druid, 3).filter((item) => item.kind === 'spell' && item.tier === 2).length).toBe(9);
+});
+
+test('sanitize drops a phrase picked twice and a third phrase at chanter level 1', () => {
+  const trio = availablePhrases(make('chanter'), 1).slice(0, 3);
+  const first = trio[0]!.id;
+  const second = trio[1]!.id;
+  const third = trio[2]!.id;
+  const chanter = make('chanter');
+  const doubled: Character = {
+    ...chanter,
+    levels: chanter.levels.map((entry, index) =>
+      index === 0 ? { ...entry, phrases: [first, first, second, third] } : entry,
+    ),
+  };
+
+  const { character } = sanitize(doubled);
+  expect(character.levels[0]?.phrases).toEqual([first, second]);
 });
 
 const tierOneSpells = (classKey: ClassKey) => {

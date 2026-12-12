@@ -3,7 +3,7 @@ import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
 import { newBuild } from './build';
 import type { Build, Character, Removal } from './build';
-import { availableAbilities, availableTalents, sanitize } from './picks';
+import { availableAbilities, availablePhrases, availableTalents, sanitize } from './picks';
 import { picksAt } from './progression';
 import { canLowerSkill, canRaiseSkill } from './skills';
 
@@ -28,7 +28,7 @@ export type Action =
   | { type: 'changeAttr'; key: AttrKey; delta: 1 | -1 }
   | { type: 'selectLevel'; level: number }
   | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
-  | { type: 'togglePick'; pick: 'ability' | 'talent'; id: number }
+  | { type: 'togglePick'; pick: 'ability' | 'phrase' | 'talent'; id: number }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
@@ -140,7 +140,7 @@ export function reducer(state: State, action: Action): State {
       const level = state.level;
       const entry = character.levels[level - 1];
       if (!entry) return state;
-      const field = action.pick === 'ability' ? 'abilities' : 'talents';
+      const field = action.pick === 'talent' ? 'talents' : action.pick === 'phrase' ? 'phrases' : 'abilities';
 
       if (entry[field].includes(action.id)) {
         return updateActive(state, (current) => ({
@@ -156,13 +156,16 @@ export function reducer(state: State, action: Action): State {
       const offered =
         action.pick === 'ability'
           ? availableAbilities(character, level).some((item) => item.id === action.id)
-          : availableTalents(character, level).some((item) => item.id === action.id);
+          : action.pick === 'phrase'
+            ? availablePhrases(character, level).some((item) => item.id === action.id)
+            : availableTalents(character, level).some((item) => item.id === action.id);
       if (!offered) return state;
 
       const classKey = DATA.classes.find((item) => item.id === character.classId)?.key;
       if (!classKey) return state;
       const quota = picksAt(classKey, level);
-      const limit = action.pick === 'ability' ? quota.abilities : quota.talents;
+      const limit =
+        action.pick === 'ability' ? quota.abilities : action.pick === 'phrase' ? quota.phrases : quota.talents;
       if (entry[field].length >= limit) return state;
 
       return updateActive(state, (current) => ({

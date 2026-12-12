@@ -11,8 +11,8 @@ function classKeyOf(c: Character): ClassKey | null {
 
 /** A druid picks one first level spell at character creation; the wiki marks the tier Optional. */
 function druidFirstSpell(c: Character, ability: Ability): boolean {
-  const klass = DATA.classes.find((item) => item.id === c.classId);
-  return klass?.key === 'druid' && ability.kind === 'spell' && ability.tier === 1;
+  if (ability.kind !== 'spell' || ability.tier !== 1) return false;
+  return DATA.classes.find((item) => item.id === c.classId)?.key === 'druid';
 }
 
 function pickedAtOtherLevel(
@@ -21,6 +21,8 @@ function pickedAtOtherLevel(
   field: 'abilities' | 'phrases' | 'talents',
   id: number,
 ): boolean {
+  // A spell or phrase the player picked on this level stays in its own list, marked picked, so only
+  // a pick made on a different level takes the row away.
   return c.levels.some((entry, index) => index + 1 !== level && entry[field].includes(id));
 }
 
@@ -121,6 +123,11 @@ export function availableAbilities(c: Character, level: number): Ability[] {
   return availablePicks(c, level);
 }
 
+/** Phrases are a chanter's own second list; no other class is ever offered one. */
+export function availablePhrases(c: Character, level: number): Ability[] {
+  return availableByKind(c, level, 'phrase');
+}
+
 export function availableTalents(c: Character, level: number): Talent[] {
   const abilities = knownAbilityIds(c, level);
   const earlierTalents = knownTalentIds(c, level - 1);
@@ -182,6 +189,7 @@ export function sanitize(c: Character): { character: Character; removed: Removal
 
     for (const id of source.phrases) {
       const allowed =
+        !target.phrases.includes(id) &&
         target.phrases.length < quota.phrases &&
         availableByKind(result, level, 'phrase').some((ability) => ability.id === id);
       if (allowed) target.phrases.push(id);

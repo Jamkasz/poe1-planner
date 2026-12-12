@@ -129,6 +129,93 @@ describe('Ability and talent picks', () => {
     expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
   });
 
+  test('a Wizard at level 1 shows Spells (4 to pick)', async () => {
+    const user = setup();
+    await chooseClass(user, /Wizard/);
+
+    expect(screen.getByRole('heading', { name: 'Spells (4 to pick)' })).toBeInTheDocument();
+    // A wizard's one automatic spell, Arcane Assault, reads under Granted.
+    const granted = screen.getByRole('heading', { name: 'Granted at this level' }).closest('section');
+    expect(granted).not.toBeNull();
+    expect(within(granted as HTMLElement).getByText('Arcane Assault')).toBeInTheDocument();
+    const firstTier = DATA.abilities.filter(
+      (item) =>
+        item.classId === DATA.classes.find((klass) => klass.key === 'wizard')!.id &&
+        item.tier === 1 &&
+        item.learn === 'pick',
+    );
+    const panel = within(levelsPanel());
+    for (const spell of firstTier) {
+      expect(panel.getAllByRole('button', { name: `Pick ${spell.name}` }).length).toBeGreaterThan(0);
+    }
+  });
+
+  test('a Cipher at level 1 shows Powers (2 to pick), not Spells', async () => {
+    const user = setup();
+    await chooseClass(user, /Cipher/);
+
+    expect(screen.getByRole('heading', { name: 'Powers (2 to pick)' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Spells/ })).not.toBeInTheDocument();
+  });
+
+  test('a Chanter at level 1 shows both Invocations and Phrases, in that order', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    const headings = within(levelsPanel())
+      .getAllByRole('heading')
+      .map((heading) => heading.textContent?.trim());
+    const invocations = headings.indexOf('Invocations (1 to pick)');
+    const phrases = headings.indexOf('Phrases (2 to pick)');
+    expect(invocations).toBeGreaterThan(-1);
+    expect(phrases).toBe(invocations + 1);
+    // A chanter at level 1 has no talent to pick, so no Talents heading follows.
+    expect(headings.some((text) => text?.startsWith('Talents'))).toBe(false);
+  });
+
+  test('a Fighter at level 1 still shows only Abilities with its grant under Granted', async () => {
+    const user = setup();
+    await chooseClass(user, /Fighter/);
+
+    const panel = within(levelsPanel());
+    expect(panel.getByRole('heading', { name: 'Abilities (1 to pick)' })).toBeInTheDocument();
+    expect(panel.queryByRole('heading', { name: /Phrases/ })).not.toBeInTheDocument();
+    const granted = panel.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted).getAllByRole('listitem').length).toBeGreaterThan(0);
+  });
+
+  test('a Druid at level 3 shows a Granted section with at least 9 entries and no pick buttons', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+    await user.click(screen.getByRole('button', { name: '3' }));
+
+    const panel = within(levelsPanel());
+    const granted = panel.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted).getAllByRole('listitem').length).toBeGreaterThanOrEqual(9);
+    expect(within(granted).queryByRole('button', { name: /^(Pick|Unpick) / })).not.toBeInTheDocument();
+    // Level 3 is odd, so a druid has no pick list of its own.
+    expect(panel.queryByRole('heading', { name: /^Spells/ })).not.toBeInTheDocument();
+  });
+
+  test('spending every phrase at level 1 turns the heading to (0 to pick) and disables the rest', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    const phrases = DATA.abilities.filter(
+      (item) =>
+        item.classId === DATA.classes.find((klass) => klass.key === 'chanter')!.id &&
+        item.kind === 'phrase' &&
+        item.tier === 1,
+    );
+    const [first, second, third] = phrases;
+    await user.click(screen.getByRole('button', { name: `Pick ${first!.name}` }));
+    await user.click(screen.getByRole('button', { name: `Pick ${second!.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Phrases (0 to pick)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Unpick ${first!.name}` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Pick ${third!.name}` })).toBeDisabled();
+  });
+
   test('focusing a row shows its name and description in the detail panel', () => {
     setup();
     const row = rowFor('Pick Frenzy');
@@ -214,6 +301,28 @@ describe('Ability and talent picks', () => {
     await user.keyboard(' ');
 
     expect(screen.getByRole('heading', { name: 'Abilities (0 to pick)' })).toBeInTheDocument();
+  });
+
+  test('Tab reaches a phrase pick button and Space toggles it', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    const isPhraseButton = (element: Element | null) =>
+      element instanceof HTMLButtonElement &&
+      (element.getAttribute('aria-label') ?? '').startsWith('Pick ') &&
+      element.closest('section')?.querySelector('h3')?.textContent?.startsWith('Phrases') === true;
+
+    let guard = 0;
+    while (guard < 400 && !isPhraseButton(document.activeElement)) {
+      await user.tab();
+      guard += 1;
+    }
+
+    expect(isPhraseButton(document.activeElement)).toBe(true);
+
+    await user.keyboard(' ');
+
+    expect(screen.getByRole('heading', { name: 'Phrases (1 to pick)' })).toBeInTheDocument();
   });
 
   test('a druid at level 15 shows its tier 8 auto spells under Granted, and level 16 keeps that grant without repeating older ones', async () => {

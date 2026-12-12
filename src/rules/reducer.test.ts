@@ -64,6 +64,22 @@ test('every build-changing action clears fromLink', () => {
   }
 });
 
+test('togglePick phrase adds to levels[0].phrases for a chanter and is refused for a fighter', () => {
+  const chanterId = DATA.classes.find((item) => item.key === 'chanter')!.id;
+  const fighterId = DATA.classes.find((item) => item.key === 'fighter')!.id;
+  const phraseId = byName(DATA.abilities, 'Dull the Edge, Blunt the Point').id;
+  const phrase: Action = { type: 'togglePick', pick: 'phrase', id: phraseId };
+
+  const chanter = reducer(reducer(initialState(), { type: 'setClass', classId: chanterId }), phrase);
+  expect(chanter.build.slots[0]?.levels[0]?.phrases).toEqual([phraseId]);
+
+  const unpicked = reducer(chanter, phrase);
+  expect(unpicked.build.slots[0]?.levels[0]?.phrases).toEqual([]);
+
+  const fighter = reducer(reducer(initialState(), { type: 'setClass', classId: fighterId }), phrase);
+  expect(fighter.build.slots[0]?.levels[0]?.phrases).toEqual([]);
+});
+
 test('reducer never mutates the input state', () => {
   const state = initialState();
   const snapshot = structuredClone(state);
