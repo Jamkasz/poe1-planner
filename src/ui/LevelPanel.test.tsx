@@ -109,6 +109,24 @@ describe('Ability and talent picks', () => {
 
     expect(screen.getByRole('heading', { name: 'Talents (1 to pick)' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Abilities/ })).not.toBeInTheDocument();
+    // Carnage is a lone level 1 grant, so level 2 shows no Granted section at all.
+    expect(screen.queryByRole('heading', { name: 'Granted at this level' })).not.toBeInTheDocument();
+  });
+
+  test('a druid at level 16 keeps the tier 8 grants it received at 15', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+    await user.click(screen.getByRole('button', { name: '15' }));
+
+    const granted = () =>
+      screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '16' }));
+
+    // Level 16 adds nothing of its own, so the tier 8 set keeps showing there.
+    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
+    expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
   });
 
   test('focusing a row shows its name and description in the detail panel', () => {

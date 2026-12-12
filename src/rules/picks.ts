@@ -70,17 +70,22 @@ export function grantedAbilities(c: Character, level: number): Ability[] {
 }
 
 /**
- * What the Granted section lists at a level: automatic abilities only, whose level is this one or,
- * where a whole tier arrives at once, the previous level. A pick never moves here; it stays
- * highlighted in its own list.
+ * What the Granted section lists at a level: automatic abilities only. It shows the level's own
+ * grants; a level that adds none shows the previous level's tier only when that tier arrived as a
+ * whole set of grants (two or more, as the druid's and priest's spell tiers do). A lone earlier
+ * ability is never repeated, so a level 1 grant such as Carnage stays at level 1. A pick never
+ * moves here; it stays highlighted in its own list.
  */
 export function grantedAtLevel(c: Character, level: number): Ability[] {
   const shown = grantedAbilities(c, level);
   const current = shown.filter((ability) => ability.learnLevel === level);
-  // Druids and priests gain a whole tier at once. When a level adds no new grant (16, say), the
-  // previous level's tier stays listed for one more level so the player can still read it.
-  const earlier = level > 1 ? shown.filter((ability) => ability.learnLevel === level - 1) : [];
-  return [...current, ...earlier];
+  if (current.length > 0 || level <= 1) return current;
+  // Druids and priests gain a whole tier at once. Only a bare level that followed a whole tier
+  // (more than one grant, as at 15) keeps that tier readable for one more level; a lone level 1
+  // ability such as the barbarian's Carnage is never repeated.
+  const earlier = shown.filter((ability) => ability.learnLevel === level - 1);
+  if (earlier.length < 2) return [];
+  return earlier;
 }
 
 export function knownAbilityIds(c: Character, throughLevel: number): Set<number> {

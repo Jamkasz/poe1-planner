@@ -9,6 +9,7 @@ import {
   availableAbilities,
   availableTalents,
   grantedAbilities,
+  grantedAtLevel,
   knownAbilityIds,
   knownTalentIds,
   sanitize,
@@ -110,6 +111,39 @@ test('a druid first level spell is a pick that survives sanitize and is not gran
   // A pick survives changing form: the Wolf form has no first level spell of its own.
   const wolf = make('druid', [{ level: 1, abilities: [sunbeam.id] }], 5);
   expect(sanitize(wolf).removed).toEqual([]);
+});
+
+test('a level 1 grant is not shown again at level 2', () => {
+  // A barbarian at level 2 has only Carnage, a lone level 1 grant, so Granted lists nothing.
+  expect(grantedAtLevel(make('barbarian'), 1).map((item) => item.name)).toEqual(['Carnage']);
+  expect(grantedAtLevel(make('barbarian'), 2)).toEqual([]);
+});
+
+test('a level 1 grant is not carried into later levels that add their own', () => {
+  // The priest's Holy Radiance is automatic at level 1; level 3 brings tier 2 instead.
+  const priest = make('priest', [], 1);
+  expect(grantedAtLevel(priest, 1).map((item) => item.name)).toEqual(['Holy Radiance']);
+  const three = grantedAtLevel(priest, 3).map((item) => item.name);
+  expect(three).toContain('Divine Mark');
+  expect(three).not.toContain('Holy Radiance');
+});
+
+test('the wolf Knock Down is a lone grant, so a druid level 2 lists nothing', () => {
+  const druid = make('druid', [], 5);
+  expect(grantedAtLevel(druid, 1).map((item) => item.name)).toEqual(['Knock Down']);
+  expect(grantedAtLevel(druid, 2)).toEqual([]);
+});
+
+test('a whole tier arriving at 15 stays readable at 16, but a lone grant never carries', () => {
+  const druid = make('druid');
+  const fifteen = grantedAtLevel(druid, 15).map((item) => item.name);
+  expect(fifteen).toContain('Fire Stag');
+  // Level 13 added a tier of its own, so level 15 lists only its own tier, not that one.
+  expect(fifteen).not.toContain('Call to the Primordials');
+  // Level 16 adds nothing, so the whole tier 8 set from 15 is carried.
+  expect(grantedAtLevel(druid, 16).map((item) => item.name)).toEqual(fifteen);
+  // The carry needs a whole tier behind it: level 13's tier also stays readable at 14.
+  expect(grantedAtLevel(druid, 14).map((item) => item.name)).toContain('Call to the Primordials');
 });
 
 test('a druid level 1 grants only the chosen form effects, never a Spiritshift row', () => {
