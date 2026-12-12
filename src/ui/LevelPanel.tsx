@@ -1,5 +1,8 @@
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
+import type { Ability, Talent } from '../data/types';
+import { autoAbilities, availableAbilities, availableTalents } from '../rules/picks';
+import { picksAt } from '../rules/progression';
 import type { Action, State } from '../rules/reducer';
 import {
   canLowerSkill,
@@ -9,24 +12,93 @@ import {
   skillTotal,
 } from '../rules/skills';
 import type { Inspectable } from './App';
+import PickList from './PickList';
+import type { PickItem } from './PickList';
 import Stepper from './Stepper';
 
 type LevelPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
   onInspect: (item: Inspectable | null) => void;
+  abilityToInspectable: (ability: Ability) => Inspectable;
+  talentToInspectable: (talent: Talent) => Inspectable;
 };
 
 function signed(value: number): string {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
-export default function LevelPanel({ state, dispatch }: LevelPanelProps) {
+function pluralize(noun: string): string {
+  if (noun.endsWith('y')) return noun.slice(0, -1) + 'ies';
+  return noun + 's';
+}
+
+export default function LevelPanel({
+  state,
+  dispatch,
+  onInspect,
+  abilityToInspectable,
+  talentToInspectable,
+}: LevelPanelProps) {
   const character = state.build.slots[state.build.active];
   if (!character) return null;
 
   const level = state.level;
   const points = skillPointsLeft(character, level);
+  const klass = DATA.classes.find((item) => item.id === character.classId);
+  const classKey = klass?.key;
+  const quota = classKey
+    ? picksAt(classKey, level)
+    : { abilities: 0, phrases: 0, talents: 0 };
+  const entry = character.levels[level - 1];
+
+  const toItem = (ability: Ability): PickItem => ({
+    id: ability.id,
+    icon: ability.icon,
+    name: ability.name,
+    sub: ability.effects[0] ?? ability.activation,
+    detail: abilityToInspectable(ability),
+  });
+
+  const grantedItems = autoAbilities(character, level).map(toItem);
+  const abilityItems = availableAbilities(character, level).map(toItem);
+
+  const talents = availableTalents(character, level);
+  const talentGroups = new Map<string, PickItem[]>();
+  for (const talent of talents) {
+    const list = talentGroups.get(talent.group) ?? [];
+    list.push({
+      id: talent.id,
+      icon: talent.icon,
+      name: talent.name,
+      sub: talent.effects[0] ?? '',
+      detail: talentToInspectable(talent),
+    });
+    talentGroups.set(talent.group, list);
+  }
+
+  const details = new Map<number, Inspectable>();
+  for (const item of [...grantedItems, ...abilityItems, ...talentGroups.values()].flat()) {
+    details.set(item.id, item.detail);
+  }
+
+  const inspect = (id: number | null) => {
+    if (id === null) return;
+    const detail = details.get(id);
+    if (detail) onInspect(detail);
+  };
+
+  const abilityPicked = entry?.abilities.length ?? 0;
+  const talentPicked = entry?.talents.length ?? 0;
+
+  const missingPicks = (value: number) => {
+    const levelQuota = classKey
+      ? picksAt(classKey, value)
+      : { abilities: 0, phrases: 0, talents: 0 };
+    const plan = character.levels[value - 1];
+    const picked = (plan?.abilities.length ?? 0) + (plan?.phrases.length ?? 0) + (plan?.talents.length ?? 0);
+    return picked < levelQuota.abilities + levelQuota.phrases + levelQuota.talents;
+  };
 
   return (
     <div className="col">
@@ -50,6 +122,7 @@ export default function LevelPanel({ state, dispatch }: LevelPanelProps) {
               onClick={() => dispatch({ type: 'selectLevel', level: value })}
             >
               {value}
+              {missingPicks(value) && <span className="dot" aria-hidden="true" />}
             </button>
           ))}
           <button
@@ -61,6 +134,58 @@ export default function LevelPanel({ state, dispatch }: LevelPanelProps) {
             &gt;
           </button>
         </div>
+
+        {grantedItems.length > 0 && (
+          <section className="picksec" aria-label="Granted at this level">
+            <h3>Granted at this level</h3>
+            <PickList
+              items={grantedItems}
+              pickedIds={[]}
+              canPickMore={false}
+              readOnly
+              onToggle={() => {}}
+              onInspect={inspect}
+            />
+          </section>
+        )}
+
+        {quota.abilities > 0 && (
+          <section className="picksec">
+            <h3>
+              {pluralize(klass?.pickNoun ?? 'Ability')} ({Math.max(0, quota.abilities - abilityPicked)}{' '}
+              to pick)
+            </h3>
+            <PickList
+              items={abilityItems}
+              pickedIds={entry?.abilities ?? []}
+              canPickMore={abilityPicked < quota.abilities}
+              readOnly={false}
+              onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
+              onInspect={inspect}
+            />
+          </section>
+        )}
+
+        {quota.talents > 0 && (
+          <section className="picksec">
+            <h3>
+              Talents ({Math.max(0, quota.talents - talentPicked)} to pick)
+            </h3>
+            {[...talentGroups.entries()].map(([group, list]) => (
+              <div className="tgroupwrap" key={group}>
+                <h4 className="tgroup">{group}</h4>
+                <PickList
+                  items={list}
+                  pickedIds={entry?.talents ?? []}
+                  canPickMore={talentPicked < quota.talents}
+                  readOnly={false}
+                  onToggle={(id) => dispatch({ type: 'togglePick', pick: 'talent', id })}
+                  onInspect={inspect}
+                />
+              </div>
+            ))}
+          </section>
+        )}
 
         <h3>
           Skills <em>points: {points}</em>

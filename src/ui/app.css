@@ -296,6 +296,112 @@ h3 em { font-weight: 400; font-size: 15px; color: var(--red); }
    .ico.picked so the picked ring cannot show up on an empty slot either. */
 .ico.ico-empty { background: none; border: 0; box-shadow: none; }
 
+/* Ability and talent picks */
+.picksec { margin-top: 4px; }
+.picklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2px 12px;
+}
+.picklist > li.pickrow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-areas: "ico nm btn" "ico fx btn";
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.picklist > li.pickrow:hover,
+.picklist > li.pickrow:focus { background: var(--hover-fill); border-color: var(--hover-border); }
+.picklist > li.pickrow.picked { background: var(--selected-fill); }
+.picklist .pico { grid-area: ico; }
+.picklist .pnm {
+  grid-area: nm;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picklist .pfx {
+  grid-area: fx;
+  color: var(--red);
+  font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picklist .pbtn { grid-area: btn; padding: 0 8px; height: 24px; font-size: 14px; }
+.picklist.read-only > li.pickrow { cursor: default; }
+.picklist > li.inline { display: none; grid-column: 1 / -1; padding: 0; list-style: none; }
+.picklist > li.inline .phone-detail {
+  margin-top: 0;
+  padding: 6px 8px 8px 38px;
+  border-top: 0;
+  background: var(--hover-fill);
+}
+.tgroupwrap { margin-top: 8px; }
+.tgroup {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  border-bottom: 1px solid var(--rule-faint);
+  margin: 6px 0 2px;
+  padding-bottom: 1px;
+}
+.strip button .dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--stone-lo);
+}
+
+/* Class-change question */
+dialog.confirm {
+  width: calc(100vw - 40px);
+  max-width: 420px;
+  padding: 16px 18px;
+  color: var(--ink);
+  background: linear-gradient(170deg, var(--parchment), var(--parchment-dark));
+  border: 6px solid var(--stone);
+  outline: 1px solid var(--stone-edge);
+  box-shadow: inset 0 0 0 1px var(--stone-edge), inset 0 0 0 4px var(--parchment), 0 18px 40px var(--shadow-deep);
+}
+dialog.confirm::backdrop { background: #00000080; }
+dialog.confirm h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+dialog.confirm p { margin: 0 0 14px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Removal notice */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: min(640px, calc(100vw - 24px));
+  padding: 8px 16px;
+  font: 500 15px/1.3 var(--font);
+  color: var(--light);
+  background: linear-gradient(var(--header-top), var(--stone) 60%, var(--stone-lo));
+  border: 1px solid var(--stone-edge);
+  box-shadow: 0 8px 24px var(--shadow-deep);
+}
+.toast.error { border-color: var(--red); }
+
 footer { color: var(--light-dim); font-size: 14px; text-align: center; padding-top: 4px; }
 footer a { color: var(--light); }
 
@@ -311,6 +417,9 @@ footer a { color: var(--light); }
   .pop .opt { padding: 3px 6px; }
   .pop li.inline .phone-detail { display: block; }
   .phone-detail { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .picklist { grid-template-columns: minmax(0, 1fr); }
+  .picklist > li.inline { display: block; }
+  .strip button .dot { right: 5px; bottom: 5px; }
   .phone-detail .head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
   .phone-detail .desc { margin: 6px 0 0; }
   .phone-detail ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--red); }

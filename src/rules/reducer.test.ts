@@ -1,6 +1,12 @@
+import { DATA, byName } from '../data';
 import { newBuild, newCharacter } from './build';
 import type { Action, State } from './reducer';
 import { initialState, reducer } from './reducer';
+
+const frenzyId = byName(DATA.abilities, 'Frenzy').id;
+const barbaricYellId = byName(DATA.abilities, 'Barbaric Yell').id;
+const layOnHandsId = byName(DATA.abilities, 'Lay on Hands').id;
+const greaterLayOnHandsId = byName(DATA.talents, 'Greater Lay on Hands').id;
 
 test('initial state shape', () => {
   const state = initialState();
@@ -135,4 +141,51 @@ test('an allowed changeAttr updates the base attribute and clears fromLink', () 
   const next = reducer(state, { type: 'changeAttr', key: 'mig', delta: 1 });
   expect(next.build.slots[0]!.attrs.mig).toBe(11);
   expect(next.fromLink).toBe(false);
+});
+
+test('togglePick adds then removes', () => {
+  const added = reducer(initialState(), { type: 'togglePick', pick: 'ability', id: frenzyId });
+  expect(added.build.slots[0]!.levels[0]!.abilities).toEqual([frenzyId]);
+
+  const removedAgain = reducer(added, { type: 'togglePick', pick: 'ability', id: frenzyId });
+  expect(removedAgain.build.slots[0]!.levels[0]!.abilities).toEqual([]);
+});
+
+test('togglePick beyond picksAt returns the same state', () => {
+  const state = reducer(initialState(), { type: 'togglePick', pick: 'ability', id: barbaricYellId });
+  expect(reducer(state, { type: 'togglePick', pick: 'ability', id: frenzyId })).toBe(state);
+});
+
+test('picking Lay on Hands at 1 and Greater Lay on Hands at 2 then unpicking Lay on Hands leaves removed with one entry', () => {
+  let state = reducer(initialState(), { type: 'setClass', classId: 7 });
+  state = reducer(state, { type: 'togglePick', pick: 'ability', id: layOnHandsId });
+  state = reducer(state, { type: 'selectLevel', level: 2 });
+  state = reducer(state, { type: 'togglePick', pick: 'talent', id: greaterLayOnHandsId });
+
+  expect(state.build.slots[0]!.levels[1]!.talents).toEqual([greaterLayOnHandsId]);
+
+  state = reducer(state, { type: 'selectLevel', level: 1 });
+  state = reducer(state, { type: 'togglePick', pick: 'ability', id: layOnHandsId });
+
+  expect(state.build.slots[0]!.levels[1]!.talents).toEqual([]);
+  expect(state.removed).toEqual([
+    { level: 2, type: 'talent', name: 'Greater Lay on Hands' },
+  ]);
+});
+
+test('dismissRemoved empties removed', () => {
+  const state: State = {
+    ...initialState(),
+    removed: [{ level: 1, type: 'ability', name: 'Frenzy' }],
+  };
+
+  expect(reducer(state, { type: 'dismissRemoved' }).removed).toEqual([]);
+});
+
+test('setClass removes all picks', () => {
+  const picked = reducer(initialState(), { type: 'togglePick', pick: 'ability', id: frenzyId });
+  const next = reducer(picked, { type: 'setClass', classId: 7 });
+
+  expect(next.build.slots[0]!.levels[0]!.abilities).toEqual([]);
+  expect(next.removed).toContainEqual({ level: 1, type: 'ability', name: 'Frenzy' });
 });

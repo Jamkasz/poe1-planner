@@ -6,6 +6,7 @@ import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rul
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
+import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
 import PopList from './PopList';
 import type { PopGroup } from './PopList';
@@ -83,6 +84,7 @@ function backgroundInspectable(background: Background): Inspectable {
 
 export default function CharacterPanel({ state, dispatch, onInspect }: CharacterPanelProps) {
   const [inspected, setInspected] = useState<Inspectable | null>(null);
+  const [pendingClassId, setPendingClassId] = useState<number | null>(null);
   const character = state.build.slots[state.build.active];
 
   const inspect = useCallback(
@@ -240,7 +242,14 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
             label="Class"
             groups={classPopGroups}
             value={character.classId}
-            onPick={(classId) => dispatch({ type: 'setClass', classId })}
+            onPick={(classId) => {
+              const hasPicks = character.levels.some(
+                (entry) =>
+                  entry.abilities.length + entry.phrases.length + entry.talents.length > 0,
+              );
+              if (hasPicks && classId !== character.classId) setPendingClassId(classId);
+              else dispatch({ type: 'setClass', classId });
+            }}
             onHover={inspect}
           />
           <span id="character-class-bonus" className="sr-only">
@@ -340,6 +349,20 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           ))}
         </div>
       </section>
+
+      <ConfirmDialog
+        open={pendingClassId !== null}
+        title="Change class?"
+        body="This removes every ability and talent you picked for this character."
+        confirmLabel="Change class"
+        onConfirm={() => {
+          if (pendingClassId !== null) {
+            dispatch({ type: 'setClass', classId: pendingClassId });
+          }
+          setPendingClassId(null);
+        }}
+        onCancel={() => setPendingClassId(null)}
+      />
     </div>
   );
 }

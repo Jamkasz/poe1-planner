@@ -3,6 +3,8 @@ import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
 import { newBuild } from './build';
 import type { Build, Character, Removal } from './build';
+import { availableAbilities, availableTalents, sanitize } from './picks';
+import { picksAt } from './progression';
 import { canLowerSkill, canRaiseSkill } from './skills';
 
 export interface State {
@@ -21,7 +23,9 @@ export type Action =
   | { type: 'setSub'; subId: number }
   | { type: 'changeAttr'; key: AttrKey; delta: 1 | -1 }
   | { type: 'selectLevel'; level: number }
-  | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 };
+  | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
+  | { type: 'togglePick'; pick: 'ability' | 'talent'; id: number }
+  | { type: 'dismissRemoved' };
 
 export function initialState(): State {
   return { build: newBuild(), level: 1, removed: [], fromLink: false };
@@ -31,12 +35,14 @@ function updateActive(state: State, update: (character: Character) => Character)
   const index = state.build.active;
   const current = state.build.slots[index];
   if (!current) return state;
+  const { character, removed } = sanitize(update(current));
   return {
     ...state,
     build: {
       ...state.build,
-      slots: state.build.slots.map((slot, i) => (i === index ? update(current) : slot)),
+      slots: state.build.slots.map((slot, i) => (i === index ? character : slot)),
     },
+    removed,
     fromLink: false,
   };
 }
@@ -120,6 +126,48 @@ export function reducer(state: State, action: Action): State {
         ),
       }));
     }
+
+    case 'togglePick': {
+      const character = state.build.slots[state.build.active];
+      if (!character) return state;
+      const level = state.level;
+      const entry = character.levels[level - 1];
+      if (!entry) return state;
+      const field = action.pick === 'ability' ? 'abilities' : 'talents';
+
+      if (entry[field].includes(action.id)) {
+        return updateActive(state, (current) => ({
+          ...current,
+          levels: current.levels.map((item, index) =>
+            index === level - 1
+              ? { ...item, [field]: item[field].filter((id) => id !== action.id) }
+              : item,
+          ),
+        }));
+      }
+
+      const offered =
+        action.pick === 'ability'
+          ? availableAbilities(character, level).some((item) => item.id === action.id)
+          : availableTalents(character, level).some((item) => item.id === action.id);
+      if (!offered) return state;
+
+      const classKey = DATA.classes.find((item) => item.id === character.classId)?.key;
+      if (!classKey) return state;
+      const quota = picksAt(classKey, level);
+      const limit = action.pick === 'ability' ? quota.abilities : quota.talents;
+      if (entry[field].length >= limit) return state;
+
+      return updateActive(state, (current) => ({
+        ...current,
+        levels: current.levels.map((item, index) =>
+          index === level - 1 ? { ...item, [field]: [...item[field], action.id] } : item,
+        ),
+      }));
+    }
+
+    case 'dismissRemoved':
+      return { ...state, removed: [] };
 
     default: {
       const exhaustive: never = action;

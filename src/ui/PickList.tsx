@@ -1,0 +1,98 @@
+import { Fragment, useState } from 'react';
+import type { Inspectable } from './App';
+import Icon from './Icon';
+
+export type PickItem = {
+  id: number;
+  icon: string;
+  name: string;
+  sub: string;
+  detail: Inspectable;
+};
+
+type PickListProps = {
+  items: PickItem[];
+  pickedIds: number[];
+  canPickMore: boolean;
+  readOnly: boolean;
+  onToggle: (id: number) => void;
+  onInspect: (id: number | null) => void;
+};
+
+export default function PickList({
+  items,
+  pickedIds,
+  canPickMore,
+  readOnly,
+  onToggle,
+  onInspect,
+}: PickListProps) {
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <ul className={readOnly ? 'picklist read-only' : 'picklist'}>
+      {sorted.map((item) => {
+        const picked = pickedIds.includes(item.id);
+        const expanded = expandedId === item.id;
+        return (
+          <Fragment key={item.id}>
+            <li
+              className={picked ? 'pickrow picked' : 'pickrow'}
+              tabIndex={0}
+              aria-expanded={expanded}
+              onMouseEnter={() => onInspect(item.id)}
+              onFocus={() => onInspect(item.id)}
+              onClick={() => {
+                setExpandedId(expanded ? null : item.id);
+                onInspect(item.id);
+              }}
+            >
+              <span className="pico">
+                <Icon file={item.icon} label={item.name} size={24} picked={picked} />
+              </span>
+              <span className="pnm">{item.name}</span>
+              <span className="pfx">{item.sub}</span>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="pbtn"
+                  aria-pressed={picked}
+                  aria-label={`${picked ? 'Unpick' : 'Pick'} ${item.name}`}
+                  disabled={!picked && !canPickMore}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onToggle(item.id);
+                  }}
+                >
+                  {picked ? 'Unpick' : 'Pick'}
+                </button>
+              )}
+            </li>
+            {expanded && (
+              <li className="inline">
+                <div className="phone-detail">
+                  {item.detail.description !== '' && (
+                    <p className="desc">{item.detail.description}</p>
+                  )}
+                  {item.detail.lines.length > 0 && (
+                    <ul>
+                      {item.detail.lines.map((line, index) => (
+                        <li key={index}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {item.detail.wiki !== null && (
+                    <a href={item.detail.wiki} target="_blank" rel="noreferrer">
+                      Wiki
+                    </a>
+                  )}
+                </div>
+              </li>
+            )}
+          </Fragment>
+        );
+      })}
+    </ul>
+  );
+}
