@@ -1,9 +1,14 @@
+import { useEffect, useRef } from 'react';
 import type { Dispatch } from 'react';
 import { DATA, byId } from '../data';
+import type { Ability, Race, Talent } from '../data/types';
 import { SKILL_KEYS } from '../data/types';
 import type { Character } from '../rules/build';
 import { MAX_LEVEL } from '../rules/build';
+import { grantedAtLevel } from '../rules/picks';
 import type { Action, State } from '../rules/reducer';
+import type { Inspectable } from './App';
+import Icon from './Icon';
 import { displayName } from './spiritForm';
 
 type Props = {
@@ -11,53 +16,126 @@ type Props = {
   dispatch: Dispatch<Action>;
   /** Inside the level page on a phone, the heading is one of the panel's own h3 sections. */
   asSection?: boolean;
+  /** Hovering a line shows its entry in the detail panel; null restores the placeholder. */
+  onInspect: (item: Inspectable | null) => void;
+  abilityToInspectable: (ability: Ability) => Inspectable;
+  talentToInspectable: (talent: Talent) => Inspectable;
 };
 
-/** The lines of one level's row: picks in class, phrase, talent, skill order. Empty levels show "-". */
-function levelLines(character: Character, level: number): string[] {
+/** One visible line of a row. A line that names an entry carries its icon and can be previewed. */
+type Line = {
+  text: string;
+  icon: string;
+  detail: Inspectable | null;
+};
+
+/**
+ * The lines of one level's row: picks in class and phrase order, the level's granted abilities, the
+ * race's passive on level 1, talents, then the skills raised there. Empty levels show "-".
+ */
+type DetailSources = {
+  abilityToInspectable: Props['abilityToInspectable'];
+  talentToInspectable: Props['talentToInspectable'];
+};
+
+function levelLines(character: Character, level: number, sources: DetailSources): Line[] {
   const entry = character.levels[level - 1];
   const klass = DATA.classes.find((item) => item.id === character.classId);
   const pickNoun = klass?.pickNoun ?? 'Ability';
-  const lines: string[] = [];
+  const lines: Line[] = [];
+
+  const abilityLine = (ability: Ability, label: string) => {
+    lines.push({
+      text: `${label}: ${displayName(ability)}`,
+      icon: ability.icon,
+      detail: sources.abilityToInspectable(ability),
+    });
+  };
 
   for (const id of entry?.abilities ?? []) {
     const ability = byId(DATA.abilities, id);
-    if (ability) lines.push(`${pickNoun}: ${displayName(ability)}`);
+    if (ability) abilityLine(ability, pickNoun);
   }
   for (const id of entry?.phrases ?? []) {
     const ability = byId(DATA.abilities, id);
-    if (ability) lines.push(`Phrase: ${displayName(ability)}`);
+    if (ability) abilityLine(ability, 'Phrase');
+  }
+  // The row follows the level page: what it lists under Granted is what the row lists here.
+  for (const ability of grantedAtLevel(character, level)) abilityLine(ability, 'Granted');
+  // The race belongs to the character from the start, so its passive is listed at level 1 only.
+  // A race's passive has no ability record to inspect, so it previews nothing.
+  const race: Race | undefined = byId(DATA.races, character.raceId);
+  if (level === 1 && race && race.abilityName !== '') {
+    lines.push({ text: `Racial: ${race.abilityName}`, icon: race.icon, detail: null });
   }
   for (const id of entry?.talents ?? []) {
     const talent = byId(DATA.talents, id);
-    if (talent) lines.push(`Talent: ${talent.name}`);
+    if (talent) {
+      lines.push({
+        text: `Talent: ${talent.name}`,
+        icon: talent.icon,
+        detail: sources.talentToInspectable(talent),
+      });
+    }
   }
-  // A skill raised more than once at one level is one line with the rank added there.
+  // A skill raised more than once at one level is one line with the rank added there. No icon.
   for (const key of SKILL_KEYS) {
     const rank = entry?.skills[key] ?? 0;
-    if (rank > 0) lines.push(`${DATA.skills.find((skill) => skill.key === key)?.name ?? key} +${rank}`);
+    if (rank > 0) {
+      lines.push({
+        text: `${DATA.skills.find((skill) => skill.key === key)?.name ?? key} +${rank}`,
+        icon: '',
+        detail: null,
+      });
+    }
   }
 
   return lines;
 }
 
 /**
- * All 16 levels, each a button that jumps to that level. It lives in the right column above 720 px,
- * and inside the level page below that, where the right column is hidden.
+ * All 16 levels, each a button that jumps to that level. It lives in the right column above the detail
+ * panel above 720 px, and inside the level page below that, where the right column is hidden.
  */
-export default function SummaryPanel({ state, dispatch, asSection = false }: Props) {
+export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, ...props }: Props) {
+  // A pointer entering a row's frame (its number, or the gap around its lines) lands on no entry. A
+  // line sets this flag for the move it is part of, and the frame's clear then stays its hand: the
+  // line's preview survives, whatever order the two handlers run in. A line with no entry (a skill,
+  // the racial passive) sets no flag, so the clear stands. The hook sits above the early returns so
+  // the component keeps the same hooks on every render.
+  const lineOwnsEnter = useRef(false);
+  // A summary taken off the screen (a resize to the phone copy, or a page closed) leaves nothing
+  // behind: onInspect is the App's own setter, so the empty place below hardly changes when it does.
+  useEffect(() => () => onInspect(null), [onInspect]);
+
   const character = state.build.slots[state.build.active];
   if (!character) return null;
   // A page still holding an older character must not add a second summary to the screen.
   if (state.build.slots.findIndex((item) => item === character) !== state.build.active) return null;
 
+  const clearInRow = () => {
+    if (lineOwnsEnter.current) {
+      lineOwnsEnter.current = false;
+      return;
+    }
+    onInspect(null);
+  };
+  const showLine = (detail: Inspectable) => {
+    lineOwnsEnter.current = true;
+    onInspect(detail);
+  };
+  /** A pointer leaving the summary, by any route including a click elsewhere, clears it at once. */
+  const clearNow = () => {
+    lineOwnsEnter.current = false;
+    onInspect(null);
+  };
   const rows = Array.from({ length: MAX_LEVEL }, (_, index) => {
     const level = index + 1;
-    const lines = levelLines(character, level);
+    const lines = levelLines(character, level, props);
     // The name is spelled out. A CSS grid adds a phantom comma to the computed name of plain
     // text inside a button, so the visible text is hidden from a screen reader and the full
     // "Level 3, Spell: ..." name is given explicitly.
-    const name = [`Level ${level}`, ...lines].join(', ');
+    const name = [`Level ${level}`, ...lines.map((line) => line.text)].join(', ');
     return (
       <li key={level}>
         <button
@@ -77,11 +155,25 @@ export default function SummaryPanel({ state, dispatch, asSection = false }: Pro
           <span className="num" aria-hidden="true">
             {level}
           </span>
+          {/* The row's own frame and the gap between its lines are no entry. Deleting what a line
+              shows first lets a line's own preview survive the same move: when the pointer enters a
+              line, this handler fires on the way down, before the line's own handler replaces it. */}
           <span className="lines" aria-hidden="true">
             {lines.length === 0 ? (
               <span className="dim">-</span>
             ) : (
-              lines.map((line) => <span key={line}>{line}</span>)
+              lines.map((line, lineIndex) => (
+                // The line is a plain span inside the button: hovering it previews its entry, and it
+                // adds no focus stop. A line with no entry (a skill, the racial passive) previews nothing.
+                <span
+                  key={lineIndex}
+                  className="ln"
+                  onMouseOver={line.detail ? () => showLine(line.detail as Inspectable) : undefined}
+                >
+                  {line.icon !== '' && <Icon file={line.icon} label={line.text} size={24} />}
+                  <span className="txt">{line.text}</span>
+                </span>
+              ))
             )}
           </span>
         </button>
@@ -89,11 +181,18 @@ export default function SummaryPanel({ state, dispatch, asSection = false }: Pro
     );
   });
 
-  const list = <ul className="sumlist">{rows}</ul>;
+  const list = (
+    // The gap between rows and the space below the list are no entry either. The summary itself
+    // clears on every way out of it, not only on a pointer leaving, so a click elsewhere inside
+    // the page also puts the detail box back to its placeholder.
+    <ul className="sumlist" onMouseOver={clearInRow} onMouseLeave={clearNow}>
+      {rows}
+    </ul>
+  );
 
   if (asSection) {
     return (
-      <section className="picksec" aria-label="Build summary">
+      <section className="picksec" aria-label="Build summary" onMouseLeave={clearNow}>
         <h3>Build summary</h3>
         {list}
       </section>
@@ -101,7 +200,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false }: Pro
   }
 
   return (
-    <section className="panel" aria-label="Build summary">
+    <section className="panel" aria-label="Build summary" onMouseLeave={clearNow}>
       <h2>Build summary</h2>
       {list}
     </section>

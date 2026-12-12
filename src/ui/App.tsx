@@ -80,9 +80,18 @@ function App() {
           ownsNotes
         />
         <div className="col right">
-          <DetailPanel item={item} />
+          {/* Summary first, so a growing detail box below it never moves the rows under the pointer. */}
           {/* Above 720 px only: below that the same summary sits at the end of the level page. */}
-          {!phoneLayout && <SummaryPanel state={state} dispatch={dispatch} />}
+          {!phoneLayout && (
+            <SummaryPanel
+              state={state}
+              dispatch={dispatch}
+              onInspect={setItem}
+              abilityToInspectable={abilityInspectable}
+              talentToInspectable={talentInspectable}
+            />
+          )}
+          <DetailPanel item={item} />
         </div>
       </div>
       <Footer />

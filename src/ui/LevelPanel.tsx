@@ -265,7 +265,14 @@ export default function LevelPanel({
         {/* Below 720 px the right column is hidden, so the summary moves here, after Notes. */}
         {showNotes && summaryAtBottom && (
           <div className="phone-summary">
-            <SummaryPanel state={state} dispatch={dispatch} asSection />
+            <SummaryPanel
+              state={state}
+              dispatch={dispatch}
+              asSection
+              onInspect={onInspect}
+              abilityToInspectable={abilityToInspectable}
+              talentToInspectable={talentToInspectable}
+            />
           </div>
         )}
       </section>

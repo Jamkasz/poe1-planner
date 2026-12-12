@@ -136,6 +136,11 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 .sumrow .num { font-weight: 600; text-align: right; color: var(--ink-dim); }
 .sumrow[aria-pressed='true'] .num { font-weight: 700; color: var(--ink); }
 .sumrow .lines { display: grid; gap: 1px; }
+/* A line that names an entry: its 24 px icon, then the text, vertically centred. Skill lines and the
+   dash carry no icon and start where the text starts. */
+.sumrow .ln { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+.sumrow .ln .ico { flex: none; }
+.sumrow .ln .txt { min-width: 0; }
 /* The number, the comma and the lines are plain text, so a screen reader reads the row as
    "Level 3, Spell: Chill Fog". The grid keeps the number on its own line, as the design shows. */
 
