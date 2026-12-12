@@ -624,6 +624,31 @@ describe('SummaryPanel Granted and racial lines', () => {
     expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
   });
 
+  test('a racial line previews the race ability, its text and its attribute bonus', async () => {
+    const user = setup();
+    // Level 9 has no line of its own, so hovering its row starts the summary on no entry.
+    await user.hover(row(9));
+    expect(placeholder()).toBeInTheDocument();
+
+    const human = DATA.races.find((race) => race.name === 'Human')!;
+    const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
+    fireEvent.mouseOver(line(`Racial: ${human.abilityName}`));
+    await settle();
+
+    const box = details();
+    expect(within(box).getByRole('heading', { name: human.abilityName })).toBeInTheDocument();
+    expect(within(box).getByText(human.abilityText)).toBeInTheDocument();
+    // The race's own bonus lines, spelled as the character panel spells them.
+    expect(within(box).getByText('+1 Might')).toBeInTheDocument();
+    expect(within(box).getByText('+1 Resolve')).toBeInTheDocument();
+    // The data carries no wiki page for a race, so the box shows no Wiki link.
+    expect(within(box).queryByRole('link', { name: 'Wiki' })).toBeNull();
+
+    // Off the lines to a gap between rows: no entry.
+    await user.hover(summary().querySelector('.sumlist')!);
+    expect(placeholder()).toBeInTheDocument();
+  });
+
   test('a Druid at level 3 lists one Granted line per tier spell the page shows', async () => {
     const user = setup();
     await chooseClass(user, /Druid/);

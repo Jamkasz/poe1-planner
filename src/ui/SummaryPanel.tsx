@@ -8,6 +8,7 @@ import { MAX_LEVEL } from '../rules/build';
 import { grantedAtLevel } from '../rules/picks';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
+import { attributeBonusLines } from './attrLines';
 import Icon from './Icon';
 import { displayName } from './spiritForm';
 
@@ -22,8 +23,7 @@ type Props = {
   talentToInspectable: (talent: Talent) => Inspectable;
 };
 
-/** One visible line of a row. A line that names an entry carries its icon and can be previewed. */
-type Line = {
+/** One visible line of a row. A line that names an entry carries its icon and can be previewed. */type Line = {
   text: string;
   icon: string;
   detail: Inspectable | null;
@@ -63,10 +63,22 @@ function levelLines(character: Character, level: number, sources: DetailSources)
   // The row follows the level page: what it lists under Granted is what the row lists here.
   for (const ability of grantedAtLevel(character, level)) abilityLine(ability, 'Granted');
   // The race belongs to the character from the start, so its passive is listed at level 1 only.
-  // A race's passive has no ability record to inspect, so it previews nothing.
+  // The race record carries no ability of its own to look up, so the line is previewed straight
+  // from it: the ability's name and text, the race's attribute bonus, and no wiki page (the data
+  // has none). The icon is the race emblem.
   const race: Race | undefined = byId(DATA.races, character.raceId);
   if (level === 1 && race && race.abilityName !== '') {
-    lines.push({ text: `Racial: ${race.abilityName}`, icon: race.icon, detail: null });
+    lines.push({
+      text: `Racial: ${race.abilityName}`,
+      icon: race.icon,
+      detail: {
+        icon: race.icon,
+        name: race.abilityName,
+        lines: attributeBonusLines(race.attrBonus),
+        description: race.abilityText,
+        wiki: null,
+      },
+    });
   }
   for (const id of entry?.talents ?? []) {
     const talent = byId(DATA.talents, id);

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
-import type { AttrKey, Background, ClassDef, Culture, Race, SkillKey, SubOption } from '../data/types';
+import type { Background, ClassDef, Culture, Race, SkillKey, SubOption } from '../data/types';
 import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rules/attrs';
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
+import { attributeBonusLines } from './attrLines';
 import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
 import PopList from './PopList';
@@ -21,13 +22,6 @@ type CharacterPanelProps = {
 
 function signed(value: number): string {
   return value > 0 ? `+${value}` : `${value}`;
-}
-
-function attributeBonusLines(bonus: Partial<Record<AttrKey, number>>): string[] {
-  return Object.entries(bonus).map(([key, value]) => {
-    const attribute = DATA.attributes.find((item) => item.key === key);
-    return `${signed(value ?? 0)} ${attribute?.name ?? key}`;
-  });
 }
 
 function skillLines(skillBonus: Partial<Record<SkillKey, number>>): string[] {
