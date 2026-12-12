@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
-import type { AttrKey, Background, ClassDef, Culture, Race, SkillKey } from '../data/types';
+import type { AttrKey, Background, ClassDef, Culture, Race, SkillKey, SubOption } from '../data/types';
 import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rules/attrs';
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
@@ -10,7 +10,7 @@ import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
 import PopList from './PopList';
 import type { PopGroup } from './PopList';
-import { SPIRIT_FORM_DETAILS, subLines } from './spiritForm';
+import { SUB_DETAILS, subLines } from './spiritForm';
 import Stepper from './Stepper';
 
 type CharacterPanelProps = {
@@ -86,6 +86,17 @@ function backgroundInspectable(background: Background): Inspectable {
 export default function CharacterPanel({ state, dispatch, onInspect }: CharacterPanelProps) {
   const [inspected, setInspected] = useState<Inspectable | null>(null);
   const [pendingClassId, setPendingClassId] = useState<number | null>(null);
+  // The sub-choice row the picker last showed; its entry stays on screen after the list closes.
+  const [shownSubRow, setShownSubRow] = useState<number | null>(null);
+  // The class that row belongs to, so a class change cannot reuse an id from the last class.
+  const [rememberedSubClass, setRememberedSubClass] = useState<number | undefined>(undefined);
+  const rememberSubRow = useCallback(
+    (id: number | null) => {
+      setShownSubRow(id);
+      setRememberedSubClass(state.build.slots[state.build.active]?.classId);
+    },
+    [state.build],
+  );
   const character = state.build.slots[state.build.active];
 
   const inspect = useCallback(
@@ -116,6 +127,12 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     else if (background && previous[2] !== background.id) inspect(backgroundInspectable(background));
     else if (klass && previous[3] !== klass.id) inspect(classInspectable(klass));
   }, [race, culture, background, klass, inspect]);
+
+  // A new class has its own sub-choices, so any row remembered from the last class is dropped.
+  const shownSub =
+    klass && klass.id === rememberedSubClass
+      ? klass.sub?.options.find((option) => option.id === shownSubRow)
+      : undefined;
 
   if (!character) return null;
 
@@ -173,20 +190,19 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     .map((item) => item.name)
     .join(', ');
 
+  const subEntry = (option: SubOption): Inspectable => ({
+    icon: option.icon ?? '',
+    name: option.name,
+    lines: klass ? subLines(klass, option) : [],
+    description: (klass && SUB_DETAILS[klass.key]?.[option.name]?.description) || '',
+    wiki: (klass && SUB_DETAILS[klass.key]?.[option.name]?.wiki) || null,
+  });
+
   const subPopGroups: PopGroup[] = [
     {
       items: (klass?.sub?.options ?? [])
         .filter((option) => option.playable)
-        .map((option) => ({
-          id: option.id,
-          inspectable: {
-            icon: option.icon ?? '',
-            name: option.name,
-            lines: klass ? subLines(klass, option) : [],
-            description: (klass && SPIRIT_FORM_DETAILS[klass.key]?.[option.name]?.description) || '',
-            wiki: (klass && SPIRIT_FORM_DETAILS[klass.key]?.[option.name]?.wiki) || null,
-          },
-        })),
+        .map((option) => ({ id: option.id, inspectable: subEntry(option) })),
     },
   ];
 
@@ -283,6 +299,14 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
                 label={klass.sub.label}
                 groups={subPopGroups}
                 value={character.subId}
+                shownRow={shownSubRow}
+                setShownRow={rememberSubRow}
+                onShow={(id) => {
+                  // The row this field shows keeps its entry on screen, so a reader can study
+                  // the lore before pressing Enter on it.
+                  const option = shownSub && shownSub.id === id ? shownSub : null;
+                  if (option) inspect(subEntry(option));
+                }}
                 onPick={(subId) => dispatch({ type: 'setSub', subId })}
                 onHover={inspect}
               />

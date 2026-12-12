@@ -132,11 +132,11 @@
     "sub": {
       "label": "Deity",
       "options": [
-        { "id": 1, "name": "Berath", "playable": true },
-        { "id": 2, "name": "Eothas", "playable": true },
-        { "id": 3, "name": "Magran", "playable": true },
-        { "id": 4, "name": "Skaen", "playable": true },
-        { "id": 5, "name": "Wael", "playable": true }
+        { "id": 1, "name": "Berath", "playable": true, "icon": "deity-berath.png" },
+        { "id": 2, "name": "Eothas", "playable": true, "icon": "deity-eothas.png" },
+        { "id": 3, "name": "Magran", "playable": true, "icon": "deity-magran.png" },
+        { "id": 4, "name": "Skaen", "playable": true, "icon": "deity-skaen.png" },
+        { "id": 5, "name": "Wael", "playable": true, "icon": "deity-wael.png" }
       ]
     }
   },

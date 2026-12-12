@@ -111,6 +111,94 @@ describe('CharacterPanel', () => {
     expect(screen.getByRole('combobox', { name: 'Spirit Form' })).toHaveTextContent('Wolf');
   });
 
+  test('a Priest Deity picker shows each deity with its wiki symbol and lore', async () => {
+    const user = setup();
+
+    const priest = DATA.classes.find((klass) => klass.key === 'priest');
+    expect(priest).toBeDefined();
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(priest!.name) }));
+    // The class row is the current one, so its lore is in the details until a deity is pointed at.
+    const details = screen.getByRole('region', { name: 'Details' });
+
+    expect(screen.getByRole('combobox', { name: /^Deity/ })).toHaveTextContent(/^Deity$/);
+    const picker = document.getElementById('character-sub') as HTMLElement;
+    await user.click(picker);
+
+    for (const option of priest!.sub!.options.filter((entry) => entry.playable)) {
+      const row = screen.getByRole('option', { name: new RegExp('^' + option.name) });
+      expect(option.icon, option.name).toBe('deity-' + option.name.toLowerCase() + '.png');
+      expect(row.querySelector('img')).toHaveAttribute('src', './icons/' + option.icon);
+    }
+
+    await user.hover(screen.getByRole('option', { name: /^Berath/ }));
+    expect(details).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
+    expect(details).toHaveTextContent('Wiki');
+
+    await user.hover(screen.getByRole('option', { name: /^Magran/ }));
+    expect(details).toHaveTextContent('goddess of war, fire and trials');
+
+    await user.hover(screen.getByRole('option', { name: /^Wael/ }));
+    expect(details).toHaveTextContent('patron of dreams, secrets, mysteries');
+
+    // Picking a deity shows it in the field and its symbol beside it.
+    await user.click(screen.getByRole('option', { name: /^Skaen/ }));
+    expect(screen.getByRole('combobox', { name: /^Deity/ })).toHaveTextContent(/^Skaen$/);
+    const field = document.getElementById('character-sub') as HTMLElement;
+    expect(field.querySelector('img')).toHaveAttribute('src', './icons/deity-skaen.png');
+  });
+
+  test('a paladin order details its two order-only talents, and orders keep a bare icon slot', async () => {
+    const user = setup();
+
+    const paladin = DATA.classes.find((klass) => klass.key === 'paladin');
+    expect(paladin).toBeDefined();
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(paladin!.name) }));
+
+    const picker = document.getElementById('character-sub') as HTMLElement;
+    await user.click(picker);
+    for (const option of paladin!.sub!.options.filter((entry) => entry.playable)) {
+      expect(option.icon, option.name).toBeUndefined();
+      const row = screen.getByRole('option', { name: new RegExp('^' + option.name) });
+      expect(row.querySelector('[data-empty]')).not.toBeNull();
+    }
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    const expected: [string, string, string][] = [
+      ['Bleak Walkers', 'Remember Rakhan Field: +25% Corrode damage', 'The Black Path'],
+      ['Darcozzi Paladini', 'Fires of Darcozzi Palace: +5 Damage Reduction (DR) vs Freeze', 'Inspiring Liberation'],
+      ['Goldpact Knights', 'Bond of Duty: Immunity: Charmed, Dominated, Confused', 'Enduring Flames'],
+      ['Kind Wayfarers', 'Strange Mercy: Allied AoE: +35 Endurance (base)', 'The Sword and the Shepherd'],
+      ['The Shieldbearers of St. Elcga', 'Shielding Flames: Allied AoE: +10 Deflection', 'Shielding Touch'],
+    ];
+    for (const [orderName, firstTalent, secondTalent] of expected) {
+      await user.hover(screen.getByRole('option', { name: new RegExp('^' + orderName) }));
+      expect(details).toHaveTextContent('Order talents:');
+      expect(details).toHaveTextContent(firstTalent);
+      expect(details).toHaveTextContent(secondTalent);
+      expect(details).toHaveTextContent('Wiki');
+    }
+  });
+
+  test('a deity row the list opens on shows its lore after the list closes', async () => {
+    const user = setup();
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /Priest/ }));
+    const picker = document.getElementById('character-sub') as HTMLElement;
+    await user.click(picker);
+    // The list opens on its first row, which is shown without being chosen.
+    await user.click(screen.getByRole('option', { name: /^Berath/ }));
+    await user.click(picker);
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(details).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
+    expect(details).toHaveTextContent('Wiki');
+  });
+
   test('a form chosen later adds its effect to Granted, and an unchosen form adds nothing', async () => {
     const user = setup();
     // The label is attached to the field, so its name reads "Spirit Form" plus the current form.
@@ -142,7 +230,7 @@ describe('CharacterPanel', () => {
     const granted = screen
       .getByRole('heading', { name: 'Granted at this level' })
       .closest('section') as HTMLElement;
-    expect(within(granted).getByText('Druid Bear Terrifying Roar')).toBeInTheDocument();
+    expect(within(granted).getByText('Bear Terrifying Roar')).toBeInTheDocument();
     expect(within(granted).queryByText('Knock Down')).not.toBeInTheDocument();
   });
 
@@ -162,7 +250,7 @@ describe('CharacterPanel', () => {
 
     const details = screen.getByRole('region', { name: 'Details' });
     expect(details).toHaveTextContent("natural connection to the bear");
-    expect(details).toHaveTextContent('Grants Terrifying Roar: Foe AoE: Frightened for 10.0 sec at level 1');
+    expect(details).toHaveTextContent('Grants Bear Terrifying Roar: Foe AoE: Frightened for 10.0 sec at level 1');
     expect(details).toHaveTextContent('Wiki');
 
     await user.hover(screen.getByRole('option', { name: /Wolf/ }));

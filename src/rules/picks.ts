@@ -70,9 +70,9 @@ export function grantedAbilities(c: Character, level: number): Ability[] {
 }
 
 /**
- * What the Granted section lists at a level: the automatic abilities whose level is this one or,
- * where a whole tier arrives at once, the previous level; and a druid's chosen first level spell,
- * which is a grant once picked.
+ * What the Granted section lists at a level: automatic abilities only, whose level is this one or,
+ * where a whole tier arrives at once, the previous level. A pick never moves here; it stays
+ * highlighted in its own list.
  */
 export function grantedAtLevel(c: Character, level: number): Ability[] {
   const shown = grantedAbilities(c, level);
@@ -80,8 +80,7 @@ export function grantedAtLevel(c: Character, level: number): Ability[] {
   // Druids and priests gain a whole tier at once. When a level adds no new grant (16, say), the
   // previous level's tier stays listed for one more level so the player can still read it.
   const earlier = level > 1 ? shown.filter((ability) => ability.learnLevel === level - 1) : [];
-  const first = knownDruidFirstSpell(c);
-  return level === 1 && first ? [first, ...current] : [...current, ...earlier];
+  return [...current, ...earlier];
 }
 
 /** The druid's chosen first level spell, shown under Granted once it is picked. */

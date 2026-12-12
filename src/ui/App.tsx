@@ -7,6 +7,7 @@ import Footer from './Footer';
 import Header from './Header';
 import LevelPanel from './LevelPanel';
 import { removedMessage } from './removedMessage';
+import { displayName } from './spiritForm';
 import Toast from './Toast';
 
 export type Inspectable = {
@@ -20,7 +21,7 @@ export type Inspectable = {
 function abilityInspectable(ability: Ability): Inspectable {
   return {
     icon: ability.icon,
-    name: ability.name,
+    name: displayName(ability),
     lines: [ability.activation, ability.uses, ...ability.effects].filter(Boolean),
     description: ability.description,
     wiki: ability.wiki,

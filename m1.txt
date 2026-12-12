@@ -1,0 +1,9 @@
+feat: spirit form names without the Druid prefix and picks that stay in their own list (web_tasks #35)
+
+- displayName(ability) beside the form regex turns "Druid Bear Terrifying Roar" into "Bear Terrifying Roar" and leaves every other name alone; used in the Granted rows, the detail box and the sub-choice lines. The form word stays, so it is never mistaken for a fighter talent.
+- The druid detail line now reads "Grants Bear Terrifying Roar: ... at level 1".
+- grantedAtLevel lists automatic abilities only: a picked first level spell stays highlighted in its Spell list and never moves into Granted, like every other class. knownDruidFirstSpell is no longer used there.
+- The picker shows the row it opened on without picking it, so its lore lands in the details panel before anyone presses Enter on it.
+- Tests: displayName, a picked Sunbeam stays in its list and out of Granted, the level 1 druid UI and the bear lore updated, a deity row kept in the details after the list closes.
+
+Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>

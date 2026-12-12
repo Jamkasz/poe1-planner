@@ -230,13 +230,19 @@ describe('Ability and talent picks', () => {
 
     const granted = () =>
       screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
-    expect(within(granted()).getByText('Druid Bear Terrifying Roar')).toBeInTheDocument();
+    expect(within(granted()).getByText('Bear Terrifying Roar')).toBeInTheDocument();
     expect(within(granted()).queryByText(/^Spiritshift /)).not.toBeInTheDocument();
     expect(within(granted()).queryByText('Knock Down')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Pick Sunbeam' }));
     expect(screen.getByRole('heading', { name: 'Spells (0 to pick)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pick Tanglefoot' })).toBeDisabled();
+    // A pick stays highlighted in its own list and never appears under Granted.
+    expect(screen.getByRole('button', { name: 'Unpick Sunbeam' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(granted()).queryByText('Sunbeam')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '2' }));
     await user.click(screen.getByRole('button', { name: '1' }));
@@ -253,7 +259,7 @@ describe('Ability and talent picks', () => {
     const granted = () =>
       screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
     expect(within(granted()).getByText('Knock Down')).toBeInTheDocument();
-    expect(within(granted()).queryByText('Druid Boar Regeneration')).not.toBeInTheDocument();
+    expect(within(granted()).queryByText('Boar Regeneration')).not.toBeInTheDocument();
   });
 
   test('a level 1 Priest offers a one-of-nine spell pick and grants none of the first level spells', async () => {

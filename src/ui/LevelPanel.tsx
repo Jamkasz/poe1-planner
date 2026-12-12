@@ -14,6 +14,7 @@ import {
 import type { Inspectable } from './App';
 import PickList from './PickList';
 import type { PickItem } from './PickList';
+import { displayName } from './spiritForm';
 import Stepper from './Stepper';
 
 type LevelPanelProps = {
@@ -55,7 +56,7 @@ export default function LevelPanel({
   const toItem = (ability: Ability): PickItem => ({
     id: ability.id,
     icon: ability.icon,
-    name: ability.name,
+    name: displayName(ability),
     sub: ability.effects[0] ?? ability.activation,
     detail: abilityToInspectable(ability),
   });

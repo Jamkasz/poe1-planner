@@ -24,6 +24,11 @@ type PopListProps = {
   /** A row that would be picked can ask first, so the caller can show its own dialog. */
   needsConfirm?: (id: number) => boolean;
   onConfirmNeeded?: (id: number) => void;
+  /** If given, the last row this field revealed is reported here; see CharacterPanel. */
+  shownRow?: number | null;
+  setShownRow?: (id: number | null) => void;
+  /** Called after a row is revealed, so the caller can keep that row's entry on screen. */
+  onShow?: (id: number) => void;
 };
 
 const MAX_LIST_HEIGHT = 480;
@@ -49,9 +54,12 @@ function isPhoneWidth(): boolean {
   );
 }
 
-export default function PopList({ id, label, groups, value, onPick, onHover, needsConfirm, onConfirmNeeded }: PopListProps) {
+export default function PopList({ id, label, groups, value, onPick, onHover, needsConfirm, onConfirmNeeded, shownRow = null, setShownRow: setShownSubRow, onShow }: PopListProps) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
+  // False when the list was opened on a row that is not the chosen one: the first press on that
+  // same row then reveals its entry instead of picking it silently.
+  const [currentCommitted, setCurrentCommitted] = useState(true);
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const [above, setAbove] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -63,15 +71,16 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
   const selected = items.find((item) => item.id === value);
   const activeIndex = items.findIndex((item) => item.id === activeId);
   const active = activeIndex >= 0 ? items[activeIndex] : selected;
-  const activeEffect = active ? rowEffect(active.inspectable.lines) : null;
+  const shown = items.find((item) => item.id === shownRow) ?? active;
 
   const activate = useCallback(
     (item: PopItem | undefined) => {
       if (!item || item.id === activeId) return;
       setActiveId(item.id);
+      setShownSubRow?.(item.id);
       onHover(item.inspectable);
     },
-    [activeId, onHover],
+    [activeId, onHover, setShownSubRow],
   );
 
   const openAt = useCallback(
@@ -229,6 +238,12 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (active) {
+        // Same rule as a click: opening on a row that is not chosen reveals it first.
+        if (active.id === value && !currentCommitted) {
+          onHover(active.inspectable);
+          onShow?.(active.id);
+          return;
+        }
         commit(active);
       }
       return;
@@ -268,6 +283,10 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
           }
           const initial = items.find((item) => item.id === value) ?? items[0];
           if (initial) setActiveId(initial.id);
+          // The list shows the row it starts on, and the details panel should keep that row.
+          setShownSubRow?.(initial ? initial.id : null);
+          if (initial) onHover(initial.inspectable);
+          setCurrentCommitted(initial !== undefined && initial.id === value);
           setOpen(true);
         }}
         onFocus={() => {
@@ -292,9 +311,9 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
         <span className="chev" aria-hidden="true" />
       </button>
 
-      {open && active && (
-        <span key={active.id} className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {`${active.inspectable.name}.${activeEffect !== null ? ` ${activeEffect}.` : ''}`}
+      {open && shown && (
+        <span key={shown.id} className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {`${shown.inspectable.name}.${rowEffect(shown.inspectable.lines) !== null ? ` ${rowEffect(shown.inspectable.lines)}.` : ''}`}
         </span>
       )}
 
@@ -330,6 +349,13 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
                       onClick={() => {
                         if (isPhoneWidth() && item.id !== activeId) {
                           activate(item);
+                          return;
+                        }
+                        // Pressing the row the list opened on shows its full entry without
+                        // committing it, so a keyboard user can read the lore before choosing.
+                        if (item.id === value && !currentCommitted) {
+                          onHover(item.inspectable);
+                          onShow?.(item.id);
                           return;
                         }
                         commit(item);
