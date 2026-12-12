@@ -4,6 +4,7 @@ import CharacterPanel from './CharacterPanel';
 import DetailPanel from './DetailPanel';
 import Footer from './Footer';
 import Header from './Header';
+import LevelPanel from './LevelPanel';
 
 export type Inspectable = {
   icon: string;
@@ -22,6 +23,7 @@ function App() {
       <Header />
       <div className="cols">
         <CharacterPanel state={state} dispatch={dispatch} onInspect={setItem} />
+        <LevelPanel state={state} dispatch={dispatch} onInspect={setItem} />
         <div className="col right">
           <DetailPanel item={item} />
         </div>

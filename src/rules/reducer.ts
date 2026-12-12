@@ -1,8 +1,9 @@
 import { DATA } from '../data';
-import type { AttrKey } from '../data/types';
+import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
 import { newBuild } from './build';
 import type { Build, Character, Removal } from './build';
+import { canLowerSkill, canRaiseSkill } from './skills';
 
 export interface State {
   build: Build;
@@ -18,7 +19,9 @@ export type Action =
   | { type: 'setBackground'; backgroundId: number }
   | { type: 'setClass'; classId: number }
   | { type: 'setSub'; subId: number }
-  | { type: 'changeAttr'; key: AttrKey; delta: 1 | -1 };
+  | { type: 'changeAttr'; key: AttrKey; delta: 1 | -1 }
+  | { type: 'selectLevel'; level: number }
+  | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 };
 
 export function initialState(): State {
   return { build: newBuild(), level: 1, removed: [], fromLink: false };
@@ -85,6 +88,36 @@ export function reducer(state: State, action: Action): State {
       return updateActive(state, (current) => ({
         ...current,
         attrs: { ...current.attrs, [action.key]: current.attrs[action.key] + action.delta },
+      }));
+    }
+
+    case 'selectLevel': {
+      if (!Number.isInteger(action.level) || action.level < 1 || action.level > 16) return state;
+      if (action.level === state.level) return state;
+      return { ...state, level: action.level };
+    }
+
+    case 'changeSkill': {
+      const character = state.build.slots[state.build.active];
+      if (!character) return state;
+      const allowed =
+        action.delta === 1
+          ? canRaiseSkill(character, action.key, state.level)
+          : canLowerSkill(character, action.key, state.level);
+      if (!allowed) return state;
+      return updateActive(state, (current) => ({
+        ...current,
+        levels: current.levels.map((entry, index) =>
+          index === state.level - 1
+            ? {
+                ...entry,
+                skills: {
+                  ...entry.skills,
+                  [action.key]: entry.skills[action.key] + action.delta,
+                },
+              }
+            : entry,
+        ),
       }));
     }
 

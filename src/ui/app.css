@@ -72,12 +72,18 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 
 .cols {
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.4fr);
   gap: var(--gap);
   align-items: start;
 }
 .cols > * { min-width: 0; }
 .col { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.col.right { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+
+@media (min-width: 1100px) {
+  .cols { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.4fr) minmax(300px, 1fr); }
+  .col.right { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+}
 
 .panel, .parchment {
   background: linear-gradient(170deg, var(--parchment), var(--parchment-dark));
@@ -222,6 +228,20 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 .step button { padding: 0; width: 24px; height: 24px; font-size: 17px; line-height: 1; }
 .step span { width: 24px; text-align: center; font-weight: 500; }
 
+.strip { display: flex; gap: 3px; margin-bottom: 12px; }
+.strip button { padding: 0; flex: 1; height: 30px; position: relative; font-size: 15px; }
+
+.skill {
+  display: grid;
+  grid-template-columns: 1fr 84px 50px 46px;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 0;
+}
+.skill .tot { font-weight: 700; text-align: right; }
+.skill .dim { color: var(--red); }
+.note { color: var(--ink-dim); font-style: italic; margin: 0 0 4px; }
+
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
 .stats div { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); }
 .stats b { font-weight: 700; }
@@ -298,6 +318,9 @@ footer a { color: var(--light); }
   .step button { width: 32px; height: 32px; }
   .attr { grid-template-columns: 40px 100px 30px 28px 1fr; }
   .stats { grid-template-columns: minmax(0, 1fr); }
+  .strip { overflow-x: auto; }
+  .strip button { flex: 0 0 32px; height: 36px; }
+  .skill { grid-template-columns: 1fr 100px 44px 40px; }
 }
 
 /* Narrow phones: the 1fr effect column above is too tight and breaks words like

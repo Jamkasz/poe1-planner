@@ -112,6 +112,24 @@ test('setRace, setBackground and setSub update the active character', () => {
   expect(withSub.build.slots[0]!.subId).toBe(3);
 });
 
+test('selectLevel 17 is ignored', () => {
+  const state = initialState();
+  expect(reducer(state, { type: 'selectLevel', level: 17 })).toBe(state);
+  expect(reducer(state, { type: 'selectLevel', level: 0 })).toBe(state);
+});
+
+test('changeSkill at level 1 returns the same state', () => {
+  const state = initialState();
+  expect(reducer(state, { type: 'changeSkill', key: 'lore', delta: 1 })).toBe(state);
+});
+
+test('changeSkill at level 2 adds a rank to levels[1]', () => {
+  const state = reducer(initialState(), { type: 'selectLevel', level: 2 });
+  const next = reducer(state, { type: 'changeSkill', key: 'lore', delta: 1 });
+  expect(next.build.slots[0]!.levels[0]!.skills.lore).toBe(0);
+  expect(next.build.slots[0]!.levels[1]!.skills.lore).toBe(1);
+});
+
 test('an allowed changeAttr updates the base attribute and clears fromLink', () => {
   const state: State = { ...initialState(), fromLink: true };
   const next = reducer(state, { type: 'changeAttr', key: 'mig', delta: 1 });
