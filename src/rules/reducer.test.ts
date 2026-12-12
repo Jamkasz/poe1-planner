@@ -106,6 +106,15 @@ test('setClass sets subId to the first playable option or null', () => {
   expect(fighter.build.slots[0]!.subId).toBeNull();
 });
 
+test('a class whose order or form is a real choice starts with none chosen', () => {
+  const druid = reducer(initialState(), { type: 'setClass', classId: 4 });
+  expect(druid.build.slots[0]!.classId).toBe(4);
+  expect(druid.build.slots[0]!.subId).toBeNull();
+  // The paladin's Order picks nothing by itself, so its first playable order stays the default.
+  const paladin = reducer(druid, { type: 'setClass', classId: 7 });
+  expect(paladin.build.slots[0]!.subId).toBe(1);
+});
+
 test('setRace, setBackground and setSub update the active character', () => {
   const base = initialState();
   const raced = reducer(base, { type: 'setRace', raceId: 4 });

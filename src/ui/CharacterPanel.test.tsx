@@ -111,12 +111,52 @@ describe('CharacterPanel', () => {
     expect(screen.getByRole('combobox', { name: 'Spirit Form' })).toHaveTextContent('Wolf');
   });
 
+  test('a form chosen later adds its effect to Granted, and an unchosen form adds nothing', async () => {
+    const user = setup();
+    // The label is attached to the field, so its name reads "Spirit Form" plus the current form.
+    const form = () => screen.getByRole('combobox', { name: /^Spirit Form/ });
+    const nameWhileClosed = () => {
+      const field = form();
+      // The closed field's text is its label and, once chosen, the form inside it.
+      expect(field).toHaveAttribute('aria-expanded', 'false');
+      const text = field.textContent ?? '';
+      // A list that opens from a row shows the row's short label and closes at once when moved.
+      return text
+        .replace('Spirit Shift', '')
+        .replace('Spirit Form', '')
+        .trim();
+    };
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /Druid/ }));
+    // The form field is there at once, and picking the class gives it no form to show.
+    expect(nameWhileClosed()).toBe('');
+    // An unchosen form adds nothing to Granted, so level 1 has no Granted section at all.
+    expect(screen.queryByRole('heading', { name: 'Granted at this level' })).not.toBeInTheDocument();
+
+    await user.click(form());
+    await user.click(screen.getByRole('option', { name: /Bear/ }));
+
+    // A level 1 druid's form effect is a level 1 grant, so it appears at level 1 once chosen.
+    expect(nameWhileClosed()).toMatch(/^Bear$/);
+    const granted = screen
+      .getByRole('heading', { name: 'Granted at this level' })
+      .closest('section') as HTMLElement;
+    expect(within(granted).getByText('Druid Bear Terrifying Roar')).toBeInTheDocument();
+    expect(within(granted).queryByText('Knock Down')).not.toBeInTheDocument();
+  });
+
   test('pointing at a Spirit Form shows its lore line and what it grants', async () => {
     const user = setup();
 
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: /Druid/ }));
-    await user.click(screen.getByRole('combobox', { name: 'Spirit Form' }));
+    // With no form chosen the picker only matches its label, so open it by its id.
+    const picker = document.getElementById('character-sub') as HTMLElement;
+    await user.click(picker);
+    // With no form chosen no row is picked yet, so pick the first row to give it a value.
+    await user.click(screen.getAllByRole('option')[0]);
+    await user.click(picker);
 
     await user.hover(screen.getByRole('option', { name: /Bear/ }));
 

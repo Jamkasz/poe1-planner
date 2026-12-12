@@ -14,6 +14,10 @@ export interface State {
   fromLink: boolean;
 }
 
+// Data ids of the two classes whose sub choice (spirit form, deity) changes what is granted.
+const DRUID_ID = DATA.classes.find((klass) => klass.key === 'druid')?.id;
+const PRIEST_ID = DATA.classes.find((klass) => klass.key === 'priest')?.id;
+
 export type Action =
   | { type: 'setName'; name: string }
   | { type: 'setRace'; raceId: number }
@@ -77,11 +81,14 @@ export function reducer(state: State, action: Action): State {
     case 'setClass':
       return updateActive(state, (character) => {
         const klass = DATA.classes.find((item) => item.id === action.classId);
+        // A spirit form or a deity changes what the character is granted, so it starts unchosen.
+        // An order only changes flavour, so its first playable one stands in.
+        const chosenByPlayer = action.classId === DRUID_ID || action.classId === PRIEST_ID;
         const firstPlayable = klass?.sub?.options.find((option) => option.playable);
         return {
           ...character,
           classId: action.classId,
-          subId: firstPlayable ? firstPlayable.id : null,
+          subId: chosenByPlayer || !firstPlayable ? null : firstPlayable.id,
         };
       });
 

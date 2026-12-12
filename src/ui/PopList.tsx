@@ -18,7 +18,7 @@ type PopListProps = {
   id: string;
   label: string;
   groups: PopGroup[];
-  value: number;
+  value: number | null;
   onPick: (id: number) => void;
   onHover: (item: Inspectable) => void;
   /** A row that would be picked can ask first, so the caller can show its own dialog. */
@@ -310,7 +310,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, nee
           {groups.map((group, groupIndex) => {
             const rows = group.items.map((item) => {
                 const effect = rowEffect(item.inspectable.lines);
-                const current = item.id === value;
+                const current = value !== null && item.id === value;
                 return (
                   <Fragment key={item.id}>
                     <li

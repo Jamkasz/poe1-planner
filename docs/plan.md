@@ -620,6 +620,8 @@ test.each([
 
 **Demo:** a Wizard at level 1 has 4 spells to pick, all tier 1; at level 3 tier 2 appears. A Chanter at level 1 picks 1 invocation and 2 phrases. A Druid at level 3 sees the tier-2 spells under Granted with no pick buttons.
 
+**A first level spell for a druid and a priest:** the wiki gives the druid's first tier spells no learn type and the priest's are marked as automatic, so `src/rules/picks.ts` decides that both offer their first tier spells as a pick of one; a data test pins the wiki's `auto` mark so the rule and the data are known to disagree on purpose.
+
 **Files:** Modify `src/rules/progression.ts`, `src/rules/picks.ts`, `src/rules/reducer.ts`, `src/ui/LevelPanel.tsx` and their tests.
 
 **Produces:**

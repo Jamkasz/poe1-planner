@@ -204,7 +204,8 @@ describe('talents', () => {
     expect(greater?.requiresAbilityIds).toContain(layOnHands?.id);
   });
 
-  test("Apprentice's Sneak Attack has notClassId 10", () => {    const talent = DATA.talents.find((entry) => entry.name === "Apprentice's Sneak Attack");
+  test("Apprentice's Sneak Attack has notClassId 10", () => {
+    const talent = DATA.talents.find((entry) => entry.name === "Apprentice's Sneak Attack");
     expect(talent?.notClassId).toBe(10);
   });
 
@@ -240,6 +241,14 @@ describe('talents', () => {
     const druid = DATA.classes.find((klass) => klass.key === 'druid');
     const forms = druid?.sub?.options.filter((option) => option.playable) ?? [];
     expect(forms).toHaveLength(5);
+    // Each form must own exactly these abilities: a form pointing at the wrong one fails here.
+    const expected = new Map<string, string[]>([
+      ['Bear', ['Druid Bear Terrifying Roar']],
+      ['Boar', ['Druid Boar Regeneration']],
+      ['Cat', ['Cat Flurry Attack']],
+      ['Stag', ['Druid Stag Carnage', 'Druid Stag Defenses']],
+      ['Wolf', ['Knock Down']],
+    ]);
     const claimed = new Set<number>();
     for (const form of forms) {
       const effects = DATA.abilities.filter(
@@ -248,7 +257,10 @@ describe('talents', () => {
           ability.subId === form.id &&
           !ability.name.startsWith('Spiritshift '),
       );
-      expect(effects.length, form.name).toBeGreaterThan(0);
+      expect(
+        effects.map((effect) => effect.name),
+        form.name,
+      ).toEqual(expected.get(form.name));
       for (const effect of effects) claimed.add(effect.id);
     }
     const withForm = DATA.abilities

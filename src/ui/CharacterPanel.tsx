@@ -282,7 +282,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
                 id="character-sub"
                 label={klass.sub.label}
                 groups={subPopGroups}
-                value={character.subId ?? klass.sub.options.find((option) => option.playable)?.id ?? 0}
+                value={character.subId}
                 onPick={(subId) => dispatch({ type: 'setSub', subId })}
                 onHover={inspect}
               />

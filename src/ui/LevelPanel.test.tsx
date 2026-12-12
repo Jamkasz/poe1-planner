@@ -221,6 +221,8 @@ describe('Ability and talent picks', () => {
   test('a level 1 Druid grants only its own form effects and offers a one-of-ten spell pick, with no Spiritshift rows', async () => {
     const user = setup();
     await chooseClass(user, /Druid/);
+    await user.click(screen.getByRole('combobox', { name: 'Spirit Form' }));
+    await user.click(screen.getByRole('option', { name: /Bear/ }));
 
     expect(screen.getByRole('button', { name: '15' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Spells (1 to pick)' })).toBeInTheDocument();

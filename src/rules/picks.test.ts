@@ -121,6 +121,27 @@ test('a druid level 1 grants only the chosen form effects, never a Spiritshift r
   expect(free).toEqual([]);
 });
 
+test('each druid spirit form grants exactly its own effects and none of another form', () => {
+  const expected = new Map<number, string[]>([
+    [1, ['Druid Bear Terrifying Roar']],
+    [2, ['Druid Boar Regeneration']],
+    [3, ['Cat Flurry Attack']],
+    [4, ['Druid Stag Carnage', 'Druid Stag Defenses']],
+    [5, ['Knock Down']],
+  ]);
+  for (const [formId, names] of expected) {
+    const granted = grantedAbilities(make('druid', [], formId), 1).map((item) => item.name);
+    expect(granted, 'form ' + formId).toEqual(names);
+  }
+
+  const wolf = grantedAbilities(make('druid', [], 5), 1).map((item) => item.name);
+  expect(wolf).not.toContain('Druid Bear Terrifying Roar');
+  expect(wolf).not.toContain('Druid Boar Regeneration');
+  const bear = grantedAbilities(make('druid', [], 1), 1).map((item) => item.name);
+  expect(bear).not.toContain('Knock Down');
+  expect(bear).not.toContain('Cat Flurry Attack');
+});
+
 test('druid and priest spells of tier 2 and up still show up once at 15', () => {
   for (const classKey of ['druid', 'priest'] as const) {
     const ids = grantedAbilities(make(classKey), 15)
