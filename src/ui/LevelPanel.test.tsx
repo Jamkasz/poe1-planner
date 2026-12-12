@@ -194,6 +194,13 @@ describe('Ability and talent picks', () => {
     const panel = within(levelsPanel());
     expect(panel.getByRole('heading', { name: 'Abilities (1 to pick)' })).toBeInTheDocument();
     expect(panel.queryByRole('heading', { name: /Phrases/ })).not.toBeInTheDocument();
+
+    // The level's own pick, then the spent list: it must stay on screen so it can be unpicked.
+    await user.click(screen.getByRole('button', { name: 'Pick Disciplined Barrage' }));
+    expect(panel.getByRole('heading', { name: 'Abilities (0 to pick)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Unpick Disciplined Barrage' }));
+    expect(panel.getByRole('heading', { name: 'Abilities (1 to pick)' })).toBeInTheDocument();
+
     const granted = panel.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
     expect(within(granted).getAllByRole('listitem').length).toBeGreaterThan(0);
   });
@@ -262,31 +269,26 @@ describe('Ability and talent picks', () => {
     expect(screen.getByRole('heading', { name: 'Phrases (1 to pick)' })).toBeInTheDocument();
   });
 
-  test('a spell picked at level 1 stays unpickable from its own list on a later level', async () => {
+  test('a druid level 1 list turns spent and keeps its Unpick, with the other spells disabled', async () => {
     const user = setup();
     await chooseClass(user, /Druid/);
 
-    const spell = byName(DATA.abilities, 'Sunbeam');
-    await user.click(screen.getByRole('button', { name: `Pick ${spell.name}` }));
+    const [first, second] = DATA.abilities.filter(
+      (item) =>
+        item.classId === DATA.classes.find((klass) => klass.key === 'druid')!.id &&
+        item.kind === 'spell' &&
+        item.tier === 1,
+    );
+    await user.click(screen.getByRole('button', { name: `Pick ${first!.name}` }));
 
+    // The level 1 quota is 1, so the list is spent: it keeps its heading, the Unpick, and the
+    // other spells disabled, exactly as a finished list should read.
     expect(screen.getByRole('heading', { name: 'Spells (0 to pick)' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: `Unpick ${spell.name}` }));
+    expect(screen.getByRole('button', { name: `Pick ${second!.name}` })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: `Unpick ${first!.name}` }));
     expect(screen.getByRole('heading', { name: 'Spells (1 to pick)' })).toBeInTheDocument();
-  });
-
-  test('a list that turns spent while it is open keeps its heading and can be unpicked', async () => {
-    const user = setup();
-    await chooseClass(user, /Chanter/);
-
-    // A level 2 chanter picks one invocation; taking it leaves the list spent but on screen.
-    const invocation = chanterInvocations()[0]!;
-    await user.click(screen.getByRole('button', { name: '2' }));
-    await user.click(screen.getByRole('button', { name: `Pick ${invocation.name}` }));
-
-    expect(screen.getByRole('heading', { name: 'Invocations (0 to pick)' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: `Unpick ${invocation.name}` }));
-
-    expect(screen.getByRole('heading', { name: 'Invocations (1 to pick)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Pick ${second!.name}` })).toBeEnabled();
   });
 
   test('the level-strip dot counts phrases: it shows with a phrase left and goes once every pick is spent', async () => {

@@ -191,7 +191,7 @@ Each task below is a **vertical slice**: it adds its own data, rules, state, UI 
 **Done for every slice** (the last steps of each slice refer to this as "the slice gate"):
 
 1. `npm run lint && npm run typecheck && npm test && npm run build` all succeed.
-2. `src/ui/a11y.test.tsx` has never been created, so rely on the keyboard tests in `src/ui/LevelPanel.test.tsx` instead: they tab to a pick button and toggle it with Space, and do the same for a phrase pick. When a slice adds controls that are not visible by default, add a test case that brings them on screen first.
+2. `src/ui/a11y.test.tsx` passes; it renders the whole `<App />`, while the tab-and-Space tests in `src/ui/LevelPanel.test.tsx` cover the new pick controls: they tab to a pick button and toggle it with Space, and do the same for a phrase pick. When a slice adds controls that are not visible by default, add a test case that brings them on screen first.
 3. Responsive check (N6) in the browser's device toolbar at 360, 768 and 1440 px: no horizontal page scroll. Layout rule: at 1100 px and wider, three columns (character | level | right); below 1100 px, two columns (character | level) with the right column below at full width; below 720 px, one column in the order party bar, character, level, detail, summary. Bars and strips scroll horizontally inside themselves. Below 720 px `DetailPanel` is hidden and details show inline under the tapped row instead (see `PickList` in Slice 4 and `CharacterPanel` in Slice 1).
 4. Every new interactive element shows the focus ring (white outline with a dark red halo) and can be reached and used with the keyboard (N7).
 5. Compare each screen the slice touched with its mockup at 1440 px and 375 px, side by side. Fix visible differences.
