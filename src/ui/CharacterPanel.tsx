@@ -118,6 +118,10 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
 
   if (!character) return null;
 
+  const hasAnyPick = character.levels.some(
+    (entry) => entry.abilities.length + entry.phrases.length + entry.talents.length > 0,
+  );
+
   const raceGroups = new Map<string, Race[]>();
   for (const item of DATA.races) {
     if (!item.playable) continue;
@@ -242,14 +246,9 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
             label="Class"
             groups={classPopGroups}
             value={character.classId}
-            onPick={(classId) => {
-              const hasPicks = character.levels.some(
-                (entry) =>
-                  entry.abilities.length + entry.phrases.length + entry.talents.length > 0,
-              );
-              if (hasPicks && classId !== character.classId) setPendingClassId(classId);
-              else dispatch({ type: 'setClass', classId });
-            }}
+            onPick={(classId) => dispatch({ type: 'setClass', classId })}
+            needsConfirm={(classId) => classId !== character.classId && hasAnyPick}
+            onConfirmNeeded={(classId) => setPendingClassId(classId)}
             onHover={inspect}
           />
           <span id="character-class-bonus" className="sr-only">

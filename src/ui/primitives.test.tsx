@@ -88,6 +88,7 @@ describe('ConfirmDialog', () => {
     );
 
     expect(showModal).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Change class' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
 

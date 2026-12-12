@@ -359,4 +359,46 @@ describe('CharacterPanel', () => {
       else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
     }
   });
+
+  test('on a 720 px phone, two taps on a different class ask before committing and keep the class until confirmed', async () => {
+    const original = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(max-width: 720px)',
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+
+      const trigger = screen.getByLabelText('Class');
+      await user.click(trigger);
+
+      const fighter = () => screen.getByRole('option', { name: /Fighter/ });
+      fireEvent.click(fighter());
+      expect(trigger).toHaveTextContent('Barbarian');
+
+      fireEvent.click(fighter());
+
+      const heading = screen.getByRole('heading', { name: 'Change class?' });
+      expect(heading.closest('dialog')).toHaveAttribute('open');
+      expect(trigger).toHaveTextContent('Barbarian');
+
+      await user.click(screen.getByRole('button', { name: 'Change class' }));
+
+      expect(trigger).toHaveTextContent('Fighter');
+      expect(screen.getByRole('status')).toHaveTextContent('Removed: Level 1 Frenzy');
+    } finally {
+      if (original) Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
+      else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
+    }
+  });
 });

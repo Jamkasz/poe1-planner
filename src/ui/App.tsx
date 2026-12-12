@@ -1,12 +1,12 @@
 import { useReducer, useState } from 'react';
 import type { Ability, Talent } from '../data/types';
-import type { Removal } from '../rules/build';
 import { initialState, reducer } from '../rules/reducer';
 import CharacterPanel from './CharacterPanel';
 import DetailPanel from './DetailPanel';
 import Footer from './Footer';
 import Header from './Header';
 import LevelPanel from './LevelPanel';
+import { removedMessage } from './removedMessage';
 import Toast from './Toast';
 
 export type Inspectable = {
@@ -35,13 +35,6 @@ function talentInspectable(talent: Talent): Inspectable {
     description: talent.description,
     wiki: talent.wiki,
   };
-}
-
-function removedMessage(removed: Removal[]): string | null {
-  if (removed.length === 0) return null;
-  const shown = removed.slice(0, 5).map((item) => `Level ${item.level} ${item.name}`);
-  const extra = removed.length - shown.length;
-  return `Removed: ${shown.join(', ')}${extra > 0 ? ` and ${extra} more` : ''}`;
 }
 
 function App() {

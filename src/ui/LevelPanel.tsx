@@ -60,7 +60,9 @@ export default function LevelPanel({
     detail: abilityToInspectable(ability),
   });
 
-  const grantedItems = autoAbilities(character, level).map(toItem);
+  const grantedItems = autoAbilities(character, level)
+    .filter((ability) => ability.learnLevel >= level - 1)
+    .map(toItem);
   const abilityItems = availableAbilities(character, level).map(toItem);
 
   const talents = availableTalents(character, level);

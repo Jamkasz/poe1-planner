@@ -45,7 +45,7 @@ export function autoAbilities(c: Character, level: number): Ability[] {
     (ability) =>
       ability.learn === 'auto' &&
       ability.classId === c.classId &&
-      ability.learnLevel === level &&
+      ability.learnLevel <= level &&
       (ability.subId === null || ability.subId === c.subId),
   );
 }

@@ -21,6 +21,9 @@ type PopListProps = {
   value: number;
   onPick: (id: number) => void;
   onHover: (item: Inspectable) => void;
+  /** A row that would be picked can ask first, so the caller can show its own dialog. */
+  needsConfirm?: (id: number) => boolean;
+  onConfirmNeeded?: (id: number) => void;
 };
 
 const MAX_LIST_HEIGHT = 480;
@@ -46,7 +49,7 @@ function isPhoneWidth(): boolean {
   );
 }
 
-export default function PopList({ id, label, groups, value, onPick, onHover }: PopListProps) {
+export default function PopList({ id, label, groups, value, onPick, onHover, needsConfirm, onConfirmNeeded }: PopListProps) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
@@ -85,6 +88,20 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     setOpen(false);
     triggerRef.current?.focus();
   }, []);
+
+  const commit = useCallback(
+    (item: PopItem | undefined) => {
+      if (!item) return;
+      if (onConfirmNeeded && needsConfirm?.(item.id)) {
+        setOpen(false);
+        onConfirmNeeded(item.id);
+        return;
+      }
+      onPick(item.id);
+      closeAndFocus();
+    },
+    [closeAndFocus, needsConfirm, onConfirmNeeded, onPick],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -212,8 +229,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (active) {
-        onPick(active.id);
-        closeAndFocus();
+        commit(active);
       }
       return;
     }
@@ -316,8 +332,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover }: P
                           activate(item);
                           return;
                         }
-                        onPick(item.id);
-                        closeAndFocus();
+                        commit(item);
                       }}
                     >
                       <span className="opt-ico" aria-hidden="true">

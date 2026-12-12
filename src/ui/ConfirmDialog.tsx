@@ -18,6 +18,7 @@ export default function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -35,6 +36,7 @@ export default function ConfirmDialog({
       } else {
         dialog.setAttribute('open', '');
       }
+      cancelRef.current?.focus();
       return;
     }
     if (dialog.open) {
@@ -58,7 +60,7 @@ export default function ConfirmDialog({
       <h2 id="confirm-title">{title}</h2>
       <p>{body}</p>
       <div className="confirm-actions">
-        <button type="button" onClick={onCancel}>
+        <button ref={cancelRef} type="button" autoFocus onClick={onCancel}>
           Cancel
         </button>
         <button type="button" onClick={onConfirm}>

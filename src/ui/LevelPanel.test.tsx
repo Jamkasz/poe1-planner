@@ -197,4 +197,21 @@ describe('Ability and talent picks', () => {
 
     expect(screen.getByRole('heading', { name: 'Abilities (0 to pick)' })).toBeInTheDocument();
   });
+
+  test('a druid at level 15 shows its tier 8 auto spells under Granted, and level 16 keeps that grant without repeating older ones', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+    await user.click(screen.getByRole('button', { name: '15' }));
+
+    const granted = () =>
+      screen.getByRole('heading', { name: 'Granted at this level' }).closest('section') as HTMLElement;
+    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
+    expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '16' }));
+
+    expect(within(granted()).getByText('Fire Stag')).toBeInTheDocument();
+    expect(within(granted()).queryByText('Call to the Primordials')).not.toBeInTheDocument();
+    expect(within(granted()).queryByText("Nature's Mark")).not.toBeInTheDocument();
+  });
 });

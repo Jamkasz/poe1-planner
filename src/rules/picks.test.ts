@@ -202,3 +202,16 @@ test('knownAbilityIds and knownTalentIds count only levels up to the given one',
   expect(knownTalentIds(c, 1)).toEqual(new Set());
   expect(knownTalentIds(c, 2)).toContain(greaterLayOnHands.id);
 });
+
+test('sanitize is idempotent: a second pass changes nothing and removes nothing', () => {
+  const broken = make('barbarian', [
+    { level: 1, abilities: [frenzy.id, 999999] },
+    { level: 2, talents: [accurateCarnage.id], skills: { lore: 3, athletics: 1 } },
+  ]);
+
+  const once = sanitize(broken);
+  const twice = sanitize(once.character);
+
+  expect(twice.character).toEqual(once.character);
+  expect(twice.removed).toEqual([]);
+});
