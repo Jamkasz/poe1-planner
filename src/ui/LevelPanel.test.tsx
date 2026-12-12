@@ -3,7 +3,11 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { DATA, byName } from '../data';
+import { newCharacter } from '../rules/build';
+import type { State } from '../rules/reducer';
+import { initialState } from '../rules/reducer';
 import App from './App';
+import LevelPanel from './LevelPanel';
 
 function setup() {
   const user = userEvent.setup();
@@ -311,6 +315,49 @@ describe('Ability and talent picks', () => {
     await user.click(screen.getByRole('button', { name: `Pick ${second!.name}` }));
 
     expect(dotOn(1)).toBe(false);
+  });
+
+  test('two level pages on one build draw only one Notes box', () => {
+    const base = initialState();
+    const first = base.build.slots[0]!;
+    const second = newCharacter('Second');
+    // Two pages of the same build with a different active slot each, so the pages really differ.
+    // Only the page whose build.active names its own character may own the one note.
+    const buildFor = (active: number) => ({
+      ...base.build,
+      active,
+      slots: [first, second, null, null, null, null],
+    });
+    const stateFor = (active: number): State => ({ ...base, build: buildFor(active) });
+    const noop = () => {};
+    const inspectable = () => ({ icon: '', name: '', lines: [], description: '', wiki: null });
+    const page = (className: string, active: number, ownsNotes: boolean) => (
+      <div className={className}>
+        <LevelPanel
+          state={stateFor(active)}
+          dispatch={noop}
+          onInspect={noop}
+          abilityToInspectable={inspectable}
+          talentToInspectable={inspectable}
+          ownsNotes={ownsNotes}
+        />
+      </div>
+    );
+
+    render(
+      <>
+        {page('a', 0, true)}
+        {page('b', 1, false)}
+      </>,
+    );
+
+    // Both pages really drew. Counting by label would miss a duplicate: two boxes sharing one id
+    // still resolve the same label, so count the boxes themselves.
+    expect(document.querySelectorAll('.a [aria-label="Levels"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.b [aria-label="Levels"]')).toHaveLength(1);
+
+    const boxes = document.querySelectorAll('textarea#character-notes');
+    expect(boxes).toHaveLength(1);
   });
 
   test('the notes counter reads 0/500 when empty and counts as you type', async () => {

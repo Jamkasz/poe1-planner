@@ -26,6 +26,11 @@ type LevelPanelProps = {
   talentToInspectable: (talent: Talent) => Inspectable;
   /** True when the summary cannot sit in the right column, so it belongs at the end of this panel. */
   summaryAtBottom?: boolean;
+  /**
+   * True only on the page that speaks for the active character. It alone draws the build's one
+   * Notes box and the phone summary, so a second page can never write the same note.
+   */
+  ownsNotes?: boolean;
 };
 
 function signed(value: number): string {
@@ -44,9 +49,15 @@ export default function LevelPanel({
   abilityToInspectable,
   talentToInspectable,
   summaryAtBottom = false,
+  ownsNotes = false,
 }: LevelPanelProps) {
   const character = state.build.slots[state.build.active];
   if (!character) return null;
+
+  // The build has one note. The caller marks the one page that speaks for the active character
+  // with ownsNotes, so a page drawn for another slot, or a second copy of this one, owns neither
+  // the Notes box nor the phone summary and can never write that value.
+  const showNotes = ownsNotes;
 
   const level = state.level;
   const points = skillPointsLeft(character, level);
@@ -238,19 +249,21 @@ export default function LevelPanel({
           })}
         </div>
 
-        <div className="notes">
-          <label htmlFor="character-notes">Notes</label>
-          <textarea
-            id="character-notes"
-            maxLength={500}
-            value={state.build.notes}
-            onChange={(event) => dispatch({ type: 'setNotes', notes: event.target.value })}
-          />
-          <span className="count">{state.build.notes.length}/500</span>
-        </div>
+        {showNotes && (
+          <div className="notes">
+            <label htmlFor="character-notes">Notes</label>
+            <textarea
+              id="character-notes"
+              maxLength={500}
+              value={state.build.notes}
+              onChange={(event) => dispatch({ type: 'setNotes', notes: event.target.value })}
+            />
+            <span className="count">{state.build.notes.length}/500</span>
+          </div>
+        )}
 
         {/* Below 720 px the right column is hidden, so the summary moves here, after Notes. */}
-        {summaryAtBottom && (
+        {showNotes && summaryAtBottom && (
           <div className="phone-summary">
             <SummaryPanel state={state} dispatch={dispatch} asSection />
           </div>

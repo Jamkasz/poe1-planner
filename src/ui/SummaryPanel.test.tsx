@@ -5,6 +5,27 @@ import { describe, expect, test } from 'vitest';
 import { DATA } from '../data';
 import App from './App';
 
+function fakeMatchMedia(matchesPhone: boolean) {
+  const original = window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => ({
+      matches: matchesPhone && query === '(max-width: 720px)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+  return () => {
+    if (original) Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
+    else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
+  };
+}
+
 function setup() {
   const user = userEvent.setup();
   render(<App />);
@@ -32,6 +53,58 @@ function stripButton(level: number) {
 }
 
 describe('SummaryPanel', () => {
+  test('on a phone there is exactly one summary, inside the Levels region after Notes', () => {
+    const restore = fakeMatchMedia(true);
+    try {
+      setup();
+
+      const regions = screen.getAllByRole('region', { name: 'Build summary' });
+      expect(regions).toHaveLength(1);
+
+      const levels = screen.getByRole('region', { name: 'Levels' });
+      expect(levels.contains(regions[0]!)).toBe(true);
+
+      const notes = screen.getByLabelText('Notes');
+      // The summary follows the Notes block in the page order.
+      expect(notes.compareDocumentPosition(regions[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(regions[0]!).getAllByRole('button', { name: /^Level \d/ })).toHaveLength(16);
+    } finally {
+      restore();
+    }
+  });
+
+  test('on a desktop there is exactly one summary, outside the Levels region', () => {
+    const restore = fakeMatchMedia(false);
+    try {
+      setup();
+
+      const regions = screen.getAllByRole('region', { name: 'Build summary' });
+      expect(regions).toHaveLength(1);
+
+      const levels = screen.getByRole('region', { name: 'Levels' });
+      expect(levels.contains(regions[0]!)).toBe(false);
+      expect(within(regions[0]!).getAllByRole('button', { name: /^Level \d/ })).toHaveLength(16);
+    } finally {
+      restore();
+    }
+  });
+
+  test('a Fighter with a level 5 pick shows no Abilities list at level 2', async () => {
+    const user = setup();
+    await chooseClass(user, /Fighter/);
+
+    // Spend level 1's pick, take one at level 5, then come back to level 2, which offers none.
+    await user.click(screen.getByRole('button', { name: 'Pick Disciplined Barrage' }));
+    await user.click(stripButton(5));
+    const level5 = within(screen.getByRole('region', { name: 'Levels' }))
+      .getAllByRole('button', { name: /^Pick / })
+      .find((button) => button.closest('section')?.querySelector('h3')?.textContent?.startsWith('Abilities'))!;
+    await user.click(level5);
+    await user.click(stripButton(2));
+
+    expect(screen.queryByRole('heading', { name: /^Abilities/ })).not.toBeInTheDocument();
+  });
+
   test('summary lists a pick under its level and clicking a row selects that level', async () => {
     const user = setup();
     await chooseClass(user, /Wizard/);

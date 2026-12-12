@@ -1,3 +1,4 @@
+import type { Dispatch } from 'react';
 import { DATA, byId } from '../data';
 import { SKILL_KEYS } from '../data/types';
 import type { Character } from '../rules/build';
@@ -7,7 +8,7 @@ import { displayName } from './spiritForm';
 
 type Props = {
   state: State;
-  dispatch: React.Dispatch<Action>;
+  dispatch: Dispatch<Action>;
   /** Inside the level page on a phone, the heading is one of the panel's own h3 sections. */
   asSection?: boolean;
 };
@@ -47,6 +48,8 @@ function levelLines(character: Character, level: number): string[] {
 export default function SummaryPanel({ state, dispatch, asSection = false }: Props) {
   const character = state.build.slots[state.build.active];
   if (!character) return null;
+  // A page still holding an older character must not add a second summary to the screen.
+  if (state.build.slots.findIndex((item) => item === character) !== state.build.active) return null;
 
   const rows = Array.from({ length: MAX_LEVEL }, (_, index) => {
     const level = index + 1;

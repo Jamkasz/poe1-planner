@@ -667,7 +667,7 @@ test.each([
 **Produces:** `Action` gains `| { type: 'setNotes'; notes: string }` (cuts to 500 characters).
 
 - `SummaryPanel` (F16), right column under the detail panel: a list of 16 rows. Each row is a `<button>` (dispatches `selectLevel`) showing the level number and, as text lines in this order: `<pickNoun>: <name>` for each ability pick; `Phrase: <name>`; `Talent: <name>`; `<Skill name> +<n>` for each skill raised at that level. Granted abilities are not listed. An empty level shows "—". The selected level's row is highlighted.
-- Notes (F23): at the bottom of `LevelPanel`, a `<textarea maxLength={500}>` labelled "Notes" with a counter `N/500`.
+- Notes (F23): at the bottom of `LevelPanel`, a `<textarea maxLength={500}>` labelled "Notes" with a counter `N/500`. The note belongs to the build, not to a character slot: `Build.notes` is one string that every level of the active character shows, so only the active character's page draws the box.
 
 - [ ] **Step 1:** Write the failing tests: `summary lists a pick under its level and clicking a row selects that level`; `a skill raised at level 2 shows as 'Athletics +1'`; `an untouched level shows '—'`; `notes counter updates and input stops at 500`; reducer `setNotes cuts to 500`.
 - [ ] **Step 2:** Run `npm test`. Expected: FAIL.

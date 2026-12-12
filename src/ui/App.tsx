@@ -77,6 +77,7 @@ function App() {
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
           summaryAtBottom={phoneLayout}
+          ownsNotes
         />
         <div className="col right">
           <DetailPanel item={item} />
