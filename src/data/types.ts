@@ -58,6 +58,8 @@ export interface Culture {
 export interface SubOption {
   id: number;
   name: string;
+  /** Wiki emblem file in public/icons; absent where the wiki has none (orders, deities, companions). */
+  icon?: string;
   playable: boolean;
 }
 export interface ClassDef {

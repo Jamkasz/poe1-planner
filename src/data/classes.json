@@ -56,11 +56,11 @@
     "sub": {
       "label": "Spirit Form",
       "options": [
-        { "id": 1, "name": "Bear", "playable": true },
-        { "id": 2, "name": "Boar", "playable": true },
-        { "id": 3, "name": "Cat", "playable": true },
-        { "id": 4, "name": "Stag", "playable": true },
-        { "id": 5, "name": "Wolf", "playable": true },
+        { "id": 1, "name": "Bear", "icon": "spiritshift-bear.png", "playable": true },
+        { "id": 2, "name": "Boar", "icon": "spiritshift-boar.png", "playable": true },
+        { "id": 3, "name": "Cat", "icon": "spiritshift-cat.png", "playable": true },
+        { "id": 4, "name": "Stag", "icon": "spiritshift-stag.png", "playable": true },
+        { "id": 5, "name": "Wolf", "icon": "spiritshift-wolf.png", "playable": true },
         { "id": 6, "name": "Stelgaer", "playable": false }
       ]
     }

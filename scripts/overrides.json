@@ -10,6 +10,7 @@
     "Druid Boar Regeneration": { "subName": "Boar" },
     "Druid Stag Carnage": { "subName": "Stag" },
     "Druid Stag Defenses": { "subName": "Stag" },
+    "Knock Down": { "subName": "Wolf" },
     "Antelope Companion": { "subName": "Antelope" },
     "Bear Companion": { "subName": "Bear" },
     "Boar Companion": { "subName": "Boar" },
@@ -24,7 +25,8 @@
     "Prey on the Weak": { "subName": "Skaen" },
     "Incomprehensible Revelation": { "subName": "Wael" },
     "Shielding Flames": { "subName": "The Shieldbearers of St. Elcga" },
-    "Shielding Touch": { "subName": "The Shieldbearers of St. Elcga" }
+    "Shielding Touch": { "subName": "The Shieldbearers of St. Elcga" },
+    "Bonus Knock Down": { "requiresAbilityNames": ["Knock Down"] }
   },
   "removeAbilities": [],
   "removeTalents": []

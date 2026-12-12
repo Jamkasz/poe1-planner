@@ -10,6 +10,7 @@ import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
 import PopList from './PopList';
 import type { PopGroup } from './PopList';
+import { SPIRIT_FORM_DETAILS, subLines } from './spiritForm';
 import Stepper from './Stepper';
 
 type CharacterPanelProps = {
@@ -172,6 +173,23 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     .map((item) => item.name)
     .join(', ');
 
+  const subPopGroups: PopGroup[] = [
+    {
+      items: (klass?.sub?.options ?? [])
+        .filter((option) => option.playable)
+        .map((option) => ({
+          id: option.id,
+          inspectable: {
+            icon: option.icon ?? '',
+            name: option.name,
+            lines: klass ? subLines(klass, option) : [],
+            description: (klass && SPIRIT_FORM_DETAILS[klass.key]?.[option.name]?.description) || '',
+            wiki: (klass && SPIRIT_FORM_DETAILS[klass.key]?.[option.name]?.wiki) || null,
+          },
+        })),
+    },
+  ];
+
   const stats = derivedStats(character, state.level);
   const statRows: [string, number][] = [
     ['Endurance', stats.endurance],
@@ -260,19 +278,17 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           {klass && klass.sub ? (
             <>
               <label htmlFor="character-sub">{klass.sub.label}</label>
-              <select
+              <PopList
                 id="character-sub"
-                value={character.subId ?? ''}
-                onChange={(event) => dispatch({ type: 'setSub', subId: Number(event.target.value) })}
-              >
-                {klass.sub.options
-                  .filter((option) => option.playable)
-                  .map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-              </select>
+                label={klass.sub.label}
+                groups={subPopGroups}
+                value={character.subId ?? klass.sub.options.find((option) => option.playable)?.id ?? 0}
+                onPick={(subId) => dispatch({ type: 'setSub', subId })}
+                onHover={inspect}
+              />
+              <span id="character-sub-bonus" className="sr-only">
+                {klass.sub.options.find((option) => option.id === character.subId)?.name ?? ''}
+              </span>
             </>
           ) : null}
         </div>

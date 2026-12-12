@@ -67,7 +67,7 @@ describe('CharacterPanel', () => {
     expect(screen.getByLabelText('Background')).toHaveTextContent(first!.name);
   });
 
-  test('selecting class Paladin shows an Order select with its playable options; selecting Fighter hides it', async () => {
+  test('selecting class Paladin shows an Order picker with its playable options; selecting Fighter hides it', async () => {
     const user = setup();
 
     const paladin = DATA.classes.find((klass) => klass.key === 'paladin');
@@ -78,13 +78,57 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(paladin!.name) }));
 
-    const order = screen.getByLabelText('Order') as HTMLSelectElement;
-    expect(order.options.length).toBe(paladin!.sub!.options.filter((option) => option.playable).length);
+    const order = screen.getByRole('combobox', { name: 'Order' });
+    await user.click(order);
+    const playable = paladin!.sub!.options.filter((option) => option.playable);
+    expect(screen.getAllByRole('option')).toHaveLength(playable.length);
+    await user.click(order);
 
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(fighter!.name) }));
 
-    expect(screen.queryByLabelText('Order')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Order' })).not.toBeInTheDocument();
+  });
+
+  test('a Druid Spirit Form picker shows each playable form with its wiki emblem', async () => {
+    const user = setup();
+
+    const druid = DATA.classes.find((klass) => klass.key === 'druid');
+    expect(druid).toBeDefined();
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: new RegExp(druid!.name) }));
+
+    await user.click(screen.getByRole('combobox', { name: 'Spirit Form' }));
+    for (const option of druid!.sub!.options.filter((entry) => entry.playable)) {
+      const row = screen.getByRole('option', { name: new RegExp(option.name) });
+      expect(option.icon).toBeTruthy();
+      expect(row.querySelector('img')).toHaveAttribute('src', './icons/' + option.icon);
+    }
+
+    await user.click(screen.getByRole('option', { name: /Wolf/ }));
+
+    expect(screen.getByRole('combobox', { name: 'Spirit Form' })).toHaveTextContent('Wolf');
+  });
+
+  test('pointing at a Spirit Form shows its lore line and what it grants', async () => {
+    const user = setup();
+
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /Druid/ }));
+    await user.click(screen.getByRole('combobox', { name: 'Spirit Form' }));
+
+    await user.hover(screen.getByRole('option', { name: /Bear/ }));
+
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(details).toHaveTextContent("natural connection to the bear");
+    expect(details).toHaveTextContent('Grants Terrifying Roar: Foe AoE: Frightened for 10.0 sec at level 1');
+    expect(details).toHaveTextContent('Wiki');
+
+    await user.hover(screen.getByRole('option', { name: /Wolf/ }));
+
+    expect(details).toHaveTextContent('knock enemies Prone');
+    expect(details).toHaveTextContent('Grants Knock Down: Foe Target: 0.1m Push');
   });
 
   test('endurance for a new Barbarian at level 1 reads 48', () => {

@@ -1916,7 +1916,7 @@
     "tier": null,
     "learnLevel": 1,
     "learn": "auto",
-    "subId": null,
+    "subId": 5,
     "activation": "Active",
     "uses": "2 per rest",
     "effects": [
@@ -2995,7 +2995,7 @@
     "kind": "ability",
     "tier": null,
     "learnLevel": 1,
-    "learn": "pick",
+    "learn": "auto",
     "subId": null,
     "activation": "Active",
     "uses": "2 per encounter",

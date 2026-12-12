@@ -39,6 +39,19 @@ const CLASS_NAMES = [
 ];
 const TALENT_TYPES = new Set(['Class', 'Cross-class', 'Defensive', 'Offensive', 'Utility']);
 const SPELL_CLASSES = new Set(['Priest', 'Druid']);
+/**
+ * Druid abilities that come with one spirit form. Three of them are marked Automatic on the wiki
+ * and two (the bear's roar, the wolf's knock down) are not marked at all, so both are listed here
+ * rather than trusting the learn_type column. overrides.json then ties each one to its form.
+ */
+const SPIRIT_FORM_EFFECTS = new Set([
+  'Druid Bear Terrifying Roar',
+  'Druid Boar Regeneration',
+  'Cat Flurry Attack',
+  'Druid Stag Carnage',
+  'Druid Stag Defenses',
+  'Knock Down',
+]);
 const CHANTER_TIERS = { 1: 1, 2: 5, 3: 9, 4: 13, 5: 15 };
 
 const warnings = [];
@@ -217,7 +230,9 @@ async function main() {
     const tier = field(row, 'ability level') === '' ? null : toNumber(field(row, 'ability level'), null);
     const automatic =
       field(row, 'learn type') === 'Automatic' ||
-      (SPELL_CLASSES.has(klass.name) && kind === 'spell' && tier !== null);
+      (SPELL_CLASSES.has(klass.name) && kind === 'spell' && tier !== null) ||
+      // The druid's spirit form effects (Terrifying Roar, Knock Down) carry no learn type at all.
+      SPIRIT_FORM_EFFECTS.has(name);
     const learnLevel =
       tier !== null ? unlockLevel(klass.key, tier) : toNumber(field(row, 'learn level'), 1);
     const uses = field(row, 'uses');
@@ -316,7 +331,7 @@ async function main() {
 
   // Overrides ------------------------------------------------------------------
   // Throws on any name it cannot resolve, before a single output file is written.
-  const { keptAbilities, keptTalents } = applyOverrides({
+  const { keptAbilities, keptTalents, resolveHandRequirements } = applyOverrides({
     abilities,
     talents,
     overrides,
@@ -339,6 +354,11 @@ async function main() {
   };
   assignIds('abilities', keptAbilities);
   assignIds('talents', keptTalents);
+
+  // Overrides that name an ability by hand, resolved once ids exist -------------
+  // Druid and Fighter both have a Knock Down, and an automatic ability's classId is not final
+  // until ids are assigned, so the class match waits for this point.
+  resolveHandRequirements(keptTalents);
 
   // Requirements that talent_modifies names -------------------------------------
   for (const entry of keptTalents) {

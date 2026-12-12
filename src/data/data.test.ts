@@ -193,8 +193,7 @@ describe('talents', () => {
     expect(greater?.requiresAbilityIds).toContain(layOnHands?.id);
   });
 
-  test("Apprentice's Sneak Attack has notClassId 10", () => {
-    const talent = DATA.talents.find((entry) => entry.name === "Apprentice's Sneak Attack");
+  test("Apprentice's Sneak Attack has notClassId 10", () => {    const talent = DATA.talents.find((entry) => entry.name === "Apprentice's Sneak Attack");
     expect(talent?.notClassId).toBe(10);
   });
 
@@ -211,6 +210,43 @@ describe('talents', () => {
       expect(symbol, deity).toBeDefined();
       expect(symbol?.subId, deity).toBe(deities.get(deity));
     }
+  });
+
+  test('Bonus Knock Down requires the fighter Knock Down, not the druid spirit form one', () => {
+    const fighter = DATA.classes.find((klass) => klass.key === 'fighter');
+    const bonus = DATA.talents.find((talent) => talent.name === 'Bonus Knock Down');
+    const knock = DATA.abilities.filter((ability) => ability.name === 'Knock Down');
+    const fighterKnock = knock.find((ability) => ability.classId === fighter?.id);
+    const druidKnock = knock.find((ability) => ability.classId !== fighter?.id);
+    expect(fighterKnock, 'fighter Knock Down').toBeDefined();
+    expect(druidKnock, 'druid Knock Down').toBeDefined();
+    expect(fighterKnock?.learn).toBe('auto');
+    expect(druidKnock).toMatchObject({ classId: 4, learn: 'auto', subId: 5 });
+    expect(bonus?.requiresAbilityIds).toEqual([fighterKnock?.id]);
+  });
+
+  test('each druid spirit form has its own effects, and the six Spiritshift forms are not tied to one', () => {
+    const druid = DATA.classes.find((klass) => klass.key === 'druid');
+    const forms = druid?.sub?.options.filter((option) => option.playable) ?? [];
+    expect(forms).toHaveLength(5);
+    const claimed = new Set<number>();
+    for (const form of forms) {
+      const effects = DATA.abilities.filter(
+        (ability) =>
+          ability.classId === druid?.id &&
+          ability.subId === form.id &&
+          !ability.name.startsWith('Spiritshift '),
+      );
+      expect(effects.length, form.name).toBeGreaterThan(0);
+      for (const effect of effects) claimed.add(effect.id);
+    }
+    const withForm = DATA.abilities
+      .filter((ability) => ability.classId === druid?.id && ability.subId !== null)
+      .map((ability) => ability.id);
+    expect(new Set(withForm)).toEqual(claimed);
+    const shifts = DATA.abilities.filter((ability) => ability.name.startsWith('Spiritshift '));
+    expect(shifts.length).toBeGreaterThan(0);
+    for (const shift of shifts) expect(shift.subId, shift.name).toBeNull();
   });
 });
 

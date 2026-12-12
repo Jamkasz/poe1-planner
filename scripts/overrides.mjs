@@ -85,9 +85,7 @@ export function applyOverrides({ abilities, talents, overrides, classes }) {
             return hit.id;
           })
           .filter((id) => id !== null);
-      if (override.requiresAbilityNames !== undefined) {
-        record.requiresAbilityIds = resolve(override.requiresAbilityNames, abilityByName, `${kind} ${name} requiresAbilityNames`);
-      }
+      if (override.requiresAbilityNames !== undefined) continue;
       if (override.requiresTalentNames !== undefined) {
         record.requiresTalentIds = resolve(override.requiresTalentNames, talentByName, `${kind} ${name} requiresTalentNames`);
       }
@@ -97,8 +95,40 @@ export function applyOverrides({ abilities, talents, overrides, classes }) {
     }
   }
 
+  // Druid and Fighter both have a Knock Down, and an automatic ability's classId is not repeated
+  // on every row, so a talent's own classes narrow the name to their copy. This runs after ids
+  // exist, so import-wiki.mjs calls it again once it has assigned them.
+  const resolveHandRequirements = (talentsNow) => {
+    const unresolvedReq = [];
+    for (const entry of talentsNow) {
+      const names = overrides.talents?.[entry.record.name]?.requiresAbilityNames;
+      if (names === undefined) continue;
+      const record = entry.record;
+      const classIds = record.classId !== undefined ? [record.classId] : (record.classIds ?? []);
+      const own = (ref) =>
+        keptAbilities
+          .map((item) => item.record)
+          .find((ability) => ability.name === ref && classIds.includes(ability.classId));
+      record.requiresAbilityIds = names
+        .map((ref) => {
+          const ability = own(ref) ?? abilityByName.get(ref);
+          if (!ability) {
+            unresolvedReq.push(`talents ${record.name} requiresAbilityNames "${ref}"`);
+            return null;
+          }
+          return ability.id;
+        })
+        .filter((id) => id !== null);
+    }
+    if (unresolvedReq.length > 0) {
+      throw new Error('overrides: unresolved names: ' + unresolvedReq.join(', '));
+    }
+  };
+  resolveHandRequirements(keptTalents);
+
   if (unresolved.length > 0) {
     throw new Error('overrides: unresolved names: ' + unresolved.join(', '));
   }
-  return { keptAbilities, keptTalents };
+  // Also exported for import-wiki.mjs, which re-runs it after ids are assigned.
+  return { keptAbilities, keptTalents, resolveHandRequirements };
 }

@@ -63,3 +63,14 @@ test('an unknown requirement name is a hard error', () => {
     run({ talents: { 'Greater Lay on Hands': { requiresAbilityNames: ['Lay on Hand'] } } }, { talents: [entry('Greater Lay on Hands')] }),
   ).toThrow(/requiresAbilityNames "Lay on Hand"/);
 });
+
+test('a hand requirement prefers the copy of the ability in the talent own class, even before ids', () => {
+  const druidKnock = entry('Knock Down', { classId: 4, id: 186 });
+  const fighterKnock = entry('Knock Down', { classId: 5, id: 185 });
+  const bonus = entry('Bonus Knock Down', { classId: 5 });
+  const { keptTalents } = run(
+    { talents: { 'Bonus Knock Down': { requiresAbilityNames: ['Knock Down'] } } },
+    { abilities: [druidKnock, fighterKnock], talents: [bonus] },
+  );
+  expect(keptTalents[0].record.requiresAbilityIds).toEqual([185]);
+});
