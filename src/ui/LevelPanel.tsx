@@ -152,7 +152,7 @@ export default function LevelPanel({
           </section>
         )}
 
-        {quota.abilities > 0 && (
+        {(quota.abilities > 0 || abilityPicked > 0) && (
           <section className="picksec">
             <h3>
               {pluralize(klass?.pickNoun ?? 'Ability')} ({Math.max(0, quota.abilities - abilityPicked)}{' '}
@@ -169,7 +169,7 @@ export default function LevelPanel({
           </section>
         )}
 
-        {quota.phrases > 0 && (
+        {(quota.phrases > 0 || phrasePicked > 0) && (
           <section className="picksec">
             <h3>Phrases ({Math.max(0, quota.phrases - phrasePicked)} to pick)</h3>
             <PickList

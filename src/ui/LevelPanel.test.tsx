@@ -26,6 +26,20 @@ function rowFor(buttonName: string): HTMLElement {
   return row as HTMLElement;
 }
 
+function chanterInvocations() {
+  const chanterId = DATA.classes.find((klass) => klass.key === 'chanter')!.id;
+  return DATA.abilities.filter(
+    (item) => item.classId === chanterId && item.kind === 'invocation' && item.learn === 'pick',
+  );
+}
+
+function chanterPhrases() {
+  const chanterId = DATA.classes.find((klass) => klass.key === 'chanter')!.id;
+  return DATA.abilities.filter(
+    (item) => item.classId === chanterId && item.kind === 'phrase' && item.tier === 1 && item.learn === 'pick',
+  );
+}
+
 describe('LevelPanel', () => {
   test("level 1 shows 'Skill points are gained from level 2.'", () => {
     setup();
@@ -215,6 +229,88 @@ describe('Ability and talent picks', () => {
     expect(screen.getByRole('button', { name: `Unpick ${first!.name}` })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: `Pick ${third!.name}` })).toBeDisabled();
   });
+
+  test('a chanter at level 2 who picks its one invocation still reads Invocations (0 to pick) and can unpick', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    // A chanter picks an invocation at level 1; picking that one frees level 2's single pick.
+    const invocation = chanterInvocations()[0]!;
+    await user.click(screen.getByRole('button', { name: '2' }));
+    const pickName = `Pick ${invocation.name}`;
+    expect(
+      screen.getByRole('button', { name: pickName }).closest('section')?.querySelector('h3')?.textContent,
+    ).toBe('Invocations (1 to pick)');
+
+    await user.click(screen.getByRole('button', { name: pickName }));
+
+    expect(screen.getByRole('heading', { name: 'Invocations (0 to pick)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Unpick ${invocation.name}` })).toBeInTheDocument();
+  });
+
+  test('a chanter who spent every phrase keeps the Phrases list and can still unpick', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    const [first, second] = chanterPhrases();
+    await user.click(screen.getByRole('button', { name: `Pick ${first!.name}` }));
+    await user.click(screen.getByRole('button', { name: `Pick ${second!.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Phrases (0 to pick)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Unpick ${first!.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Phrases (1 to pick)' })).toBeInTheDocument();
+  });
+
+  test('a spell picked at level 1 stays unpickable from its own list on a later level', async () => {
+    const user = setup();
+    await chooseClass(user, /Druid/);
+
+    const spell = byName(DATA.abilities, 'Sunbeam');
+    await user.click(screen.getByRole('button', { name: `Pick ${spell.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Spells (0 to pick)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Unpick ${spell.name}` }));
+    expect(screen.getByRole('heading', { name: 'Spells (1 to pick)' })).toBeInTheDocument();
+  });
+
+  test('a list that turns spent while it is open keeps its heading and can be unpicked', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    // A level 2 chanter picks one invocation; taking it leaves the list spent but on screen.
+    const invocation = chanterInvocations()[0]!;
+    await user.click(screen.getByRole('button', { name: '2' }));
+    await user.click(screen.getByRole('button', { name: `Pick ${invocation.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Invocations (0 to pick)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Unpick ${invocation.name}` }));
+
+    expect(screen.getByRole('heading', { name: 'Invocations (1 to pick)' })).toBeInTheDocument();
+  });
+
+  test('the level-strip dot counts phrases: it shows with a phrase left and goes once every pick is spent', async () => {
+    const user = setup();
+    await chooseClass(user, /Chanter/);
+
+    const strip = within(levelsPanel()).getByRole('group', { name: 'Choose a level' });
+    const dotOn = (level: number) =>
+      within(strip).getByRole('button', { name: String(level) }).querySelector('.dot') !== null;
+
+    expect(dotOn(1)).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: `Pick ${chanterInvocations()[0]!.name}` }));
+    // The invocation is spent, both phrases are not, so the level is not finished.
+    expect(dotOn(1)).toBe(true);
+
+    const [first, second] = chanterPhrases();
+    await user.click(screen.getByRole('button', { name: `Pick ${first!.name}` }));
+    expect(dotOn(1)).toBe(true);
+    await user.click(screen.getByRole('button', { name: `Pick ${second!.name}` }));
+
+    expect(dotOn(1)).toBe(false);
+  });
+
 
   test('focusing a row shows its name and description in the detail panel', () => {
     setup();

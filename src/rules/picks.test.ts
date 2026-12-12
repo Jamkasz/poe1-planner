@@ -56,7 +56,7 @@ const belovedSpirits = byName(DATA.talents, 'Beloved Spirits');
 const bondOfDuty = byName(DATA.talents, 'Bond of Duty');
 const accurateCarnage = byName(DATA.talents, 'Accurate Carnage');
 
-test('an ability picked at level 1 is not offered at level 3 but is still offered at level 1', () => {
+test('an ability picked at level 1 is still offered at level 1 and no longer offered at level 3', () => {
   const c = make('barbarian', [{ level: 1, abilities: [frenzy.id] }]);
 
   expect(availableAbilities(c, 1).map((item) => item.id)).toContain(frenzy.id);

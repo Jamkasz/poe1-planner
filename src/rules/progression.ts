@@ -2,8 +2,8 @@ import type { ClassKey } from '../data/types';
 
 /**
  * The plan's "Picks per level" table. A druid and a priest pick one first level spell at creation and
- * gain every higher tier automatically, so they get one pick at level 1 and none after. A chanter's
- * invocation count follows the table: 1 at level 1, 0 at odd levels from 3, and 1 at even levels.
+ * gain every higher tier automatically, so they get one pick at level 1 and none after. A chanter
+ * takes 1 invocation at level 1 and at every even level, and 0 at odd levels from 3.
  */
 function abilityPicks(classKey: ClassKey, level: number): number {
   const odd = level % 2 === 1;
