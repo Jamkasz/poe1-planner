@@ -126,11 +126,14 @@ function App() {
   }, [openedFromLink, openingHash]);
 
   // A build opened from a link waits for an edit; every other build is the player's own from the
-  // first paint on, so it is saved straight away.
+  // first paint on, so it is saved straight away. The empty sheet a link opens with is only there
+  // until the link lands, so it is never saved either: writing it would put a blank build in the
+  // store over one the player already had. A first visit with nothing saved waits the same way.
   useEffect(() => {
     if (state.fromLink) return;
+    if (openedFromLink && state.loadedWith === null) return;
     saveBuild(state.build);
-  }, [state.build, state.fromLink]);
+  }, [openedFromLink, state.build, state.fromLink, state.loadedWith]);
 
   // With the first edit of a build from a link, the address goes back to the plain planner: the
   // sheet is the player's own now, and a reload must bring their autosaved version, not the link.

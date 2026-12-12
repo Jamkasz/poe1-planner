@@ -122,26 +122,28 @@ describe('share link', () => {
   });
 
   test('a build opened from a link is not saved until an edit, then it is saved and the hash is cleared', async () => {
-    // Counted here so nothing else in the test can put a build in the store by accident.
+    // Every value written is looked at: the empty stand-in sheet a link opens with is a write like
+    // any other. The counting storage is put in place after the link is in the address, since the
+    // app reads the address and the storage in its first render.
     const writes: string[] = [];
-    vi.stubGlobal('localStorage', {
-      getItem: () => null,
-      setItem: (key: string, value: string) => {
-        writes.push(key);
-        store.set(key, value);
-      },
-      removeItem: () => {},
-    });
     const build = newBuild();
     build.slots[0] = { ...build.slots[0]!, name: 'From A Link' };
     hash(`#b=${await linkWith(build)}`);
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: (_key: string, value: string) => {
+        writes.push(value);
+        store.set('poe1-planner:build:v1', value);
+      },
+      removeItem: () => {},
+    });
     const user = userEvent.setup();
 
     render(<App />);
     await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('From A Link'));
-    // A build from a link is opened with the empty sheet, which is written once before the link
-    // lands; that write is never the linked build, so it cannot replace anything of the player's.
-    expect(writes.filter((key) => (store.get(key) ?? '').includes('From A Link'))).toEqual([]);
+    // Nothing is written while the link's build is on screen: not the linked build, and not the
+    // empty sheet it opened with either.
+    expect(writes).toEqual([]);
     expect(window.location.hash).toContain('#b=1.');
 
     const name = screen.getByLabelText('Name');
@@ -149,7 +151,7 @@ describe('share link', () => {
     await user.type(name, 'Edited');
 
     await waitFor(() => expect(writes.length).toBeGreaterThan(0));
-    expect(savedBuild()).not.toBeNull();
+    expect(JSON.stringify(savedBuild())).toContain('Edited');
     expect(window.location.hash).toBe('');
   });
 

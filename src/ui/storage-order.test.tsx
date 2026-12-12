@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { StrictMode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from './App';
@@ -9,28 +9,59 @@ import { encodeBuild, toWire } from '../rules/codec';
 // The Owner's report: a saved or shared build was on screen, and a reload brought back the empty
 // sheet. These tests run the app in StrictMode, as the real page mounts it, and change the build
 // the way the page itself does: through its controls.
+//
+// Every value written to the storage is counted. The app reads storage during its first render, so
+// the counting storage is in place before the app mounts: a test seeds the store, opens the app
+// through a call it makes once its own storage is on, and no earlier piece of code can mount it.
 
 let store: Map<string, string>;
+/** Every value written to the storage, oldest first. */
+let writes: string[];
+/** Runs the test's own setup call, once, after the counting storage is in place. */
+let pending: (() => void) | null;
 
 beforeEach(() => {
   store = new Map();
+  writes = [];
+  pending = null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  // Installed here, but nothing is recorded until a test arms it, which keeps a render that a
+  // previous test left behind out of this test's count.
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => {
-      store.set(key, value);
+      if (armed) {
+        writes.push(value);
+        store.set(key, value);
+      }
     },
     removeItem: (key: string) => {
       store.delete(key);
     },
   });
-  history.replaceState(null, '', window.location.pathname + window.location.search);
 });
 
+let armed = false;
+
 afterEach(() => {
+  armed = false;
   vi.unstubAllGlobals();
   history.replaceState(null, '', window.location.pathname + window.location.search);
   document.body.replaceChildren();
 });
+
+/** Counts writes from this point on, and runs the test's setup call if it has one. */
+function openApp() {
+  armed = true;
+  const setup = pending;
+  pending = null;
+  setup?.();
+  return render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
 
 function savedWire(): unknown[] | null {
   const raw = store.get('poe1-planner:build:v1');
@@ -59,13 +90,9 @@ function setHash(text: string): void {
 describe('a build in the browser storage survives the first render', () => {
   test('the first paint already holds the saved build, and the store is left as it was', () => {
     const written = JSON.stringify(toWire(namedBuild('Owner Test')));
-    store.set('poe1-planner:build:v1', written);
+    pending = () => store.set('poe1-planner:build:v1', written);
 
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    openApp();
 
     // Read before any effect gets the chance to save the empty sheet over it.
     expect(screen.getByLabelText('Name')).toHaveValue('Owner Test');
@@ -73,31 +100,19 @@ describe('a build in the browser storage survives the first render', () => {
   });
 
   test('typing a name saves the build, and the next load brings the same name back', async () => {
-    const first = render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    const first = openApp();
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Owner Test' } });
     expect(screen.getByLabelText('Name')).toHaveValue('Owner Test');
     // The autosave writes in an effect, which Testing Library runs before it returns.
     await waitFor(() => expect(JSON.stringify(savedWire())).toContain('Owner Test'));
     first.unmount();
 
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    openApp();
     expect(screen.getByLabelText('Name')).toHaveValue('Owner Test');
   });
 
   test('a change of class is saved, and the next load keeps that class', () => {
-    const first = render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    const first = openApp();
     // The boxes for race, culture, background and class: only the class one starts on Barbarian.
     const classBox = screen
       .getAllByRole('combobox')
@@ -114,11 +129,7 @@ describe('a build in the browser storage survives the first render', () => {
     expect(slot[5]).toBe(2);
     first.unmount();
 
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    openApp();
     const classBoxAgain = screen
       .getAllByRole('combobox')
       .find((box) => box.textContent?.trim() === 'Chanter')!;
@@ -132,20 +143,33 @@ describe('a build opened from a link survives the first render', () => {
     build.slots[0] = { ...build.slots[0]!, attrs: { ...build.slots[0]!.attrs, res: 12 } };
     setHash(`#b=${await encodeBuild(build)}`);
 
-    render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    openApp();
 
     await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Linked'));
     // A build from a link is never written on load; only its first edit saves it.
-    const loadWrite = store.get('poe1-planner:build:v1');
-    expect(loadWrite === undefined || !loadWrite.includes('Linked')).toBe(true);
+    expect(writes).toEqual([]);
     expect(window.location.hash).toContain('#b=1.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase MIG' }));
     expect(JSON.stringify(savedWire())).toContain('[11,10,10,10,10,12]');
+    expect(window.location.hash).toBe('');
+  });
+
+  test('a saved build opens a link and is still in the store after the link lands', async () => {
+    const storedWireText = JSON.stringify(toWire(namedBuild('Stored')));
+    pending = () => store.set('poe1-planner:build:v1', storedWireText);
+    setHash(`#b=${await encodeBuild(namedBuild('Linked'))}`);
+
+    openApp();
+
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Linked'));
+    // The link may be opened by accident; the player's own saved build is untouched until they edit.
+    // Nothing at all is written, so the blank stand-in sheet cannot land in the store either.
+    expect(writes).toEqual([]);
+    expect(store.get('poe1-planner:build:v1')).toBe(storedWireText);
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Linked, Edited' } });
+    await waitFor(() => expect(JSON.stringify(savedWire())).toContain('Linked, Edited'));
     expect(window.location.hash).toBe('');
   });
 });
