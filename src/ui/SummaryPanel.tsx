@@ -106,6 +106,8 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
   const lineOwnsEnter = useRef(false);
   // A summary taken off the screen (a resize to the phone copy, or a page closed) leaves nothing
   // behind: onInspect is the App's own setter, so the empty place below hardly changes when it does.
+  // The phone copy takes no hover handlers at all; this cleanup keeps that safe, because a copy that
+  // arrives as the screen narrows mounts against a fresh ref rather than the pointer's half-made move.
   useEffect(() => () => onInspect(null), [onInspect]);
 
   const character = state.build.slots[state.build.active];
@@ -168,7 +170,9 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
                 <span
                   key={lineIndex}
                   className="ln"
-                  onMouseOver={line.detail ? () => showLine(line.detail as Inspectable) : undefined}
+                  onMouseOver={
+                    !asSection && line.detail ? () => showLine(line.detail as Inspectable) : undefined
+                  }
                 >
                   {line.icon !== '' && <Icon file={line.icon} label={line.text} size={24} />}
                   <span className="txt">{line.text}</span>

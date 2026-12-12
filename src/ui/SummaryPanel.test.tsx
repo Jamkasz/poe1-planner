@@ -378,6 +378,31 @@ describe('SummaryPanel hover', () => {
     expect(within(details()).queryByRole('heading', { name: 'Frenzy' })).not.toBeInTheDocument();
   });
 
+  test('the phone copy previews nothing: hovering a pick line then a skill line shows no entry', async () => {
+    // At 720 px and narrower the summary moves into the level page, beside no detail panel. The
+    // phone copy takes no hover handlers at all, so a pointer over it never reaches the desktop
+    // copy's preview and the detail box keeps its hint.
+    const restore = fakeMatchMedia(true);
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+      await user.click(stripButton(2));
+      await user.click(screen.getByRole('button', { name: 'Increase Athletics' }));
+
+      fireEvent.mouseOver(
+        lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Ability: Frenzy')!,
+      );
+      await settle();
+      expect(placeholder()).toBeInTheDocument();
+
+      fireEvent.mouseOver(lineSpans(2).find((span) => span.querySelector('.txt')?.textContent === 'Athletics +1')!);
+      await settle();
+      expect(placeholder()).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
   test('focus alone previews nothing, and the lines are not extra focus stops', async () => {
     const user = setup();
     await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
