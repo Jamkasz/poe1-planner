@@ -476,6 +476,92 @@ describe('SummaryPanel hover', () => {
     }
   });
 
+  test('a click at desktop width selects the level and changes nothing else', async () => {
+    // A click on a line selects that level. The preview it shows is the travel's, which the browser
+    // sends before the press: the click itself neither adds nor removes one.
+    const restore = fakeMatchMedia(false);
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+      fireEvent.mouseOver(lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!);
+      await settle();
+      expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
+
+      // A press on the row's frame, away from any line: no entry changes, and the row is a button.
+      fireEvent.mouseDown(row(3).querySelector('.num')!);
+      fireEvent.mouseUp(row(3).querySelector('.num')!);
+      fireEvent.click(row(3));
+      await settle();
+
+      expect(stripButton(3)).toHaveAttribute('aria-pressed', 'true');
+      expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  test('moving the pointer onto a line previews it and moving off restores the placeholder', async () => {
+    // A move, as a mouse sends while it travels (no button held): the line takes the preview.
+    const restore = fakeMatchMedia(false);
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+      await user.click(stripButton(8));
+      fireEvent.mouseOver(
+        lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
+      );
+      await settle();
+      expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
+
+      fireEvent.mouseOver(summary().querySelector('.sumlist')!);
+      await settle();
+      expect(placeholder()).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  test('a resize from desktop to phone drops the preview the desktop copy was showing', async () => {
+    // Sieve's check: the copy that goes away clears the box on unmount, so no entry stays pinned
+    // under the phone copy that replaces it. The app follows the media query's change event.
+    let phone = false;
+    const listeners = new Set<() => void>();
+    const original = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: phone && query === '(max-width: 720px)',
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+        dispatchEvent: () => false,
+      }),
+    });
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+      await user.click(stripButton(8));
+      fireEvent.mouseOver(
+        lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
+      );
+      await settle();
+      expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
+
+      // The screen narrows under 720 px: the desktop copy unmounts and the phone one takes its place.
+      phone = true;
+      for (const listener of listeners) listener();
+      await settle();
+
+      expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
+      expect(placeholder()).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
+    }
+  });
+
   test('focus alone previews nothing, and the lines are not extra focus stops', async () => {
     const user = setup();
     await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
