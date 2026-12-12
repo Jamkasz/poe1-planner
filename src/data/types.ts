@@ -34,6 +34,10 @@ export interface Race {
   abilityText: string;
   icon: string;
 }
+/**
+ * `Background` and `Culture` below carry no `icon` on purpose: the UI has no emblem art for them,
+ * so Icon shows a bare slot and never a placeholder. Add the field only with real art.
+ */
 export interface Background {
   id: number;
   name: string;

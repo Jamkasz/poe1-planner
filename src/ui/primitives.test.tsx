@@ -15,6 +15,18 @@ describe('Icon', () => {
     const fallback = screen.getByRole('img', { name: 'Missing icon' });
     expect(fallback).toHaveAttribute('data-fallback');
   });
+
+  test('an empty file renders a bare slot, with no image and no placeholder', () => {
+    const { container } = render(<Icon file="" label="Aedyr" size={40} />);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.glyph')).toBeNull();
+    expect(container.querySelector('[data-fallback]')).toBeNull();
+    const slot = container.querySelector('.ico');
+    expect(slot).toHaveClass('ico-40', 'ico-empty');
+    expect(slot).toHaveAttribute('data-empty');
+  });
 });
 
 describe('Stepper', () => {

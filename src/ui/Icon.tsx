@@ -9,10 +9,13 @@ type IconProps = {
 
 export default function Icon({ file, label, size, picked = false }: IconProps) {
   const [failedFile, setFailedFile] = useState<string | null>(null);
-  const showFallback = file === '' || failedFile === file;
   const className = ['ico', picked ? 'picked' : '', `ico-${size}`].filter(Boolean).join(' ');
 
-  if (showFallback) {
+  // A real name with no file (culture, background) keeps its slot but draws nothing, so rows stay
+  // lined up with race and class ones without an empty frame or diamond.
+  if (file === '') return <span className={className + ' ico-empty'} aria-hidden="true" data-empty="" />;
+
+  if (failedFile === file) {
     return (
       <span className={className} role="img" aria-label={label} data-fallback="">
         <span className="glyph" aria-hidden="true" />

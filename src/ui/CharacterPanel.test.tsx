@@ -301,4 +301,29 @@ describe('CharacterPanel', () => {
     const details = screen.getByRole('region', { name: 'Details' });
     expect(within(details).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
   });
+
+  test('Culture and Background show a bare icon slot, never a placeholder', async () => {
+    const user = setup();
+
+    for (const field of ['Culture', 'Background']) {
+      const trigger = screen.getByLabelText(field) as HTMLElement;
+      expect(trigger.querySelector('.ico-empty')).not.toBeNull();
+      expect(trigger.querySelector('.glyph')).toBeNull();
+
+      await user.click(trigger);
+      const list = screen.getByRole('listbox', { name: field });
+      const rows = list.querySelectorAll('.opt');
+      expect(rows.length).toBeGreaterThan(0);
+      expect(list.querySelectorAll('.ico-empty')).toHaveLength(rows.length);
+      expect(list.querySelector('.glyph')).toBeNull();
+      expect(list.querySelector('[data-fallback]')).toBeNull();
+
+      const details = screen.getByRole('region', { name: 'Details' });
+      expect(details.querySelector('.head .ico-empty')).not.toBeNull();
+      expect(details.querySelector('.glyph')).toBeNull();
+      expect(details.querySelector('[data-fallback]')).toBeNull();
+
+      await user.keyboard('{Escape}');
+    }
+  });
 });

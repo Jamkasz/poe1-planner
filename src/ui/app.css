@@ -272,6 +272,9 @@ h3 em { font-weight: 400; font-size: 15px; color: var(--red); }
 .ico-24 { width: 24px; height: 24px; font-size: 12px; }
 .ico-40 { width: 40px; height: 40px; }
 .ico .glyph { width: 42%; height: 42%; border: 2px solid var(--light-dim); transform: rotate(45deg); }
+/* No art for the entry (culture, background): keep the slot, draw nothing. Declared after
+   .ico.picked so the picked ring cannot show up on an empty slot either. */
+.ico.ico-empty { background: none; border: 0; box-shadow: none; }
 
 footer { color: var(--light-dim); font-size: 14px; text-align: center; padding-top: 4px; }
 footer a { color: var(--light); }
