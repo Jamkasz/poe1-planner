@@ -48,6 +48,8 @@ describe('subLines', () => {
       'Stag',
       'Wolf',
     ]);
+    // Every pet has its own file, so a companion wired to another one's art fails here.
+    expect(new Set(playable.map((option) => option.icon)).size).toBe(playable.length);
     for (const option of playable) {
       expect(SUB_DETAILS.ranger?.[option.name]?.description.length, option.name).toBeGreaterThan(40);
       expect(SUB_DETAILS.ranger?.[option.name]?.wiki, option.name).toBe(

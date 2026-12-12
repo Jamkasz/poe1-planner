@@ -116,7 +116,7 @@ export const SUB_DETAILS: Record<string, Record<string, { description: string; w
     },
     Lion: {
       description:
-        'Lion companions can Terrify enemies with a powerful roar, shaking the resolve of everyone around them. The wiki reuses the cat icon for this one.',
+        'Lion companions can Terrify enemies with a powerful roar, shaking the resolve of everyone around them.',
       wiki: 'https://pillarsofeternity.fandom.com/wiki/Lion_Companion',
     },
     Stag: {

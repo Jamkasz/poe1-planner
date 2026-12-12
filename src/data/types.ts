@@ -58,7 +58,11 @@ export interface Culture {
 export interface SubOption {
   id: number;
   name: string;
-  /** Wiki emblem file in public/icons; absent where the wiki has none (paladin orders). */
+  /**
+   * Wiki emblem file in public/icons; absent where the wiki has none (paladin orders).
+   * The ranger Lion uses pet-lion.png because the wiki's Lion Companion page shows the cat
+   * icon (companion_cat_icon.png); it is the Lion's own wiki file, not a copy of the cat pet's.
+   */
   icon?: string;
   playable: boolean;
 }
