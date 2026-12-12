@@ -98,6 +98,38 @@ export const SUB_DETAILS: Record<string, Record<string, { description: string; w
       wiki: 'https://pillarsofeternity.fandom.com/wiki/The_Shieldbearers_of_St._Elcga',
     },
   },
+  ranger: {
+    Antelope: {
+      description:
+        'Antelope companions bring naturally superior defenses, which leave them better able to shrug off both physical and mental attacks than the other animals of the wild.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Antelope_Companion',
+    },
+    Bear: {
+      description:
+        'Bear companions have unusually high Damage Reduction, giving them superior protection from all forms of damage.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Bear_Companion',
+    },
+    Boar: {
+      description:
+        'Boar companions inflict more damage when they are badly wounded, growing more dangerous as they drop below half of their Endurance.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Boar_Companion',
+    },
+    Lion: {
+      description:
+        'Lion companions can Terrify enemies with a powerful roar, shaking the resolve of everyone around them. The wiki reuses the cat icon for this one.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Lion_Companion',
+    },
+    Stag: {
+      description:
+        'Stag companions can activate a melee attack that does damage to all enemies in a small area around their main target.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Stag_Companion',
+    },
+    Wolf: {
+      description:
+        'Wolf companions do high damage and can more easily avoid Disengagement Attacks.',
+      wiki: 'https://pillarsofeternity.fandom.com/wiki/Wolf_Companion',
+    },
+  },
 };
 
 /** The order-only talents of a paladin order, as the choices that go with it. */

@@ -155,12 +155,12 @@
     "sub": {
       "label": "Animal Companion",
       "options": [
-        { "id": 1, "name": "Antelope", "playable": true },
-        { "id": 2, "name": "Bear", "playable": true },
-        { "id": 3, "name": "Boar", "playable": true },
-        { "id": 4, "name": "Lion", "playable": true },
-        { "id": 5, "name": "Stag", "playable": true },
-        { "id": 6, "name": "Wolf", "playable": true },
+        { "id": 1, "name": "Antelope", "icon": "pet-antelope.png", "playable": true },
+        { "id": 2, "name": "Bear", "icon": "pet-bear.png", "playable": true },
+        { "id": 3, "name": "Boar", "icon": "pet-boar.png", "playable": true },
+        { "id": 4, "name": "Lion", "icon": "pet-lion.png", "playable": true },
+        { "id": 5, "name": "Stag", "icon": "pet-stag.png", "playable": true },
+        { "id": 6, "name": "Wolf", "icon": "pet-wolf.png", "playable": true },
         { "id": 7, "name": "Arctic Fox", "playable": false }
       ]
     }

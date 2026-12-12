@@ -37,6 +37,41 @@ describe('subLines', () => {
     );
   });
 
+  test('every playable companion has a lore entry, a wiki page and its own icon', () => {
+    const ranger = DATA.classes.find((klass) => klass.key === 'ranger');
+    const playable = (ranger?.sub?.options ?? []).filter((option) => option.playable);
+    expect(playable.map((option) => option.name)).toEqual([
+      'Antelope',
+      'Bear',
+      'Boar',
+      'Lion',
+      'Stag',
+      'Wolf',
+    ]);
+    for (const option of playable) {
+      expect(SUB_DETAILS.ranger?.[option.name]?.description.length, option.name).toBeGreaterThan(40);
+      expect(SUB_DETAILS.ranger?.[option.name]?.wiki, option.name).toBe(
+        'https://pillarsofeternity.fandom.com/wiki/' + option.name.replace(' ', '_') + '_Companion',
+      );
+      expect(option.icon, option.name).toMatch(/^pet-[a-z]+\.png$/);
+    }
+    // The unplayable Arctic Fox has no page on the wiki, so it gets neither art nor lore.
+    expect(ranger?.sub?.options.find((option) => option.name === 'Arctic Fox')?.icon).toBeUndefined();
+    expect(SUB_DETAILS.ranger?.['Arctic Fox']).toBeUndefined();
+  });
+
+  test('a companion shows its lore and one summon line, not a level grant', () => {
+    const ranger = DATA.classes.find((klass) => klass.key === 'ranger');
+    const wolf = ranger?.sub?.options.find((option) => option.name === 'Wolf');
+    expect(ranger && wolf).toBeTruthy();
+    // A new ranger starts on Antelope, the first playable option.
+    expect(ranger?.sub?.options.find((option) => option.playable)?.name).toBe('Antelope');
+    // Each pet has one level 1 ability, the summon itself, so the panel names it once.
+    expect(subLines(ranger!, wolf!)).toEqual([
+      'Grants Wolf Companion: Summon: Wolf Companion at level 1',
+    ]);
+  });
+
   test('every lore entry has a description and a wiki link, and no markup', () => {
     for (const [klassKey, entries] of Object.entries(SUB_DETAILS)) {
       for (const [name, entry] of Object.entries(entries)) {
