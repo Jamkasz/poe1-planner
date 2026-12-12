@@ -260,5 +260,3 @@ export async function decodeBuild(s: string): Promise<{ build: Build; removed: R
   // The link's own build, before the check, so a notice can say what the check changed in it.
   return { build, removed, sent: sentBuild };
 }
-
-

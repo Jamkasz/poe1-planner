@@ -44,6 +44,7 @@ export default function PickList({
               className={picked ? 'pickrow picked' : 'pickrow'}
               tabIndex={0}
               aria-expanded={expanded}
+              aria-label={movedIds?.includes(item.id) ? `Pick ${item.name}` : undefined}
               onMouseEnter={() => onInspect(item.id)}
               onFocus={() => onInspect(item.id)}
               onClick={() => {

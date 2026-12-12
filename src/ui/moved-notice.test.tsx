@@ -5,9 +5,8 @@ import App from './App';
 import { newBuild } from '../rules/build';
 import type { Build, Character } from '../rules/build';
 import { encodeBuild } from '../rules/codec';
-import { movedLevels, movedMessage } from './movedMessage';
+import { movedLevels, movedMessage, noticeMessage } from './movedMessage';
 import { initialState, reducer } from '../rules/reducer';
-import { removedMessage } from './removedMessage';
 import { DATA } from '../data';
 
 // Helm's decision for a link the planner had to rearrange: one plain sentence in the toast, one
@@ -101,9 +100,11 @@ describe('a link the planner rearranged', () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Moved Hero'));
-    // This link also lost its pick for good, so the removed notice speaks first: the player is told
-    // what vanished before the rest is called rearranged. Both are plain sentences, no choices.
-    expect(screen.getByRole('status')).toHaveTextContent('Removed: Level 1 Carnage');
+    // This link lost a pick and had it re-laid out, so one notice says both: what vanished first,
+    // then that the rest was rearranged. The word "rearranged" must reach the screen.
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Removed: Level 1 Carnage. This link included picks the planner had to rearrange.',
+    );
     // The note sits under the level heading, and the page opens on level 1, where the pick moved.
     const levelPanel = screen.getByRole('region', { name: 'Levels' });
     expect(within(levelPanel).getByText(NOTE)).toBeInTheDocument();
@@ -178,8 +179,9 @@ describe('the toast on its own', () => {
     });
     expect(state.moved).toHaveLength(1);
     expect(movedMessage(state.moved)).toBe(TOAST);
-    // The order the page uses: a link error, then what was removed, then the rearranged sentence.
-    expect(removedMessage([]) ?? movedMessage(state.moved)).toBe(TOAST);
+    // The page's own composition: a link error first, then the one notice for what was removed and
+    // what was rearranged. With nothing removed, the rearranged sentence stands alone.
+    expect(noticeMessage(state.removed, state.moved)).toBe(TOAST);
   });
 });
 

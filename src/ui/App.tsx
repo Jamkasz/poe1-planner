@@ -10,8 +10,7 @@ import DetailPanel from './DetailPanel';
 import Footer from './Footer';
 import Header from './Header';
 import LevelPanel from './LevelPanel';
-import { movedMessage } from './movedMessage';
-import { removedMessage } from './removedMessage';
+import { noticeMessage } from './movedMessage';
 import { displayName } from './spiritForm';
 import SummaryPanel from './SummaryPanel';
 import Toast from './Toast';
@@ -183,7 +182,7 @@ function App() {
       </div>
       <Footer />
       <Toast
-        message={linkMessage ?? removedMessage(state.removed) ?? movedMessage(state.moved)}
+        message={linkMessage ?? noticeMessage(state.removed, state.moved)}
         tone={linkMessage !== null ? 'error' : 'info'}
         onDone={() => {
           if (linkMessage !== null) setLinkMessage(null);
