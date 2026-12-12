@@ -35,18 +35,21 @@ export interface Race {
   icon: string;
 }
 /**
- * `Background` and `Culture` below carry no `icon` on purpose: the UI has no emblem art for them,
- * so Icon shows a bare slot and never a placeholder. Add the field only with real art.
+ * `Background` and `Culture` carry an emblem file under `public/icons/`, fetched by
+ * `npm run import-data`. Midwife, Trapper, Eir Glanfath and Naasitaq have no emblem on the wiki, so
+ * their `icon` is empty and the UI shows a bare slot: never invent art or a placeholder for them.
  */
 export interface Background {
   id: number;
   name: string;
+  icon: string;
   description: string;
   skillBonus: Partial<Record<SkillKey, number>>;
 }
 export interface Culture {
   id: number;
   name: string;
+  icon: string;
   description: string;
   playable: boolean;
   attrBonus: Partial<Record<AttrKey, number>>;

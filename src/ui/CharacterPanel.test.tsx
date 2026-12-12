@@ -302,26 +302,24 @@ describe('CharacterPanel', () => {
     expect(within(details).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
   });
 
-  test('Culture and Background show a bare icon slot, never a placeholder', async () => {
+  test('Culture and Background rows show their emblems', async () => {
     const user = setup();
 
     for (const field of ['Culture', 'Background']) {
       const trigger = screen.getByLabelText(field) as HTMLElement;
-      expect(trigger.querySelector('.ico-empty')).not.toBeNull();
-      expect(trigger.querySelector('.glyph')).toBeNull();
+      expect(trigger.querySelector('.opt-ico img')).not.toBeNull();
+      expect(trigger.querySelector('.ico-empty')).toBeNull();
 
       await user.click(trigger);
       const list = screen.getByRole('listbox', { name: field });
       const rows = list.querySelectorAll('.opt');
       expect(rows.length).toBeGreaterThan(0);
-      expect(list.querySelectorAll('.ico-empty')).toHaveLength(rows.length);
-      expect(list.querySelector('.glyph')).toBeNull();
-      expect(list.querySelector('[data-fallback]')).toBeNull();
+      expect(list.querySelectorAll('.opt-ico img')).toHaveLength(rows.length);
+      expect(list.querySelector('.ico-empty')).toBeNull();
 
       const details = screen.getByRole('region', { name: 'Details' });
-      expect(details.querySelector('.head .ico-empty')).not.toBeNull();
-      expect(details.querySelector('.glyph')).toBeNull();
-      expect(details.querySelector('[data-fallback]')).toBeNull();
+      expect(details.querySelector('.head img')).not.toBeNull();
+      expect(details.querySelector('.ico-empty')).toBeNull();
 
       await user.keyboard('{Escape}');
     }

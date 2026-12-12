@@ -27,7 +27,7 @@ Other useful scripts:
 npm run lint       # lint with ESLint
 npm run typecheck  # type-check with TypeScript
 npm run build      # type-check and produce a production build in dist/
-npm run import-data # refresh abilities, talents and icons from the wiki
+npm run import-data # refresh abilities, talents, icons and emblems from the wiki
 ```
 
 ## Refreshing the game data
@@ -43,7 +43,9 @@ npm run import-data
   because the wiki rate-limits, and it treats a failed request or download as a
   warning it prints, never as a reason to invent data.
 - It writes `src/data/abilities.json`, `src/data/talents.json` and
-  `public/icons/`, then prints the ability, talent and icon counts.
+  `public/icons/`, then prints the ability, talent and icon counts, plus how many
+  culture and background emblems are present. A file already on disk is never
+  downloaded again or overwritten.
 - **Ids are never renumbered.** `scripts/ability-id-registry.json` maps each wiki
   internal name (or name) to a permanent number. An entry that disappears stays
   in the registry, so a saved build never points at a different ability.
@@ -63,9 +65,10 @@ npm run import-data
 - **Game data:** taken from the [Pillars of Eternity Wiki](https://pillarsofeternity.fandom.com)
   and licensed under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/).
   Attribution goes to the wiki and its contributors.
-- **Game icons:** game assets used for identification only, served from
-  `public/icons/`. See [`public/icons/NOTICE.txt`](public/icons/NOTICE.txt); the
-  folder can be deleted and the site still works, with plain fallback glyphs.
+- **Game icons and emblems:** game assets used for identification only, served
+  from `public/icons/`. See [`public/icons/NOTICE.txt`](public/icons/NOTICE.txt);
+  the folder can be deleted and the site still works, with plain fallback glyphs
+  for icons and a bare slot where an emblem has no art.
 - **Font:** EB Garamond is bundled via [`@fontsource/eb-garamond`](https://fontsource.org/fonts/eb-garamond)
   and licensed under the [SIL Open Font License 1.1](https://openfontlicense.org).
 

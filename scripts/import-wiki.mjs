@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fetches abilities, talents and icons from the Pillars of Eternity wiki and writes
- * src/data/abilities.json, src/data/talents.json and public/icons/*.
+ * Fetches abilities, talents, icons and the culture and background emblems from the Pillars of
+ * Eternity wiki and writes src/data/abilities.json, src/data/talents.json and public/icons/*.
  *
  * Plain Node with global fetch: no dependencies. Run with `npm run import-data`.
  * The wiki rate-limits, so requests are spaced out. A failed request or download is a
@@ -152,6 +152,11 @@ export function formatUses(uses, restoration) {
   return restoration === '' ? uses : uses + ' per ' + restoration.toLowerCase();
 }
 
+/** Only the emblems still missing on disk, so a second run downloads nothing and never overwrites. */
+export function emblemsToFetch(entries, existing) {
+  return entries.filter((entry) => entry.icon !== '' && !existing.has(entry.icon));
+}
+
 function lines(text) {
   return stripWiki(text)
     .split('\n')
@@ -166,6 +171,8 @@ function sortRegistry(map) {
 async function main() {
   const classes = await readJson('src/data/classes.json');
   const races = await readJson('src/data/races.json');
+  const cultures = await readJson('src/data/cultures.json');
+  const backgrounds = await readJson('src/data/backgrounds.json');
   const registry = await readJson('scripts/ability-id-registry.json');
   const overrides = await readJson('scripts/overrides.json');
 
@@ -412,6 +419,22 @@ async function main() {
     if (await downloadIcon(file, join(iconDir, entry.icon))) done += 1;
     else failed += 1;
   }
+  // Culture and background emblems -------------------------------------------------
+  // The data holds the wiki file name itself, so there is no mapping to drift. Midwife, Trapper,
+  // Eir Glanfath and Naasitaq have no file on the wiki and keep an empty icon.
+  const emblemEntries = [...cultures, ...backgrounds].filter((entry) => entry.icon !== '');
+  const emblemTodo = emblemsToFetch(emblemEntries, existing);
+  let emblemFetched = 0;
+  for (const entry of emblemTodo) {
+    if (DRY_RUN) continue;
+    if (await downloadIcon(entry.icon, join(iconDir, entry.icon))) {
+      done += 1;
+      emblemFetched += 1;
+    } else {
+      failed += 1;
+    }
+  }
+  const emblemsPresent = emblemEntries.length - emblemTodo.length + emblemFetched;
   const iconCount = (await readdir(iconDir)).filter((name) => name !== 'NOTICE.txt').length;
 
   if (DRY_RUN) {
@@ -445,7 +468,7 @@ async function main() {
 
   console.log(
     `abilities: ${abilityRecords.length}, talents: ${talentRecords.length}, icons: ${iconCount} ` +
-      `(downloaded ${done}, failed ${failed})`,
+      `(downloaded ${done}, failed ${failed}), emblems: ${emblemsPresent}/${emblemEntries.length} present`,
   );
   if (warnings.length > 0) console.log(`warnings: ${warnings.length} (listed above)`);
 }

@@ -63,7 +63,7 @@ function classInspectable(klass: ClassDef): Inspectable {
 
 function cultureInspectable(culture: Culture): Inspectable {
   return {
-    icon: '',
+    icon: culture.icon,
     name: culture.name,
     lines: attributeBonusLines(culture.attrBonus),
     description: culture.description,
@@ -73,7 +73,7 @@ function cultureInspectable(culture: Culture): Inspectable {
 
 function backgroundInspectable(background: Background): Inspectable {
   return {
-    icon: '',
+    icon: background.icon,
     name: background.name,
     lines: skillLines(background.skillBonus),
     description: background.description,
