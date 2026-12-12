@@ -486,7 +486,7 @@ test('can only lower ranks added at that level', () => { const c = withSkills([[
 
 **Why it stands alone:** it is the largest and riskiest piece of work (rate limits, wiki markup, hand corrections) and Slices 4 and 5 both need its output. The only visible effect is that class and race icons replace the fallback glyph.
 
-**Files:** Create `scripts/wikitext.mjs`, `scripts/wikitext.test.mjs`, `scripts/import-wiki.mjs`, `scripts/id-registry.json` (`{"abilities":{},"talents":{},"items":{}}`), `scripts/overrides.json` (`{"abilities":{},"talents":{},"removeAbilities":[],"removeTalents":[]}`), `public/icons/NOTICE.txt`, `src/data/abilities.json`, `src/data/talents.json`. Modify `package.json` (script `"import-data": "node scripts/import-wiki.mjs"`), `src/data/types.ts`, `src/data/index.ts`, `src/data/data.test.ts`, `README.md`.
+**Files:** Create `scripts/wikitext.mjs`, `scripts/wikitext.test.mjs`, `scripts/import-wiki.mjs`, `scripts/ability-id-registry.json` (`{"abilities":{},"talents":{},"items":{}}`; named this way because Windows treats the bare name `id-registry.json` as a device path), `scripts/overrides.json` (`{"abilities":{},"talents":{},"removeAbilities":[],"removeTalents":[]}`), `public/icons/NOTICE.txt`, `src/data/abilities.json`, `src/data/talents.json`. Modify `package.json` (script `"import-data": "node scripts/import-wiki.mjs"`), `src/data/types.ts`, `src/data/index.ts`, `src/data/data.test.ts`, `README.md`.
 
 **Produces:**
 
