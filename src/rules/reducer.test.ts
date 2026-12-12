@@ -1,5 +1,6 @@
 import { DATA, byName } from '../data';
 import { newBuild, newCharacter } from './build';
+import type { Build } from './build';
 import type { Action, State } from './reducer';
 import { initialState, reducer } from './reducer';
 
@@ -10,7 +11,8 @@ const greaterLayOnHandsId = byName(DATA.talents, 'Greater Lay on Hands').id;
 
 test('initial state shape', () => {
   const state = initialState();
-  expect(state).toEqual({ build: newBuild(), level: 1, removed: [], fromLink: false });
+  // No build has been loaded yet, so nothing may be saved over the player's own build.
+  expect(state).toEqual({ build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null });
 });
 
 test('every action acts on the active slot', () => {
@@ -230,4 +232,56 @@ test('setNotes changes nothing else on the build', () => {
   expect(next.build.active).toBe(before.build.active);
   expect(next.build.slots).toBe(before.build.slots);
   expect(next.level).toBe(before.level);
+});
+
+test('load with fromLink true then any edit sets fromLink false', () => {
+  const base = initialState();
+  const loaded: Build = {
+    ...newBuild(),
+    notes: 'from the link',
+    slots: [{ ...newBuild().slots[0]!, classId: byName(DATA.classes, 'Barbarian').id }, null, null, null, null, null],
+  };
+  const state = reducer(base, { type: 'load', build: loaded, fromLink: true });
+
+  expect(state.build).toEqual(loaded);
+  expect(state.level).toBe(1);
+  expect(state.removed).toEqual([]);
+  expect(state.fromLink).toBe(true);
+
+  for (const action of [
+    { type: 'setName', name: 'Edited' },
+    { type: 'changeAttr', key: 'mig', delta: 1 },
+    { type: 'setNotes', notes: 'edited notes' },
+  ] as Action[]) {
+    expect(reducer(state, action).fromLink).toBe(false);
+  }
+});
+
+test('load with fromLink false keeps the build and reports no removal', () => {
+  const base = initialState();
+  const saved = newBuild();
+  const state = reducer(base, { type: 'load', build: saved, fromLink: false });
+  expect(state.build).toEqual(saved);
+  expect(state.fromLink).toBe(false);
+});
+
+test('resetCharacter keeps the name and restores 15 attribute points', () => {
+  const base = initialState();
+  const picked = reducer(base, { type: 'setName', name: 'Keeper' });
+  const raised = reducer(picked, { type: 'changeAttr', key: 'mig', delta: 1 });
+  const reset = reducer(raised, { type: 'resetCharacter' });
+
+  const character = reset.build.slots[0]!;
+  expect(character.name).toBe('Keeper');
+  expect(character.attrs).toEqual({ mig: 10, con: 10, dex: 10, per: 10, int: 10, res: 10 });
+  expect(75 - Object.values(character.attrs).reduce((sum, value) => sum + value, 0)).toBe(15);
+  expect(character.levels.every((entry) => entry.abilities.length + entry.talents.length === 0)).toBe(true);
+  expect(reset.level).toBe(raised.level);
+  expect(reset.removed).toEqual([]);
+});
+
+test('resetCharacter on a blank slot changes nothing', () => {
+  const base = initialState();
+  const state: State = { ...base, build: { ...base.build, active: 1 } };
+  expect(reducer(state, { type: 'resetCharacter' })).toBe(state);
 });

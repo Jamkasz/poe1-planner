@@ -1,6 +1,8 @@
-import { useCallback, useReducer, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import type { Ability, Talent } from '../data/types';
+import { decodeBuild } from '../rules/codec';
 import { initialState, reducer } from '../rules/reducer';
+import { loadSavedBuild, saveBuild } from '../rules/storage';
 import CharacterPanel from './CharacterPanel';
 import DetailPanel from './DetailPanel';
 import Footer from './Footer';
@@ -13,6 +15,12 @@ import Toast from './Toast';
 
 /** The phone breakpoint in app.css: below it the right column is hidden and the summary moves down. */
 const PHONE = '(max-width: 720px)';
+
+/** The address part of a shared link: everything after it is the build. */
+const LINK_PREFIX = '#b=';
+
+const BROKEN_LINK = 'This link could not be read. Starting with an empty build.';
+const NEWER_VERSION = 'This link was made with a newer version of the planner. Reload the page and try again.';
 
 function phoneQuery(): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
@@ -63,11 +71,66 @@ function talentInspectable(talent: Talent): Inspectable {
 function App() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [item, setItem] = useState<Inspectable | null>(null);
+  const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const phoneLayout = usePhoneLayout();
+
+  // The effect that reads the address must do one setState at most; the rest of the logic stays
+  // here so a second run of it in development changes nothing.
+  const startup = useRef({ done: false, fromLink: false });
+
+  // One mount effect: a build in the address beats the autosave, and the autosave beats an empty
+  // sheet. A build from a link is not saved until the player edits it (see the effect below).
+  useEffect(() => {
+    if (startup.current.done) return;
+    startup.current.done = true;
+    const hash = typeof location === 'undefined' ? '' : location.hash;
+    if (!hash.startsWith(LINK_PREFIX)) {
+      const saved = loadSavedBuild();
+      if (saved) dispatch({ type: 'load', build: saved, fromLink: false });
+      return;
+    }
+
+    startup.current.fromLink = true;
+    let cancelled = false;
+    void decodeBuild(hash.slice(LINK_PREFIX.length)).then(
+      ({ build, removed }) => {
+        if (cancelled) return;
+        dispatch({ type: 'load', build, fromLink: true, removed });
+      },
+      (error: unknown) => {
+        if (cancelled) return;
+        // The empty build is already on screen; the message says why it is empty.
+        setLinkMessage(error instanceof Error && error.message === 'newer version' ? NEWER_VERSION : BROKEN_LINK);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Nothing is saved until a startup build has been loaded: the first paint is the empty sheet, and
+  // writing it would replace the player's own build. A build opened from a link waits for an edit.
+  useEffect(() => {
+    if (state.loadedWith === null || state.fromLink) return;
+    saveBuild(state.build);
+  }, [state.loadedWith, state.build, state.fromLink]);
+
+  // With the first edit of a build from a link, the address goes back to the plain planner: the
+  // sheet is the player's own now, and a reload must bring their autosaved version, not the link.
+  const hashCleared = useRef(false);
+  useEffect(() => {
+    if (!startup.current.fromLink || state.loadedWith === null || state.fromLink || hashCleared.current) return;
+    hashCleared.current = true;
+    if (typeof location !== 'undefined' && location.hash.startsWith(LINK_PREFIX)) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }, [state.loadedWith, state.fromLink]);
+
+  const reset = () => dispatch({ type: 'resetCharacter' });
 
   return (
     <div className="app">
-      <Header />
+      <Header build={state.build} onReset={reset} />
       <div className="cols">
         <CharacterPanel state={state} dispatch={dispatch} onInspect={setItem} />
         <LevelPanel
@@ -96,9 +159,12 @@ function App() {
       </div>
       <Footer />
       <Toast
-        message={removedMessage(state.removed)}
-        tone="info"
-        onDone={() => dispatch({ type: 'dismissRemoved' })}
+        message={linkMessage ?? removedMessage(state.removed)}
+        tone={linkMessage !== null ? 'error' : 'info'}
+        onDone={() => {
+          if (linkMessage !== null) setLinkMessage(null);
+          else dispatch({ type: 'dismissRemoved' });
+        }}
       />
     </div>
   );

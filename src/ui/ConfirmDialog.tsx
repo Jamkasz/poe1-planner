@@ -9,6 +9,10 @@ type ConfirmDialogProps = {
   onCancel: () => void;
 };
 
+/**
+ * A question with two answers, Cancel first and focused. While closed nothing is in the page, so
+ * its words never confuse a screen reader and its buttons are never reachable by Tab.
+ */
 export default function ConfirmDialog({
   open,
   title,
@@ -21,10 +25,10 @@ export default function ConfirmDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open) {
-      if (dialog.open) return;
+    if (!dialog.open) {
       if (typeof dialog.showModal === 'function') {
         try {
           dialog.showModal();
@@ -36,15 +40,11 @@ export default function ConfirmDialog({
       } else {
         dialog.setAttribute('open', '');
       }
-      cancelRef.current?.focus();
-      return;
     }
-    if (dialog.open) {
-      if (typeof dialog.close === 'function') dialog.close();
-      else dialog.removeAttribute('open');
-    }
-    dialog.removeAttribute('open');
+    cancelRef.current?.focus();
   }, [open]);
+
+  if (!open) return null;
 
   return (
     <dialog
@@ -55,12 +55,11 @@ export default function ConfirmDialog({
         event.preventDefault();
         onCancel();
       }}
-      onClose={onCancel}
     >
       <h2 id="confirm-title">{title}</h2>
       <p>{body}</p>
       <div className="confirm-actions">
-        <button ref={cancelRef} type="button" autoFocus onClick={onCancel}>
+        <button ref={cancelRef} type="button" onClick={onCancel}>
           Cancel
         </button>
         <button type="button" onClick={onConfirm}>

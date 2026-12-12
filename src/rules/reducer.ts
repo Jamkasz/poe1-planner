@@ -1,7 +1,7 @@
 import { DATA } from '../data';
 import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
-import { newBuild } from './build';
+import { newBuild, newCharacter } from './build';
 import type { Build, Character, Removal } from './build';
 import { availableAbilities, availablePhrases, availableTalents, sanitize } from './picks';
 import { picksAt } from './progression';
@@ -12,6 +12,8 @@ export interface State {
   level: number;
   removed: Removal[];
   fromLink: boolean;
+  /** The build the page was loaded with (from a link or the autosave), or null before that. */
+  loadedWith: Build | null;
 }
 
 // Data ids of the two classes whose sub choice (spirit form, deity) changes what is granted.
@@ -30,10 +32,12 @@ export type Action =
   | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
   | { type: 'togglePick'; pick: 'ability' | 'phrase' | 'talent'; id: number }
   | { type: 'setNotes'; notes: string }
+  | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[] }
+  | { type: 'resetCharacter' }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
-  return { build: newBuild(), level: 1, removed: [], fromLink: false };
+  return { build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null };
 }
 
 function updateActive(state: State, update: (character: Character) => Character): State {
@@ -188,6 +192,36 @@ export function reducer(state: State, action: Action): State {
 
   case 'dismissRemoved':
       return { ...state, removed: [] };
+
+    // A link or an autosaved build arrives whole and starts on level 1. A build from a link is not
+    // saved until the player edits it, so opening someone's link never overwrites their own build.
+    // Whatever the link lost travels with it, so the player is told once the sheet is on screen.
+    case 'load':
+      return {
+        build: action.build,
+        level: 1,
+        removed: action.removed ?? [],
+        fromLink: action.fromLink,
+        loadedWith: action.build,
+      };
+
+    // Reset clears the choices and keeps only the name, as the dialog promises.
+    case 'resetCharacter': {
+      const index = state.build.active;
+      const current = state.build.slots[index];
+      if (!current) return state;
+      return {
+        ...state,
+        build: {
+          ...state.build,
+          slots: state.build.slots.map((slot, i) =>
+            i === index ? newCharacter(current.name) : slot,
+          ),
+        },
+        removed: [],
+        fromLink: false,
+      };
+    }
 
     default: {
       const exhaustive: never = action;

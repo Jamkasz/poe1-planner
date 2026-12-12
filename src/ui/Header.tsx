@@ -1,8 +1,74 @@
-export default function Header() {
+import { useState } from 'react';
+import { encodeBuild } from '../rules/codec';
+import type { Build } from '../rules/build';
+import ConfirmDialog from './ConfirmDialog';
+import CopyLinkDialog from './CopyLinkDialog';
+import Toast from './Toast';
+
+type HeaderProps = {
+  build: Build;
+  onReset: () => void;
+};
+
+type Notice = { message: string; tone: 'info' | 'error' };
+
+/**
+ * The title and the build's two actions. Copy link is the everyday one, so it comes first; reset
+ * is the dangerous one, so it asks first.
+ */
+export default function Header({ build, onReset }: HeaderProps) {
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [manualLink, setManualLink] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+
+  const copyLink = async () => {
+    let link: string;
+    try {
+      const encoded = await encodeBuild(build);
+      link = `${location.origin}${location.pathname}#b=${encoded}`;
+    } catch {
+      // Encoding a build never fails on its own data, but a bad browser must not leave a dead button.
+      setNotice({ message: 'The link could not be made. Try again.', tone: 'error' });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setNotice({ message: 'Link copied to clipboard.', tone: 'info' });
+    } catch {
+      // The browser would not copy for us, so the player copies it from the field instead.
+      setManualLink(link);
+    }
+  };
+
   return (
-    <header>
-      <h1>Pillars of Eternity Build Planner</h1>
-      <div className="actions" />
-    </header>
+    <>
+      <header>
+        <h1>Pillars of Eternity Build Planner</h1>
+        <div className="actions">
+          <button type="button" onClick={() => void copyLink()}>
+            Copy link
+          </button>
+          <button type="button" onClick={() => setAsking(true)}>
+            Reset character
+          </button>
+        </div>
+      </header>
+
+      <Toast message={notice?.message ?? null} tone={notice?.tone ?? 'info'} onDone={() => setNotice(null)} />
+
+      <CopyLinkDialog open={manualLink !== null} link={manualLink ?? ''} onClose={() => setManualLink(null)} />
+
+      <ConfirmDialog
+        open={asking}
+        title="Reset this character?"
+        body="Every ability, talent, skill and note for this character will be cleared."
+        confirmLabel="Reset"
+        onConfirm={() => {
+          setAsking(false);
+          onReset();
+        }}
+        onCancel={() => setAsking(false)}
+      />
+    </>
   );
 }
