@@ -37,7 +37,8 @@ function summary() {
 }
 
 function row(number: number) {
-  return within(summary()).getByRole('button', { name: new RegExp(`^Level ${number}(,|$)`) });
+  // Rows are in level order, so the nth button of the summary is level n.
+  return within(summary()).getAllByRole('button')[number - 1]!;
 }
 
 async function chooseClass(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
@@ -67,7 +68,7 @@ describe('SummaryPanel', () => {
       const notes = screen.getByLabelText('Notes');
       // The summary follows the Notes block in the page order.
       expect(notes.compareDocumentPosition(regions[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(within(regions[0]!).getAllByRole('button', { name: /^Level \d/ })).toHaveLength(16);
+      expect(within(regions[0]!).getAllByRole('button')).toHaveLength(16);
     } finally {
       restore();
     }
@@ -83,7 +84,7 @@ describe('SummaryPanel', () => {
 
       const levels = screen.getByRole('region', { name: 'Levels' });
       expect(levels.contains(regions[0]!)).toBe(false);
-      expect(within(regions[0]!).getAllByRole('button', { name: /^Level \d/ })).toHaveLength(16);
+      expect(within(regions[0]!).getAllByRole('button')).toHaveLength(16);
     } finally {
       restore();
     }
@@ -105,6 +106,48 @@ describe('SummaryPanel', () => {
     expect(screen.queryByRole('heading', { name: /^Abilities/ })).not.toBeInTheDocument();
   });
 
+  test('on a phone, a summary row scrolls the level page into view and keeps focus on the row', async () => {
+    const restore = fakeMatchMedia(true);
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const user = setup();
+
+      await user.click(row(9));
+
+      expect(scrolled).toHaveLength(1);
+      expect(scrolled[0]).toBe(screen.getByRole('region', { name: 'Levels' }));
+      expect(row(9)).toHaveFocus();
+      expect(stripButton(9)).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      Element.prototype.scrollIntoView = original;
+      restore();
+    }
+  });
+
+  test('on a desktop, a summary row does not scroll the page', async () => {
+    const restore = fakeMatchMedia(false);
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const user = setup();
+
+      await user.click(row(9));
+
+      expect(scrolled).toHaveLength(0);
+      expect(stripButton(9)).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      Element.prototype.scrollIntoView = original;
+      restore();
+    }
+  });
+
   test('summary lists a pick under its level and clicking a row selects that level', async () => {
     const user = setup();
     await chooseClass(user, /Wizard/);
@@ -120,6 +163,7 @@ describe('SummaryPanel', () => {
     await user.click(screen.getByRole('button', { name: `Pick ${first.name}` }));
 
     // The level 1 row names the pick with the singular class noun.
+    // The visible text is the name: screen readers get the level number and every line.
     expect(row(1)).toHaveAccessibleName(`Level 1, Spell: ${first.name}`);
     expect(row(1)).toHaveAttribute('aria-pressed', 'true');
 

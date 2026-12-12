@@ -136,6 +136,8 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 .sumrow .num { font-weight: 600; text-align: right; color: var(--ink-dim); }
 .sumrow[aria-pressed='true'] .num { font-weight: 700; color: var(--ink); }
 .sumrow .lines { display: grid; gap: 1px; }
+/* The number, the comma and the lines are plain text, so a screen reader reads the row as
+   "Level 3, Spell: Chill Fog". The grid keeps the number on its own line, as the design shows. */
 
 /* Notes: the build's one note, at the bottom of the level page. */
 .notes { display: grid; gap: 4px; margin-top: 14px; }

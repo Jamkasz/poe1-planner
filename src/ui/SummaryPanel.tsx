@@ -54,6 +54,9 @@ export default function SummaryPanel({ state, dispatch, asSection = false }: Pro
   const rows = Array.from({ length: MAX_LEVEL }, (_, index) => {
     const level = index + 1;
     const lines = levelLines(character, level);
+    // The name is spelled out. A CSS grid adds a phantom comma to the computed name of plain
+    // text inside a button, so the visible text is hidden from a screen reader and the full
+    // "Level 3, Spell: ..." name is given explicitly.
     const name = [`Level ${level}`, ...lines].join(', ');
     return (
       <li key={level}>
@@ -62,13 +65,24 @@ export default function SummaryPanel({ state, dispatch, asSection = false }: Pro
           className="sumrow"
           aria-pressed={level === state.level}
           aria-label={name}
-          onClick={() => dispatch({ type: 'selectLevel', level })}
+          onClick={() => {
+            dispatch({ type: 'selectLevel', level });
+            // On a phone the summary sits under the level page, so bring that page back into view.
+            // The desktop copy is beside the page and must not move it. The row keeps focus.
+            if (asSection) {
+              document.querySelector<HTMLElement>('.panel[aria-label="Levels"]')?.scrollIntoView({ block: 'start' });
+            }
+          }}
         >
           <span className="num" aria-hidden="true">
             {level}
           </span>
           <span className="lines" aria-hidden="true">
-            {lines.length === 0 ? <span className="dim">-</span> : lines.map((line) => <span key={line}>{line}</span>)}
+            {lines.length === 0 ? (
+              <span className="dim">-</span>
+            ) : (
+              lines.map((line) => <span key={line}>{line}</span>)
+            )}
           </span>
         </button>
       </li>
