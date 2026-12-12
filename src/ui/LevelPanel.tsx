@@ -16,6 +16,7 @@ import PickList from './PickList';
 import type { PickItem } from './PickList';
 import { displayName } from './spiritForm';
 import Stepper from './Stepper';
+import SummaryPanel from './SummaryPanel';
 
 type LevelPanelProps = {
   state: State;
@@ -23,6 +24,8 @@ type LevelPanelProps = {
   onInspect: (item: Inspectable | null) => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
+  /** True when the summary cannot sit in the right column, so it belongs at the end of this panel. */
+  summaryAtBottom?: boolean;
 };
 
 function signed(value: number): string {
@@ -40,6 +43,7 @@ export default function LevelPanel({
   onInspect,
   abilityToInspectable,
   talentToInspectable,
+  summaryAtBottom = false,
 }: LevelPanelProps) {
   const character = state.build.slots[state.build.active];
   if (!character) return null;
@@ -233,6 +237,24 @@ export default function LevelPanel({
             );
           })}
         </div>
+
+        <div className="notes">
+          <label htmlFor="character-notes">Notes</label>
+          <textarea
+            id="character-notes"
+            maxLength={500}
+            value={state.build.notes}
+            onChange={(event) => dispatch({ type: 'setNotes', notes: event.target.value })}
+          />
+          <span className="count">{state.build.notes.length}/500</span>
+        </div>
+
+        {/* Below 720 px the right column is hidden, so the summary moves here, after Notes. */}
+        {summaryAtBottom && (
+          <div className="phone-summary">
+            <SummaryPanel state={state} dispatch={dispatch} asSection />
+          </div>
+        )}
       </section>
     </div>
   );

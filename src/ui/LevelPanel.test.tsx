@@ -313,6 +313,38 @@ describe('Ability and talent picks', () => {
     expect(dotOn(1)).toBe(false);
   });
 
+  test('the notes counter reads 0/500 when empty and counts as you type', async () => {
+    const user = setup();
+
+    const field = screen.getByLabelText('Notes');
+    expect(field).toHaveValue('');
+    expect(screen.getByText('0/500')).toBeInTheDocument();
+
+    await user.type(field, 'hello');
+    expect(screen.getByText('5/500')).toBeInTheDocument();
+  });
+
+  test('a pasted note is cut at 500 characters', async () => {
+    const user = setup();
+
+    const field = screen.getByLabelText('Notes');
+    await user.click(field);
+    await user.paste('x'.repeat(510));
+
+    expect(field).toHaveValue('x'.repeat(500));
+    expect(screen.getByText('500/500')).toBeInTheDocument();
+  });
+
+  test('one note shows on every level of the same character', async () => {
+    const user = setup();
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+    await user.type(screen.getByLabelText('Notes'), 'At level 2');
+    await user.click(screen.getByRole('button', { name: '9' }));
+
+    expect(screen.getByLabelText('Notes')).toHaveValue('At level 2');
+  });
+
 
   test('focusing a row shows its name and description in the detail panel', () => {
     setup();

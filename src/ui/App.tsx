@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react';
+import { useCallback, useReducer, useState, useSyncExternalStore } from 'react';
 import type { Ability, Talent } from '../data/types';
 import { initialState, reducer } from '../rules/reducer';
 import CharacterPanel from './CharacterPanel';
@@ -8,7 +8,29 @@ import Header from './Header';
 import LevelPanel from './LevelPanel';
 import { removedMessage } from './removedMessage';
 import { displayName } from './spiritForm';
+import SummaryPanel from './SummaryPanel';
 import Toast from './Toast';
+
+/** The phone breakpoint in app.css: below it the right column is hidden and the summary moves down. */
+const PHONE = '(max-width: 720px)';
+
+function phoneQuery(): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+  return window.matchMedia(PHONE);
+}
+
+/** Watches the same breakpoint the stylesheet uses, so the summary is in exactly one place. */
+function usePhoneLayout(): boolean {
+  const subscribe = useCallback((onChange: () => void) => {
+    const query = phoneQuery();
+    if (!query) return () => {};
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  const getSnapshot = () => phoneQuery()?.matches ?? false;
+
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
+}
 
 export type Inspectable = {
   icon: string;
@@ -41,6 +63,7 @@ function talentInspectable(talent: Talent): Inspectable {
 function App() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [item, setItem] = useState<Inspectable | null>(null);
+  const phoneLayout = usePhoneLayout();
 
   return (
     <div className="app">
@@ -53,9 +76,12 @@ function App() {
           onInspect={setItem}
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
+          summaryAtBottom={phoneLayout}
         />
         <div className="col right">
           <DetailPanel item={item} />
+          {/* Above 720 px only: below that the same summary sits at the end of the level page. */}
+          {!phoneLayout && <SummaryPanel state={state} dispatch={dispatch} />}
         </div>
       </div>
       <Footer />

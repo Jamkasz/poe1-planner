@@ -114,6 +114,36 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 .dim { color: var(--ink-dim); }
 .red, .bonus { color: var(--red); }
 
+/* Build summary: one button per level, the current level filled like a picked row. */
+.sumlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sumrow {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 3px 6px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.sumrow:hover { background: var(--hover-fill); border-color: var(--hover-border); }
+.sumrow[aria-pressed='true'] { background: var(--selected-fill); border-color: var(--hover-border); }
+.sumrow .num { font-weight: 600; text-align: right; color: var(--ink-dim); }
+.sumrow[aria-pressed='true'] .num { font-weight: 700; color: var(--ink); }
+.sumrow .lines { display: grid; gap: 1px; }
+
+/* Notes: the character's one note, at the bottom of the level page. */
+.notes { display: grid; gap: 4px; margin-top: 14px; }
+.notes textarea { min-height: 72px; resize: vertical; }
+.notes .count { justify-self: end; color: var(--light-dim); font-size: 13px; }
+
+.phone-summary { display: none; }
+
 .form { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; align-items: center; }
 .form label { font-weight: 700; }
 .sr-only {
@@ -430,6 +460,7 @@ footer a { color: var(--light); }
   .strip { overflow-x: auto; }
   .strip button { flex: 0 0 32px; height: 36px; }
   .skill { grid-template-columns: 1fr 100px 44px 40px; }
+  .phone-summary { display: block; }
 }
 
 /* Narrow phones: the 1fr effect column above is too tight and breaks words like

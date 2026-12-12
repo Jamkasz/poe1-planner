@@ -29,6 +29,7 @@ export type Action =
   | { type: 'selectLevel'; level: number }
   | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
   | { type: 'togglePick'; pick: 'ability' | 'phrase' | 'talent'; id: number }
+  | { type: 'setNotes'; notes: string }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
@@ -176,7 +177,16 @@ export function reducer(state: State, action: Action): State {
       }));
     }
 
-    case 'dismissRemoved':
+    // Notes belong to the build, one string for the active character, so switching level or class
+  // never clears them. The field cuts to 500 too; this is the rule the app relies on.
+  case 'setNotes':
+    return {
+      ...state,
+      build: { ...state.build, notes: Array.from(action.notes).slice(0, 500).join('') },
+      fromLink: false,
+    };
+
+  case 'dismissRemoved':
       return { ...state, removed: [] };
 
     default: {

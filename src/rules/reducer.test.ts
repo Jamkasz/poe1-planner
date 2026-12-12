@@ -214,3 +214,20 @@ test('setClass removes all picks', () => {
   expect(next.build.slots[0]!.levels[0]!.abilities).toEqual([]);
   expect(next.removed).toContainEqual({ level: 1, type: 'ability', name: 'Frenzy' });
 });
+
+test('setNotes cuts the note to 500 characters', () => {
+  const next = reducer(initialState(), { type: 'setNotes', notes: 'n'.repeat(600) });
+
+  expect(next.build.notes).toHaveLength(500);
+  expect(next.build.notes).toBe('n'.repeat(500));
+});
+
+test('setNotes changes nothing else on the build', () => {
+  const before = initialState();
+  const next = reducer(before, { type: 'setNotes', notes: 'keep me' });
+
+  expect(next.build.notes).toBe('keep me');
+  expect(next.build.active).toBe(before.build.active);
+  expect(next.build.slots).toBe(before.build.slots);
+  expect(next.level).toBe(before.level);
+});
