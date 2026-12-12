@@ -290,7 +290,7 @@ describe('SummaryPanel icons', () => {
     await user.click(phrasesSection[0]!);
     await user.click(phrasesSection[1]!);
 
-    const phrases = lineSpans(1).filter((span) => span.querySelector('.txt')?.textContent?.startsWith('Phrase: '));
+    const phrases = lineSpans(1).filter((span) => span.querySelector('.txt')?.textContent?.startsWith('Phrase: ') || span.querySelector('.txt')?.textContent?.startsWith('Invocation: '));
     expect(phrases).toHaveLength(2);
     for (const span of phrases) expect(iconOf(span)).not.toBeNull();
     // A second invocation keeps its own icon, not the first one's.
@@ -397,6 +397,79 @@ describe('SummaryPanel hover', () => {
 
       fireEvent.mouseOver(lineSpans(2).find((span) => span.querySelector('.txt')?.textContent === 'Athletics +1')!);
       await settle();
+      expect(placeholder()).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  test('a real tap on a phone row line previews nothing and still selects the level', async () => {
+    // Probe's case: at phone width a tap anywhere on a row, lines included, selects that level. It
+    // must not leave an entry in the inline detail box, as a desktop copy's hover would. A real
+    // tap arrives as pointerover then pointerdown, mousedown, mouseover, mouseup, click, so the
+    // hover the browser raises first is sent here too.
+    const restore = fakeMatchMedia(true);
+    try {
+      const user = setup();
+      await chooseClass(user, /Chanter/);
+      // A chanter picks two invocations at level 1, and they are the page's own Phrases list.
+      const phrasesSection = within(screen.getByRole('region', { name: 'Levels' }))
+        .getAllByRole('button', { name: /^Pick / })
+        .filter((button) => button.closest('section')?.querySelector('h3')?.textContent?.startsWith('Phrases'));
+      await user.click(phrasesSection[0]!);
+      await user.click(stripButton(3));
+
+      const isInvocation = (span: Element) =>
+        /^(Phrase|Invocation): /.test(span.querySelector('.txt')?.textContent ?? '');
+      const invocation = lineSpans(1).find(isInvocation)!;
+      // jsdom has no scrolling, so the phone jump the row still makes is stubbed for this test.
+      const levelPage = document.querySelector('.panel[aria-label="Levels"]') as HTMLElement;
+      levelPage.scrollIntoView = () => {};
+
+      // The copy above 720 px is no longer rendered at phone width, but a copy left on the page by
+      // a resize would still be React's own and would hear whatever reaches its lines.
+      const copies = [...screen.queryAllByRole('region', { name: 'Build summary', hidden: true })];
+      const desktopCopy = copies.find((region) => region.classList.contains('panel'));
+
+      fireEvent.mouseOver(invocation);
+      await settle();
+      fireEvent.mouseDown(invocation);
+      fireEvent.mouseUp(invocation);
+      await user.click(invocation);
+      await settle();
+
+      expect(stripButton(1)).toHaveAttribute('aria-pressed', 'true');
+      // The pointer the tap planted leaves no entry behind.
+      expect(placeholder()).toBeInTheDocument();
+      // The phone copy is the only one at this width, so no second copy hides behind it.
+      expect(copies).toHaveLength(1);
+      expect(desktopCopy).toBeUndefined();
+    } finally {
+      restore();
+    }
+  });
+
+  test('at phone width there is one summary copy and it previews nothing', async () => {
+    // At phone width the stylesheet hides .col.right and App renders no desktop copy, so the page
+    // holds the phone copy alone. A click on the page still sends the row a mouseover first, and
+    // that must not pin an entry in the detail box.
+    const restore = fakeMatchMedia(true);
+    try {
+      const user = setup();
+      await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+      await user.click(stripButton(8));
+      await user.hover(row(9));
+      // jsdom has no scrolling; the phone row's jump is stubbed.
+      (document.querySelector('.panel[aria-label="Levels"]') as HTMLElement).scrollIntoView = () => {};
+      fireEvent.mouseOver(row(1));
+      await settle();
+      fireEvent.click(row(1));
+      await settle();
+
+      // One copy on the page, and it is the phone one inside the level page.
+      expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
+      const levels = screen.getByRole('region', { name: 'Levels' });
+      expect(within(levels).getByRole('region', { name: 'Build summary', hidden: true })).toBeInTheDocument();
       expect(placeholder()).toBeInTheDocument();
     } finally {
       restore();
