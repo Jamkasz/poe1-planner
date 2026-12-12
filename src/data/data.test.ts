@@ -228,9 +228,15 @@ describe('imported ability and talent data', () => {
   test('no effects or description string contains wiki markup', () => {
     // A plain less-than sign ("Endurance (< 10%)") is fine; an HTML tag or entity is not.
     const markup = /\[\[|\{\{|<\/?[a-z][^>]*>|&(?:lt|gt|amp|quot|nbsp);/i;
+    // Inline stat icons leave "|link=" or "16px|" behind when they are not cleaned.
+    const iconMarkup = /\|link=|\b\d+px\||text-top/;
     for (const entry of [...DATA.abilities, ...DATA.talents]) {
       expect(entry.description).not.toMatch(markup);
-      for (const line of entry.effects) expect(line).not.toMatch(markup);
+      expect(entry.description).not.toMatch(iconMarkup);
+      for (const line of entry.effects) {
+        expect(line, entry.name).not.toMatch(markup);
+        expect(line, entry.name).not.toMatch(iconMarkup);
+      }
     }
   });
 

@@ -353,7 +353,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: -5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR)"
+      "Foe AoE: -5 Damage Reduction (DR)"
     ],
     "description": "Reduces Damage Reduction of enemies in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/And_Hel-Hyraf_Crashed_Upon_The_Shield",
@@ -371,7 +371,7 @@
     "activation": "Modal",
     "uses": "",
     "effects": [
-      "Friendly Aura: +10 x18px|link=Fortitude|Fortitude, +10 x18px|link=Will|Will"
+      "Friendly Aura: +10 Fortitude, +10 Will"
     ],
     "description": "Emboldens allies in the area of effect, giving bonuses to Fortitude and Will.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/At_the_Sight_of_their_Comrades%2C_their_Hearts_Grew_Bold",
@@ -389,7 +389,7 @@
     "activation": "Modal",
     "uses": "",
     "effects": [
-      "Friendly Aura: +1.2 Move Speed, +10 x18px|link=Reflex|Reflex"
+      "Friendly Aura: +1.2 Move Speed, +10 Reflex"
     ],
     "description": "Increases the movement rate and Reflex of all allies in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blessed_Was_Wengridh%2C_Quickest_of_His_Tribe",
@@ -551,7 +551,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 20-30 x18px|link=Crush|Crush damage"
+      "Foe AoE: 20-30 Crush damage"
     ],
     "description": "Causes a nearby downed enemy to explode, expelling three white grubs and Crushing nearby enemies.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/White_Worms_Writhed_in_the_Bellies_of_the_Dead",
@@ -785,7 +785,7 @@
     "activation": "Modal",
     "uses": "",
     "effects": [
-      "Friendly Aura: +25% x18px|link=Burn|Burn damage"
+      "Friendly Aura: +25% Burn damage"
     ],
     "description": "Bestows a Burning effect on all ally weapons.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Aefyllath_Ues_Mith_Fyr",
@@ -1073,8 +1073,8 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 30-45 Raw x18px|link=Damage|Damage, Destroyed (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex);",
-      "AoE: 30-42 x18px|link=Corrode|Corrode damage, Sickened (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe AoE: 30-45 Raw Damage, Destroyed (Accuracy vs Reflex);",
+      "AoE: 30-42 Corrode damage, Sickened (Accuracy vs Fortitude)"
     ],
     "description": "This ghastly invocation causes victims' bodies and souls to rapidly dissolve, doing Raw damage to enemies caught in its path.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Boil_Their_Flesh_From_Skin_to_Bone",
@@ -1146,7 +1146,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Beam: 13-20 x18px|link=Corrode|Corrode damage per second; User: +20% Beam Damage over 12 seconds"
+      "Beam: 13-20 Corrode damage per second; User: +20% Beam Damage over 12 seconds"
     ],
     "description": "Creates a toxic physical manifestation of the mutual antipathy between the cipher and the enemy target. Enemies caught in the path between the two will suffer Corrosive damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Antipathetic_Field",
@@ -1164,7 +1164,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: Blinded for 10 sec, Dazed for 10.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); Foe AoE: Blinded for 10.0 sec (+5 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Target: Blinded for 10 sec, Dazed for 10.0 sec (+10 Accuracy vs Fortitude); Foe AoE: Blinded for 10.0 sec (+5 Accuracy vs Fortitude)"
     ],
     "description": "Shocks an enemy's visual receptors, Dazing and Blinding them as well as Blinding nearby targets.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Eyestrike",
@@ -1182,7 +1182,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 10-18 Raw Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Foe AoE: Prone for 3.0 sec (+5 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Target: 10-18 Raw Damage (+10 Accuracy vs Will); Foe AoE: Prone for 3.0 sec (+5 Accuracy vs Fortitude)"
     ],
     "description": "Target becomes the object of a concussive blast of psychic energy, suffering Raw damage from the trauma. Characters in a conical area behind the target failing a Fortitude check are knocked prone from the blast.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Mind_Wave",
@@ -1272,7 +1272,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 40-55 x18px|link=Pierce|Pierce damage; Foe Target: 3.0m Push"
+      "Foe Target: 40-55 Pierce damage; Foe Target: 3.0m Push"
     ],
     "description": "Bounces psychic energy harmlessly off the target and onto the closest nearby enemy, causing Pierce damage and violently pushing them backward.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Amplified_Thrust",
@@ -1290,7 +1290,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: Paralyzed for 8.0 seconds (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Foe AoE: Stuck for 6.0 seconds (+5 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe Target: Paralyzed for 8.0 seconds (+10 Accuracy vs Will); Foe AoE: Stuck for 6.0 seconds (+5 Accuracy vs Fortitude)"
     ],
     "description": "Overwhelms the target's mental ability to communicate with its own body, Paralyzing it and causing its soul to emit a shockwave that can leave nearby enemies Stuck.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Mental_Binding",
@@ -1488,7 +1488,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 7.0 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) stolen for 15.0 sec"
+      "Foe Target: 7.0 Damage Reduction (DR) stolen for 15.0 sec"
     ],
     "description": "The cipher probes the mind and soul of the enemy target, finding the strengths of its defenses and stealing them for his or her own. Drains a portion of the target's Damage Reduction, granting the same amount as a bonus to the cipher.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Body_Attunement",
@@ -1560,7 +1560,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 35-50 Raw Damage, Stunned for 8.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Foe AoE: 28-40 Raw Damage (+5 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "Foe Target: 35-50 Raw Damage, Stunned for 8.0 sec (+10 Accuracy vs Will); Foe AoE: 28-40 Raw Damage (+5 Accuracy vs Will)"
     ],
     "description": "Produces a psychic howl in the targeted area, Stunning the target as well as dealing Raw damage to all enemies within. Stands a high chance of causing an Interrupt.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Silent_Scream",
@@ -1596,7 +1596,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: -8 Intellect, -8 Perception; User: +20 Melee x16px|link=Accuracy|Accuracy, +20 Ranged x16px|link=Accuracy|Accuracy, +20 x18px|link=Deflection|Deflection, +20 x18px|link=Fortitude|Fortitude, +20 x18px|link=Reflex|Reflex, +20 x18px|link=Will|Will"
+      "Foe Target: -8 Intellect, -8 Perception; User: +20 Melee Accuracy, +20 Ranged Accuracy, +20 Deflection, +20 Fortitude, +20 Reflex, +20 Will"
     ],
     "description": "Ransacks an enemy's Intellect and Perception for energy, causing damage to those enemy Attributes while boosting the cipher's Defenses and Accuracy.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Borrowed_Instinct",
@@ -1632,7 +1632,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: Dominated for 10.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Foe AoE: Charmed for 10.0 sec (+5 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "Foe Target: Dominated for 10.0 sec (+10 Accuracy vs Will); Foe AoE: Charmed for 10.0 sec (+5 Accuracy vs Will)"
     ],
     "description": "Imprints an insidious and powerful compulsion to obey the cipher across all enemies in the area of effect, Dominating the target and Charming all others.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Ringleader",
@@ -1668,7 +1668,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 35-42 x18px|link=Crush|Crush damage, Prone"
+      "Foe AoE: 35-42 Crush damage, Prone"
     ],
     "description": "Manifests the target ally's mental strengths and projects them outward forcefully, causing a shockwave that inflicts Crush damage and knocks any in the area of effect Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Amplified_Wave",
@@ -1830,7 +1830,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 15-25 x18px|link=Shock|Shock damage"
+      "Foe AoE: 15-25 Shock damage"
     ],
     "description": "Summons a flurry of thin bolts of lightning, hitting enemies in the area of effect with Shock damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Dancing_Bolts",
@@ -2136,7 +2136,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 18-26 Corrode Damage, 29.3 Corrode Damage over 8.0 sec"
+      "Foe AoE: 18-26 Corrode Damage, 29.3 Corrode Damage over 8.0 sec"
     ],
     "description": "The caster's hands emanate decay, causing immediate Corrosive damage and then more damage over time to any in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Touch_of_Rot",
@@ -2154,7 +2154,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 26-38 Pierce Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); If successful: Sickened (Poison) for 10.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "AoE: 26-38 Pierce Damage (+10 Accuracy vs Deflection); If successful: Sickened (Poison) for 10.0 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "Shoots sharp-thorned vines up through the ground, causing Pierce damage and potentially Sickening anyone in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Vile_Thorns",
@@ -2190,7 +2190,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 15-25 x18px|link=Corrode|Corrode damage; AoE: 45 x18px|link=Corrode|Corrode damage over 6.0 sec"
+      "AoE: 15-25 Corrode damage; AoE: 45 Corrode damage over 6.0 sec"
     ],
     "description": "Creates a cone of putrefaction, causing immediate Corrosive damage and then more damage over time to any in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Autumn's_Decay",
@@ -2208,7 +2208,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 18-25 x18px|link=Freeze|Freeze damage, -20% Attack Speed"
+      "AoE: 18-25 Freeze damage, -20% Attack Speed"
     ],
     "description": "Conjures a violent storm of ice and snow, slowing inflicting Freeze damage upon any in the area of effect and slowing their Attack Rate.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blizzard",
@@ -2226,7 +2226,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 35-45 x18px|link=Burn|Burn damage"
+      "AoE: 35-45 Burn damage"
     ],
     "description": "Quickly generates an explosive flash of flame, inflicting Burn damage to anyone in the area of effect. Short cast time.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Burst_of_Summer_Flame",
@@ -2424,7 +2424,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 20-30 Shock Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); If successful: Stunned for 3.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe AoE: 20-30 Shock Damage (Accuracy vs Reflex); If successful: Stunned for 3.0 sec (Accuracy vs Fortitude)"
     ],
     "description": "Brings a powerful storm into being, striking a random single enemy in the area of effect periodically with bolts of lightning that Stun and deal Shock damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Returning_Storm",
@@ -2478,7 +2478,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 20 Crush Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); Foe AoE: 25-40 Pierce Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex)"
+      "Foe Target: 20 Crush Damage (+10 Accuracy vs Deflection); Foe AoE: 25-40 Pierce Damage (+10 Accuracy vs Reflex)"
     ],
     "description": "Sends two deadly boulders flying out from the druid's position, dealing Crush damage to anyone in their path and exploding on contact with a solid surface, causing the fragments to Pierce anyone nearby.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Twin_Stones",
@@ -2496,7 +2496,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 40-50 x18px|link=Burn|Burn damage, 2.0m Push"
+      "AoE: 40-50 Burn damage, 2.0m Push"
     ],
     "description": "Everyone in the cone area of effect takes Burn damage and is pushed back.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Boiling_Spray",
@@ -2514,7 +2514,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 25-48 x18px|link=Pierce|Pierce damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); AoE: If successful: Prone (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "AoE: 25-48 Pierce damage (+10 Accuracy vs Reflex); AoE: If successful: Prone (+10 Accuracy vs Fortitude)"
     ],
     "description": "Summons a jagged rock to stab upward from the ground, dealing Pierce damage to targets and knocking them Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Calling_the_World's_Maw",
@@ -2550,7 +2550,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +8 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Pierce|Piercex18px|link=Corrode|Corrodex18px|link=Crush|Crushx18px|link=Shock|Shockx18px|link=Slash|Slash; Friendly AoE: +1 Move Speed; Friendly AoE: +25 x16px|link=Defense|Defenses on Disengagement; Friendly AoE: Immunity: Stuck"
+      "Friendly AoE: +8 Damage Reduction (DR) vs PierceCorrodeCrushShockSlash; Friendly AoE: +1 Move Speed; Friendly AoE: +25 Defenses on Disengagement; Friendly AoE: Immunity: Stuck"
     ],
     "description": "Allies gain a protective layer of wooden \"skin\" and are imbued with characteristics of delemgan, becoming faster, less vulnerable to Disengagement attacks, and immune to the Stuck affliction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Form_of_the_Delemgan",
@@ -2622,7 +2622,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 10-15 Pierce Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); If successful: Hobbled for 3.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "AoE: 10-15 Pierce Damage (+10 Accuracy vs Deflection); If successful: Hobbled for 3.0 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "Sprouts thick, thorny vines from the ground, causing Pierce damage to and Hobbling any in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wicked_Briars",
@@ -2640,7 +2640,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 3.0m Push (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); Friendly Target: +32 Endurance"
+      "Foe Target: 3.0m Push (+10 Accuracy vs Fortitude); Friendly Target: +32 Endurance"
     ],
     "description": "Creates a rolling cloud of purification, healing the Endurance of allies and pushing back enemies.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Cleansing_Wind",
@@ -2658,7 +2658,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 28-38 x18px|link=Slash|Slash damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex);If successful: Petrified for 6.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "AoE: 28-38 Slash damage (+10 Accuracy vs Reflex);If successful: Petrified for 6.0 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "A trio of stone claws erupt from the ground, petrifying and inflicting Slash damage on everyone caught in the area.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Embrace_the_Earth-Talon",
@@ -2676,7 +2676,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 30-40 x18px|link=Burn|Burn damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); Foe Jump Targets (x8): 30-40 x18px|link=Burn|Burn damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Foe Target: 30-40 Burn damage (+10 Accuracy vs Deflection); Foe Jump Targets (x8): 30-40 Burn damage (+10 Accuracy vs Deflection)"
     ],
     "description": "A fearsome ball of fire bounces from enemy to enemy up to eight times, causing Burn damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Firebug",
@@ -2694,7 +2694,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 10-15 Shock Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); If successful: Terrified for 3.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "AoE: 10-15 Shock Damage (Accuracy vs Reflex); If successful: Terrified for 3.0 sec (Accuracy vs Will)"
     ],
     "description": "Calls upon the dreadful strength of the storm, granting an electrical aura that deals Shock damage to and Terrifies anyone nearby.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Nature's_Terror",
@@ -2730,7 +2730,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 9-12 Shock Damage (+10 x16px|link=Accuracy|Accuracy vs. x18px|link=Reflex|Reflex);If successful: Stunned for 2.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe AoE: 9-12 Shock Damage (+10 Accuracy vs. Reflex);If successful: Stunned for 2.0 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "Brings a deadly storm into being, striking enemies frequently in the area of effect with lightning bolts that Stun and deal Shock damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Relentless_Storm",
@@ -2910,7 +2910,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe hitting Caster: 20-30 x18px|link=Shock|Shock damage (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Foe hitting Caster: If successful: Stunned for 0.8 second (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); Foe hit by Caster: Applies the same effect as Foe characters hitting Caster"
+      "Foe hitting Caster: 20-30 Shock damage (Accuracy vs Reflex); Foe hitting Caster: If successful: Stunned for 0.8 second (Accuracy vs Fortitude); Foe hit by Caster: Applies the same effect as Foe characters hitting Caster"
     ],
     "description": "The druid makes himself or herself a conduit for the power of a storm. Any target they strike in melee, or who strikes them in melee, is attacked by a bolt of lightning.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Avenging_Storm",
@@ -2964,7 +2964,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "Self: +5 x16px|link=Endurance|Endurance per 3.0 sec for 45.0 sec"
+      "Self: +5 Endurance per 3.0 sec for 45.0 sec"
     ],
     "description": "Charged by the rush of battle, the fighter will continually regenerate Endurance at a modest rate.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Constant_Recovery",
@@ -3000,7 +3000,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: Prone for 5.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Full Attack, +20% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: Prone for 5.0 sec (Accuracy vs Fortitude); User: Full Attack, +20% damage (Accuracy vs Deflection)"
     ],
     "description": "Shoves an enemy with enormous force, knocking them Prone and causing additional damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Knock_Down",
@@ -3072,7 +3072,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Foe Target: 22-30 Pierce Damage, 5.0m Pull (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); If successful: Dazed for 12.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe Target: 22-30 Pierce Damage, 5.0m Pull (Accuracy vs Reflex); If successful: Dazed for 12.0 sec (Accuracy vs Fortitude)"
     ],
     "description": "The fighter lunges through the battle, pulling an enemy into immediate melee range, causing Pierce damage, and leaving them Dazed.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Into_The_Fray",
@@ -3234,7 +3234,7 @@
     "activation": "Active",
     "uses": "2 per rest",
     "effects": [
-      "Foe AoE: 30-40 x18px|link=Crush|Crush damage, 5.0m Push, Prone"
+      "Foe AoE: 30-40 Crush damage, 5.0m Push, Prone"
     ],
     "description": "Sweeps the fighter's melee weapon in a large arc, knocking enemies Prone and causing Crush damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Clear_Out",
@@ -3360,7 +3360,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Foe Target: 50-65 x18px|link=Crush|Crush damage on anyone in path"
+      "Foe Target: 50-65 Crush damage on anyone in path"
     ],
     "description": "The fighter dashes across the battlefield in a flash, inflicting Crush damage on anyone caught in his or her path.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Charge",
@@ -3504,7 +3504,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 7.0m Push (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); If successful: Prone for 10.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Foe Target: 7.0m Push (Accuracy vs Fortitude); If successful: Prone for 10.0 sec (Accuracy vs Fortitude); User: Primary Attack (Accuracy vs Deflection)"
     ],
     "description": "A powerful attack that knocks the target back a significant distance if the attack is successful. Target bumps others out of the way and bounces off hard surfaces like walls before ending up Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Force_of_Anguish",
@@ -3612,7 +3612,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: If successful: Stunned for 3.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Full Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: If successful: Stunned for 3.0 sec (Accuracy vs Fortitude); User: Full Attack (Accuracy vs Deflection)"
     ],
     "description": "A head-targeting strike designed to disrupt enemies' ability to react. Enemies hit by a successful attack are Stunned.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Stunning_Blow",
@@ -3756,7 +3756,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 20-30 x18px|link=Crush|Crush damage, -10 All Defenses for 8.0 sec"
+      "Foe Target: 20-30 Crush damage, -10 All Defenses for 8.0 sec"
     ],
     "description": "In the blink of an eye, the monk streaks toward a distant target, inflicting terrible Crush damage and penalties to all defenses on anyone in his or her path.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Flagellant's_Path",
@@ -3792,7 +3792,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: If successful: Prone for 3.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: If successful: Prone for 3.0 sec (Accuracy vs Fortitude); User: Primary Attack (Accuracy vs Deflection)"
     ],
     "description": "The monk launches a target into the air, slamming them back down to the ground and leaving them Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Skyward_Kick",
@@ -3882,7 +3882,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Allied Target: +53.3 x16px|link=Endurance|Endurance over 5.0 sec (base +53.3, +7 every 3 levels after 1)"
+      "Allied Target: +53.3 Endurance over 5.0 sec (base +53.3, +7 every 3 levels after 1)"
     ],
     "description": "Fueled solely by belief, the paladin is able to heal with the touch of his or her hands, recovering a substantial amount of Endurance for the paladin or an ally within range.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Lay_on_Hands",
@@ -4008,7 +4008,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "Self: -20 x16px|link=Accuracy|Accuracy for Charmed, Confused, Dominated attackers; Self: Minimum damage against Charmed, Confused, Dominated characters; Characters hit by Self: Remove Charmed, Confused, Dominated effects"
+      "Self: -20 Accuracy for Charmed, Confused, Dominated attackers; Self: Minimum damage against Charmed, Confused, Dominated characters; Characters hit by Self: Remove Charmed, Confused, Dominated effects"
     ],
     "description": "Confused, Charmed, and Dominated characters have severe Accuracy penalties when attacking the paladin. Additionally, the paladin's attacks against such characters do minimal damage and always end the effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Aegis_of_Loyalty",
@@ -4026,7 +4026,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "Self: +10 x16px|link=Accuracy|Accuracy granted to an ally attacking the same target"
+      "Self: +10 Accuracy granted to an ally attacking the same target"
     ],
     "description": "The paladin fights in perfect synergy with the closest ally attacking the same foe, providing the ally with an Accuracy bonus.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Coordinated_Attacks",
@@ -4152,7 +4152,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Spirit/Summoned Creature: Destroyed if lower level than paladin; Spirit/Summoned Creature: 65-75 Raw x18px|link=Damage|Damage if equal of higher level than paladin"
+      "Spirit/Summoned Creature: Destroyed if lower level than paladin; Spirit/Summoned Creature: 65-75 Raw Damage if equal of higher level than paladin"
     ],
     "description": "Through force of will, the paladin can destroy any spirit or summoned creature below the paladin's level. Spirits and summoned creatures equal to or greater than the paladin's level take Raw damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Abjuration",
@@ -4188,7 +4188,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Foe AoE: -8 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) over 3 seconds; Foe AoE: -25% Attack Speed over 3 seconds; Friendly AoE: +8 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) over 3 seconds; Friendly AoE: +25% Attack Speed over 3 seconds"
+      "Foe AoE: -8 Damage Reduction (DR) over 3 seconds; Foe AoE: -25% Attack Speed over 3 seconds; Friendly AoE: +8 Damage Reduction (DR) over 3 seconds; Friendly AoE: +25% Attack Speed over 3 seconds"
     ],
     "description": "The paladin targets a fallen ally, creating a pulsing beacon over them that increases the Speed and Damage Reduction of nearby allies while decreasing the Speed and Damage Reduction of nearby enemies. The beacon disappears if the ally is revived. If the paladin is knocked out in battle, this ability is automatically applied to him or her.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Behold_the_Martyr",
@@ -4206,7 +4206,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +4 x16px|text-top|link=Damage Reduction|Damage Reduction (DR)"
+      "Friendly AoE: +4 Damage Reduction (DR)"
     ],
     "description": "Creates a tangible shield of faith, increasing the Damage Reduction of allies in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Armor_of_Faith",
@@ -4224,7 +4224,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 20-30 x18px|link=Pierce|Pierce damage, -5 All x16px|link=Defense|Defenses for 10.0 sec"
+      "Target: 20-30 Pierce damage, -5 All Defenses for 10.0 sec"
     ],
     "description": "Punishes a target for their sins, decreasing their Deflection, Fortitude, Reflex, and Will.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Barbs_of_Condemnation",
@@ -4242,7 +4242,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +5 x16px|link=Accuracy|Accuracy, +10% x18px|link=Damage|Damage"
+      "Friendly AoE: +5 Accuracy, +10% Damage"
     ],
     "description": "A call for divine favor that increases the Accuracy and damage of allies in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blessing",
@@ -4386,7 +4386,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +9.3 x16px|link=Endurance|Endurance per second"
+      "Friendly AoE: +9.3 Endurance per second"
     ],
     "description": "Creates a long-lasting circle of healing, regenerating ally Endurance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Consecrated_Ground",
@@ -4548,7 +4548,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +15 All x16px|link=Defense|Defenses"
+      "Friendly AoE: +15 All Defenses"
     ],
     "description": "Creates a large zone of divine shelter, granting allies a bonus to all Defenses.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Circle_of_Protection",
@@ -4566,7 +4566,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: -15 Melee x16px|link=Accuracy|Accuracy, +15% of Crits converted to Hits for 30.0 sec"
+      "Foe AoE: -15 Melee Accuracy, +15% of Crits converted to Hits for 30.0 sec"
     ],
     "description": "Nagging doubt in the face of unbreakable faith consumes enemies in the area of effect, lowering their Melee Accuracy and Critical Hit range.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Despondent_Blows",
@@ -4602,7 +4602,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 30-40 Crush Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Foe AoE: Prone for 10.0 sec (+15 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Target: 30-40 Crush Damage (+10 Accuracy vs Reflex); Foe AoE: Prone for 10.0 sec (+15 Accuracy vs Fortitude)"
     ],
     "description": "Calls down a pillar of divine judgment, inflicting Crush damage and Knockdown on enemies in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Pillar_of_Faith",
@@ -4656,7 +4656,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Hazard AoE: 40-50 Shock Damage"
+      "Hazard AoE: 40-50 Shock Damage"
     ],
     "description": "Generates a magical seal that explodes in a burst of electrical energy when an enemy comes into contact with it, inflicting Shock damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Warding_Seal",
@@ -4710,7 +4710,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly AoE: +4 Might, +20 x16px|link=Accuracy|Accuracy for 30.0 sec; Foe AoE: -10 Might, -20 x16px|link=Accuracy|Accuracy for 30.0 sec"
+      "Friendly AoE: +4 Might, +20 Accuracy for 30.0 sec; Foe AoE: -10 Might, -20 Accuracy for 30.0 sec"
     ],
     "description": "Invokes the benediction of the priest's god, imbuing allies in the area of effect with Accuracy and Might bonuses while enemies receive penalties to the same.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Devotions_for_the_Faithful",
@@ -4782,7 +4782,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Hazard AoE: 20-35 Burn Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); If successful: Blinded for 15.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "Hazard AoE: 20-35 Burn Damage (Accuracy vs Will); If successful: Blinded for 15.0 sec (Accuracy vs Will)"
     ],
     "description": "Places a magical seal on the floor that bursts into flame when an enemy comes into contact with it, Blinding them and inflicting Burn damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Searing_Seal",
@@ -4836,7 +4836,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Friendly Target: +10 Might, +10 Perception, +5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR)"
+      "Friendly Target: +10 Might, +10 Perception, +5 Damage Reduction (DR)"
     ],
     "description": "Grants a divine favor to an ally, imbuing him or her with a bonus to Might, Perception and all Damage Reductions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Champion's_Boon",
@@ -4962,7 +4962,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 80 x18px|link=Burn|Burn damage over time; Foe Target: -5 seconds duration of active beneficial effects; Foe Target: +100% Damage Over Time tick rate; Foe Jump Targets (x2): Applies same effects as Foe Target"
+      "Foe Target: 80 Burn damage over time; Foe Target: -5 seconds duration of active beneficial effects; Foe Target: +100% Damage Over Time tick rate; Foe Jump Targets (x2): Applies same effects as Foe Target"
     ],
     "description": "The priest hurls a ball of holy fire at the enemy that purges its protections and speeds its doom. Does continuous Burn damage for five seconds and accelerates the timer for all beneficial effects on the target (except heals), as well as those of any continuous damage effects. Leaps to up to two additional nearby enemies.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Cleansing_Flame",
@@ -5196,7 +5196,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 15-25 x18px|link=Pierce|Pierce Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); If successful: Hobbled for 3.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex)"
+      "Foe AoE: 15-25 Pierce Damage (Accuracy vs Deflection); If successful: Hobbled for 3.0 sec (Accuracy vs Reflex)"
     ],
     "description": "Emblazons the ground with the symbol of Skaen, periodically causing Pierce damage to enemies in the area and leaving them Hobbled.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Symbol_of_Skaen",
@@ -5340,7 +5340,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Foe Target: Marked; Self: +20% x18px|link=Damage|Damage against Marked targets"
+      "Foe Target: Marked; Self: +20% Damage against Marked targets"
     ],
     "description": "Designates a single target as prey, giving the ranger and animal companion a damage bonus against that target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Marked_Prey",
@@ -5394,7 +5394,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: If successful: Hobbled (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack, +100% damage over time (6.0 sec) (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: If successful: Hobbled (Accuracy vs Fortitude); User: Primary Attack, +100% damage over time (6.0 sec) (Accuracy vs Deflection)"
     ],
     "description": "As he or she would with fleeing prey, the hunter aims for a spot that will slow the target enemy's progress, Hobbling the target and inflicting Raw Damage over time to it.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wounding_Shot",
@@ -5466,7 +5466,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "+15 x18px|link=Deflection|Deflection against ranged attacks"
+      "+15 Deflection against ranged attacks"
     ],
     "description": "The ranger gains a portion of his or her animal companion's senses and instincts, becoming especially sensitive to incoming ranged attacks that target Deflection.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Arrow_Sense",
@@ -5556,7 +5556,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Foe Target: If successful: Prone for 5.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Foe Target: If successful: Prone for 5.0 sec (Accuracy vs Fortitude); User: Primary Attack (Accuracy vs Deflection)"
     ],
     "description": "Instructs the ranger's animal companion to rush a target, knocking it Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Takedown",
@@ -5610,7 +5610,7 @@
     "activation": "Active",
     "uses": "3 per rest",
     "effects": [
-      "Foe Target: 15-20 Slash Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); Foe Target: If successful: Prone for 5.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe Target: 15-20 Slash Damage (Accuracy vs Deflection); Foe Target: If successful: Prone for 5.0 sec (Accuracy vs Fortitude)"
     ],
     "description": "Calls the ranger's animal companion to his or her side, causing the companion to move back to the ranger at increased speed, ignoring Engagement and knocking any enemies in the way Prone.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Master's_Call",
@@ -5664,7 +5664,7 @@
     "activation": "Modal",
     "uses": "",
     "effects": [
-      "User: Blinded for 2-6 sec; Foe AoE: 30-42 Burn Damage (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex)"
+      "User: Blinded for 2-6 sec; Foe AoE: 30-42 Burn Damage (Accuracy vs Reflex)"
     ],
     "description": "The ranger overloads each shot of his or her firearm with excessive powder. The resulting blast generates a powerful cone of flame, but temporarily leaves the ranger Blinded.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Powder_Burns",
@@ -5718,7 +5718,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Target: Blinded for 10.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); User: Full Attack, +25% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: Blinded for 10.0 sec (Accuracy vs Reflex); User: Full Attack, +25% damage (Accuracy vs Deflection)"
     ],
     "description": "A dirty attack that makes the opponent unable to see. Inflicts extra damage and Blinds the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blinding_Strike",
@@ -5736,7 +5736,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: Hobbled (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Full Attack, +25% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: Hobbled (Accuracy vs Fortitude); User: Full Attack, +25% damage (Accuracy vs Deflection)"
     ],
     "description": "The rogue attacks his or her enemy's ability to move around effectively, inflicting extra damage to and Hobbling any enemy successfully hit.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Crippling_Strike",
@@ -5754,7 +5754,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "Self: +50% Melee x18px|link=Damage|Damage, +50% Ranged x18px|link=Damage|Damage"
+      "Self: +50% Melee Damage, +50% Ranged Damage"
     ],
     "description": "Uses the rogue's ability to approach unseen, adding weapon damage to their attacks when the target is Blinded, Flanked, Hobbled, Paralyzed, Petrified, Prone, Stuck, Stunned, or Weakened, as well as when any target is struck within two seconds of combat starting.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Sneak_Attack",
@@ -5880,7 +5880,7 @@
     "activation": "Passive",
     "uses": "",
     "effects": [
-      "Self: +75% of incoming Grazes converted to Misses when defended by x18px|link=Reflex|Reflex; Self: +50% of incoming Hits converted to Grazes when defended by x18px|link=Reflex|Reflex"
+      "Self: +75% of incoming Grazes converted to Misses when defended by Reflex; Self: +50% of incoming Hits converted to Grazes when defended by Reflex"
     ],
     "description": "The rogue becomes especially skillful at dodging attacks, converting many Reflex Hits to Grazes.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Adept_Evasion",
@@ -5934,7 +5934,7 @@
     "activation": "Active",
     "uses": "1 per rest",
     "effects": [
-      "Foe Target: Hobbled, Weakened for 15.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Full Attack, +25% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Foe Target: Hobbled, Weakened for 15.0 sec (Accuracy vs Fortitude); User: Full Attack, +25% damage (Accuracy vs Deflection)"
     ],
     "description": "The rogue attempts to greatly hinder an opponent by targeting areas crucially important to their ability to fight, inflicting extra damage as well as Weakening and Hobbling the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Fearsome_Strike",
@@ -5952,7 +5952,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Foe Target: Weakened for 10.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Full Attack, +50% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Foe Target: Weakened for 10.0 sec (Accuracy vs Fortitude); User: Full Attack, +50% damage (Accuracy vs Deflection)"
     ],
     "description": "The rogue aims for a vital area, inflicting extra damage and Weakening the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Withering_Strike",
@@ -6006,7 +6006,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Target: Stunned for 5.0 sec (x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); User: Primary Attack, +30% damage (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: Stunned for 5.0 sec (Accuracy vs Will); User: Primary Attack, +30% damage (Accuracy vs Deflection)"
     ],
     "description": "The rogue performs a Primary Attack that does additional damage and can leave the target Stunned.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Sap",
@@ -6042,7 +6042,7 @@
     "activation": "Active",
     "uses": "1 per encounter",
     "effects": [
-      "Self: Invisible, Immune to Engagement, Untargetable, Break Engagements for 6.0 sec; User: +20 x16px|link=Endurance|Endurance, Untargetable, Prone, Damage Shield for 10.0 sec"
+      "Self: Invisible, Immune to Engagement, Untargetable, Break Engagements for 6.0 sec; User: +20 Endurance, Untargetable, Prone, Damage Shield for 10.0 sec"
     ],
     "description": "The rogue collapses to the ground and pretends to be out of a fight, regaining Endurance and biding his or her time until the moment is right to return to battle. When the rogue stands up, he or she becomes invisible for a short period of time.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Feign_Death",
@@ -6060,7 +6060,7 @@
     "activation": "Active",
     "uses": "2 per encounter",
     "effects": [
-      "Foe AoE: 10-16 Raw damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Foe AoE: If successful: Dazed for 6 seconds (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "Foe AoE: 10-16 Raw damage (+10 Accuracy vs Reflex); Foe AoE: If successful: Dazed for 6 seconds (+10 Accuracy vs Will)"
     ],
     "description": "Unleashes a bolt of magical energy from the grimoire that inflicts Raw damage and Dazes targets in the area.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Arcane_Assault",
@@ -6078,7 +6078,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: -10 x18px|link=Will|Will; Foe AoE: Dazed"
+      "Foe AoE: -10 Will; Foe AoE: Dazed"
     ],
     "description": "Overwhelms anyone in the area of effect with a brilliant and bewildering pyrotechnic display, decreasing their Will and leaving them Dazed.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Arkemyr's_Dazzling_Lights",
@@ -6096,7 +6096,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 12-18 x18px|link=Freeze|Freeze damage; AoE: Blinded for 3 seconds"
+      "AoE: 12-18 Freeze damage; AoE: Blinded for 3 seconds"
     ],
     "description": "Calls a blindingly white icy fog into existence, inflicting Blindness and Freeze damage over time to any in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Chill_Fog",
@@ -6150,7 +6150,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 30-42 x18px|link=Burn|Burn damage"
+      "AoE: 30-42 Burn damage"
     ],
     "description": "Creates a cone of fire in front of the caster, causing Burn damage to anyone in the area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Fan_of_Flames",
@@ -6366,7 +6366,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Caster: +15 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Burn|Burnx18px|link=Shock|Shockx18px|link=Corrode|Corrode x18px|link=Freeze|Freeze"
+      "Caster: +15 Damage Reduction (DR) vs BurnShockCorrode Freeze"
     ],
     "description": "Creates a mystical shield around the caster, suffusing them with bonuses to Burn, Freeze, Corrode, and Shock Damage Reductions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Bulwark_Against_The_Elements",
@@ -6384,7 +6384,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 5 x18px|link=Burn|Burn damage over time when dealt damage"
+      "Foe AoE: 5 Burn damage over time when dealt damage"
     ],
     "description": "Causes enemy wounds in the area of effect to ignite, inflicting additional Burn damage over time each time they are wounded.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Combusting_Wounds",
@@ -6402,7 +6402,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: Drains 43.3 x18px|link=Corrode|Corrode damage as Endurance over time"
+      "Foe AoE: Drains 43.3 Corrode damage as Endurance over time"
     ],
     "description": "Eats away at the target's spirit, inflicting Corrosive damage and converting that essence into Endurance for the caster.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Concelhaut's_Corrosive_Siphon",
@@ -6510,7 +6510,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Caster: +25 x18px|link=Deflection|Deflection until Hit or Critically hit for 60.0 sec"
+      "Caster: +25 Deflection until Hit or Critically hit for 60.0 sec"
     ],
     "description": "Creates duplicates of the caster to distract enemies, granting a high Deflection bonus which is reduced with each hit taken.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Mirrored_Image",
@@ -6618,7 +6618,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: Drains 30 x18px|link=Corrode|Corrode damage as x16px|link=Endurance|Endurance; If successful: Weakened"
+      "Target: Drains 30 Corrode damage as Endurance; If successful: Weakened"
     ],
     "description": "The caster's hand becomes a toxic parasite, causing Corrosive damage to the target, Weakening it, and converting its lifeforce to the caster as Endurance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Concelhaut's_Draining_Touch",
@@ -6636,7 +6636,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 30-50 x18px|link=Shock|Shock damage; On bounce: -50% damage"
+      "Target: 30-50 Shock damage; On bounce: -50% damage"
     ],
     "description": "Caster becomes a living generator for a powerful bolt of electricity that streaks out in a straight line and bounces off of walls, harming anything caught in its path.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Crackling_Bolt",
@@ -6870,7 +6870,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Caster: +8 Damage Reduction until Hit or Critically hit"
+      "Caster: +8 Damage Reduction until Hit or Critically hit"
     ],
     "description": "Transmutes the caster's skin into iron, adding significantly to their Damage Reduction. This effect lasts for up to ten attacks.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Ironskin",
@@ -6906,7 +6906,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 15-25 Crush Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); Foe AoE: 10-15 Crush Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex)"
+      "Target: 15-25 Crush Damage (+10 Accuracy vs Deflection); Foe AoE: 10-15 Crush Damage (+10 Accuracy vs Reflex)"
     ],
     "description": "Fires five missiles of pure force at the target, causing a shockwave of Crushing damage to foes close to the impact.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Minoletta's_Concussive_Missiles",
@@ -7014,7 +7014,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 50-80 x18px|link=Freeze|Freeze damage"
+      "AoE: 50-80 Freeze damage"
     ],
     "description": "Creates a bitter surge of ice and freezing cold air, inflicting Freeze damage on anyone caught in the conical area of effect.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blast_of_Frost",
@@ -7230,7 +7230,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 30-50 x18px|link=Shock|Shock damage; Foe Jump Targets (x6): 30-50 x18px|link=Shock|Shock damage"
+      "Target: 30-50 Shock damage; Foe Jump Targets (x6): 30-50 Shock damage"
     ],
     "description": "The caster calls forth a tremendous bolt of electricity that arcs directly to a single target and then jumps between up to six nearby enemies. Others in the area of effect are not harmed by the arcane lightning.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Chain_Lightning",
@@ -7248,7 +7248,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Self: +20 x18px|link=Deflection|Deflection, +20 x16px|link=Accuracy|Accuracy, +8 Might, +8 Constitution, +8 Dexterity, Spellcasting disabled"
+      "Self: +20 Deflection, +20 Accuracy, +8 Might, +8 Constitution, +8 Dexterity, Spellcasting disabled"
     ],
     "description": "Caster temporarily sacrifices arcane power for martial might. Wizard gains bonuses to Deflection, Accuracy, Might, Constitution and Dexterity, but becomes unable to cast spells or switch grimoires for the duration of the spell.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Citzal's_Martial_Power",
@@ -7266,7 +7266,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 30-45 x18px|link=Corrode|Corrode damage, Destroyed"
+      "Foe AoE: 30-45 Corrode damage, Destroyed"
     ],
     "description": "Calls a black ring of necrotic energy into being that spreads out in all directions, causing Corrode damage to enemies it touches and potentially destroying those with low Endurance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Death_Ring",
@@ -7320,7 +7320,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe AoE: 22-26 Freeze Damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); If successful: Hobbled for 3.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Foe AoE: 22-26 Freeze Damage (+10 Accuracy vs Reflex); If successful: Hobbled for 3.0 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "Calls down an enormous spike of ice, pulsing Freeze damage on enemies in the area of effect and creating an intense circle of frost that can Hobble foes it touches.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Ninagauth's_Freezing_Pillar",
@@ -7338,7 +7338,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "AoE: 50-65 x18px|link=Burn|Burn damage"
+      "AoE: 50-65 Burn damage"
     ],
     "description": "The wizard hurls out a tiny ball of flame that sits for a fixed amount of time before exploding for heavy Burn damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Delayed_Fireball",
@@ -7410,7 +7410,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Foe Target: 20-30 x18px|link=Crush|Crush damage (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); If successful: Petrified for 3.0 sec, Paralyzed for 4.0 sec, Weakened for 7.0 sec, Sickened for 8.0 sec, Stunned for 5.0 sec, Blinded for 6.0 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Foe Jump Targets (x5): Applies the same effects as Foe Target"
+      "Foe Target: 20-30 Crush damage (+10 Accuracy vs Deflection); If successful: Petrified for 3.0 sec, Paralyzed for 4.0 sec, Weakened for 7.0 sec, Sickened for 8.0 sec, Stunned for 5.0 sec, Blinded for 6.0 sec (+10 Accuracy vs Will); Foe Jump Targets (x5): Applies the same effects as Foe Target"
     ],
     "description": "Named for the eccentric Aedyran wizard Tayn, the chaotic orb bounces between a number of enemies, dealing damage and inflicting a variety of negative Afflictions including Petrified, Paralyzed, Weakened, Sickened, Stunned, and Blinded.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Tayn's_Chaotic_Orb",
@@ -7464,7 +7464,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Target: 60-75 Freeze Damage (+15 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); If successful: Weakened, Hobbled for 8.0 sec (+15 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Target: 60-75 Freeze Damage (+15 Accuracy vs Reflex); If successful: Weakened, Hobbled for 8.0 sec (+15 Accuracy vs Fortitude)"
     ],
     "description": "A ghostly, skeletal hand rakes across the area, doing Freeze damage to enemies in the area, leaving them Weakened and Hobbled.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Kalakoth's_Freezing_Rake",
@@ -7518,7 +7518,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Characters hitting Caster (20.0 sec): 18-25 Pierce Damage, 3.0m Push (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); If successful: Stunned for 1.5 sec (+10 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude)"
+      "Characters hitting Caster (20.0 sec): 18-25 Pierce Damage, 3.0m Push (+10 Accuracy vs Deflection); If successful: Stunned for 1.5 sec (+10 Accuracy vs Fortitude)"
     ],
     "description": "The wizard invokes the sigil of the famed Vailian wizard Minoletta. When he or she is struck in melee, the sigil retaliates with Pierce damage, pushing the target back and leaving them Stunned.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Minoletta's_Piercing_Sigil",
@@ -7536,7 +7536,7 @@
     "activation": "Active",
     "uses": "",
     "effects": [
-      "Red!: 25-40 Burn damage (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Orange!: 35 Corrode damage (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Yellow!: 20-50 Shock damage (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Reflex|Reflex); Green!: 20-35 Raw damage (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); Blue!: Petrified for 8.0 sec (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); Indigo!: Dominated for 8.0 sec (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will); Violet!: Paralyzed for 10.0 sec (+0 x16px|link=Accuracy|Accuracy vs x18px|link=Will|Will)"
+      "Red!: 25-40 Burn damage (+0 Accuracy vs Reflex); Orange!: 35 Corrode damage (+0 Accuracy vs Reflex); Yellow!: 20-50 Shock damage (+0 Accuracy vs Reflex); Green!: 20-35 Raw damage (+0 Accuracy vs Fortitude); Blue!: Petrified for 8.0 sec (+0 Accuracy vs Fortitude); Indigo!: Dominated for 8.0 sec (+0 Accuracy vs Will); Violet!: Paralyzed for 10.0 sec (+0 Accuracy vs Will)"
     ],
     "description": "Summons a scintillating wall of varied colors that inflicts varied damage and afflictions on enemies passing through it.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wall_of_Many_Colors",

@@ -13,7 +13,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|link=Accuracy|Accuracy"
+      "+5 Accuracy"
     ],
     "description": "The barbarian learns to line up his or her most savage blows, improving the Accuracy of secondary attacks from Carnage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Accurate_Carnage",
@@ -35,7 +35,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy"
+      "+10 Accuracy"
     ],
     "description": "The ranger's aim becomes deadlier, making his or her Wounding Shots more accurate.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Accurate_Wounding_Shot",
@@ -75,7 +75,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Allied AoE: +2 x16px|link=Endurance|Endurance per 3.0 sec (base +2, +1 every 3 levels after 1)"
+      "Allied AoE: +2 Endurance per 3.0 sec (base +2, +1 every 3 levels after 1)"
     ],
     "description": "Invokes a primal energy, causing allies within range to benefit from constant Endurance regeneration while the Chanter is chanting.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Ancient_Memory",
@@ -95,7 +95,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+50 x18px|link=Deflection|Deflection"
+      "+50 Deflection"
     ],
     "description": "Conjures a protective shield of magic, dramatically boosting the wizard's Deflection.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Arcane_Veil",
@@ -115,7 +115,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+150% x18px|link=Damage|Damage from Stealth or Invisibility"
+      "+150% Damage from Stealth or Invisibility"
     ],
     "description": "Dramatically increases damage done from Stealth or Invisibility. The rogue may use melee or ranged weapons but must be within 2m of the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Backstab",
@@ -135,7 +135,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Full Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); +25% Ability Area of Effect; +30% of Hits converted to Crits; +0.5 to Crit damage multiplier"
+      "Full Attack (Accuracy vs Deflection); +25% Ability Area of Effect; +30% of Hits converted to Crits; +0.5 to Crit damage multiplier"
     ],
     "description": "The barbarian deals a massive blow, causing additional Crits and extra damage on Crits. Carnage is not affected.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Barbaric_Blow",
@@ -157,7 +157,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "Allied AoE: +0.8 x16px|link=Endurance|Endurance per 3.0 sec (base +0.8, +0.4 every 3 levels after 1)"
+      "Allied AoE: +0.8 Endurance per 3.0 sec (base +0.8, +0.4 every 3 levels after 1)"
     ],
     "description": "Improves the chanter's connection to the soul fragments they employ, increasing Ancient Memory's healing capability.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Beloved_Spirits",
@@ -177,7 +177,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+20% Melee x18px|link=Damage|Damage; +20% Ranged x18px|link=Damage|Damage"
+      "+20% Melee Damage; +20% Ranged Damage"
     ],
     "description": "The cipher's Soul Whip bites deeper, granting a bonus to Damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Biting_Whip",
@@ -197,7 +197,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Foe AoE: 6-9 x18px|link=Crush|Crush damage; Foe AoE: 5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+      "Foe AoE: 6-9 Crush damage; Foe AoE: 5 Damage Reduction (DR) bypass"
     ],
     "description": "Generates a Blast on the target when using wand, rod, or scepter, doing a modest amount of damage to all enemies in a small area around the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Blast",
@@ -491,7 +491,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Foe AoE: 8-12 x18px|link=Burn|Burn damage"
+      "Foe AoE: 8-12 Burn damage"
     ],
     "description": "Enemies take Burn damage from the priest's Holy Radiance (vessels take increased Burn damage).",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Brilliant_Radiance",
@@ -535,7 +535,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+20 x18px|link=Crush|Crush damage"
+      "+20 Crush damage"
     ],
     "description": "The ranger trains his or her animal companion to inflict Crush damage on opponents when using Takedown.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Brutal_Takedown",
@@ -577,7 +577,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+2 x18px|link=Deflection|Deflection; +3 x18px|link=Fortitude|Fortitude; +3 x18px|link=Reflex|Reflex; +3 x18px|link=Will|Will"
+      "+2 Deflection; +3 Fortitude; +3 Reflex; +3 Will"
     ],
     "description": "The intensity of the paladin's faith deepens, granting them increased defensive bonuses to Faith and Conviction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Deep_Faith",
@@ -599,7 +599,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x18px|link=Deflection|Deflection"
+      "+5 Deflection"
     ],
     "description": "Increases the rogue's ability to concentrate, reducing the Deflection penalty when using Reckless Assault.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Deflecting_Assault",
@@ -663,7 +663,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy"
+      "+10 Accuracy"
     ],
     "description": "The priest's condemnations of an enemy become more apt, increasing the Accuracy of his or her Interdiction ability.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Empowered_Interdiction",
@@ -685,7 +685,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+50% x18px|link=Damage|Damage inflicted over time"
+      "+50% Damage inflicted over time"
     ],
     "description": "The paladin's Flames of Devotion do burning damage over time.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Enduring_Flames",
@@ -705,7 +705,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30 x16px|link=Defense|Defenses against Charmed, Dominated, Confused attacks; -5 seconds Charmed, Dominated, Confused duration"
+      "+30 Defenses against Charmed, Dominated, Confused attacks; -5 seconds Charmed, Dominated, Confused duration"
     ],
     "description": "The ranger's animal companion gains improved defenses against Charmed, Confused, and Dominated afflictions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Faithful_Companion",
@@ -727,7 +727,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Freeze|Freeze; Characters hitting Self: 5-10 Burn Damage"
+      "+5 Damage Reduction (DR) vs Freeze; Characters hitting Self: 5-10 Burn Damage"
     ],
     "description": "Whenever the paladin uses Flames of Devotion, he or she gains a weak form of Flame Shield.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Fires_of_Darcozzi_Palace",
@@ -817,7 +817,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+26.7 x16px|link=Endurance|Endurance over 5.0 sec (base +26.7, +8 every 3 levels after 1)"
+      "+26.7 Endurance over 5.0 sec (base +26.7, +8 every 3 levels after 1)"
     ],
     "description": "Fueled solely by belief, the paladin is able to heal with the touch of his or her hands, recovering a substantial amount of Endurance for the paladin or an ally within range.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Lay_on_Hands",
@@ -839,7 +839,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Burn|Burn damage"
+      "+15% Burn damage"
     ],
     "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Burn",
@@ -861,7 +861,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Corrode|Corrode damage"
+      "+15% Corrode damage"
     ],
     "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Corrode",
@@ -883,7 +883,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Freeze|Freeze damage"
+      "+15% Freeze damage"
     ],
     "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Freeze",
@@ -905,7 +905,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Shock|Shock damage"
+      "+15% Shock damage"
     ],
     "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Shock",
@@ -925,7 +925,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Target: 20-30 x18px|link=Crush|Crush damage; Target: 2.0m Push"
+      "Target: 20-30 Crush damage; Target: 2.0m Push"
     ],
     "description": "Allows the wizard to smash an enemy with a grimoire energized with spiritual energy, causing large damage and knocking the target back.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Grimoire_Slam",
@@ -947,7 +947,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+25 x18px|link=Deflection|Deflection"
+      "+25 Deflection"
     ],
     "description": "Strengthens the wizard's Arcane Veil, providing a particularly high Deflection bonus.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Hardened_Veil",
@@ -967,7 +967,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy with Flail, Morning Star; Grants Hope Eternal"
+      "+10 Accuracy with Flail, Morning Star; Grants Hope Eternal"
     ],
     "description": "The faithful of Eothas gain an Accuracy bonus with Flail and Morning Star and can cast a healing spell that shortens Frightened and Terrified durations.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Hope_Eternal",
@@ -987,7 +987,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy with Quarterstaff, Rod; Grants Lesser Arkemyr's Dazzling Lights"
+      "+10 Accuracy with Quarterstaff, Rod; Grants Lesser Arkemyr's Dazzling Lights"
     ],
     "description": "The faithful of Wael gain an Accuracy bonus with Quarterstaff and Rod and can cast a special version of Arkemyr's Dazzling Lights.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Incomprehensible_Revelation",
@@ -1007,7 +1007,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy with Sword, Arquebus, Mace; Grants Lesser Burst of Summer Flame"
+      "+10 Accuracy with Sword, Arquebus, Mace; Grants Lesser Burst of Summer Flame"
     ],
     "description": "The faithful of Magran gain an Accuracy bonus with Sword and Arquebus and can cast a special version of Burst of Summer Flame.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspired_Flame",
@@ -1029,7 +1029,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy"
+      "+10 Accuracy"
     ],
     "description": "Whenever the paladin uses Liberating Exhortation on an ally, the ally gains an Accuracy bonus.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspiring_Liberation",
@@ -1049,7 +1049,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Friendly AoE: +10 x16px|link=Accuracy|Accuracy"
+      "Friendly AoE: +10 Accuracy"
     ],
     "description": "Allies gain an Accuracy bonus from the priest's Holy Radiance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspiring_Radiance",
@@ -1071,7 +1071,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+25% x18px|link=Burn|Burn damage"
+      "+25% Burn damage"
     ],
     "description": "Augments the power of the paladin's Flames of Devotion, increasing its damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Intense_Flames",
@@ -1158,7 +1158,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+25% x18px|link=Shock|Shock damage"
+      "+25% Shock damage"
     ],
     "description": "Energizes the monk's Swift Strikes, causing anyone hit by the attack to take additional Shock damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Lightning_Strikes",
@@ -1178,7 +1178,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30% x18px|link=Damage|Damage to Sneak Attack targets"
+      "+30% Damage to Sneak Attack targets"
     ],
     "description": "Animal companions do small amounts of Sneak Attack damage against targets that qualify.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Merciless_Companion",
@@ -1242,7 +1242,7 @@
     ],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+      "+5 Damage Reduction (DR) bypass"
     ],
     "description": "Concentrates the power of Blasts, negating some of the target's Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Penetrating_Blast",
@@ -1302,7 +1302,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy with Stiletto, Club; Grants Lesser Sneak Attack"
+      "+10 Accuracy with Stiletto, Club; Grants Lesser Sneak Attack"
     ],
     "description": "The faithful of Skaen gain an Accuracy bonus with Stiletto and Club and gain a lesser version of the rogue's Sneak Attack ability.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Prey_on_the_Weak",
@@ -1342,7 +1342,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+32＊ x16px|link=Endurance|Endurance over 45.0 sec (base 2, +0.6 every 3 levels after 1)"
+      "+32＊ Endurance over 45.0 sec (base 2, +0.6 every 3 levels after 1)"
     ],
     "description": "Boosts the fighter's hardiness, increasing the rate of his or her Constant Recovery.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Rapid_Recovery",
@@ -1364,7 +1364,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+25% x18px|link=Corrode|Corrode damage"
+      "+25% Corrode damage"
     ],
     "description": "Named for an infamous battle that claimed the lives of over two thousand Bleak Walkers and six thousand of their foes. The paladin's Flames of Devotion does additional Corrode damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Remember_Rakhan_Field",
@@ -1384,7 +1384,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+3 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) (base)"
+      "+3 Damage Reduction (DR) (base)"
     ],
     "description": "The ranger's animal companion gains improved Damage Reductions against all damage types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Resilient_Companion",
@@ -1426,7 +1426,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Allied AoE: +10 x18px|link=Deflection|Deflection"
+      "Allied AoE: +10 Deflection"
     ],
     "description": "The paladin's Flames of Devotion grant a temporary Deflection bonus to nearby allies.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Shielding_Flames",
@@ -1448,7 +1448,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+12 x18px|link=Deflection|Deflection"
+      "+12 Deflection"
     ],
     "description": "Whenever the paladin uses Lay on Hands on an ally, the ally gains a Deflection bonus.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Shielding_Touch",
@@ -1470,7 +1470,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x18px|link=Deflection|Deflection; +10 x18px|link=Fortitude|Fortitude; +10 x18px|link=Reflex|Reflex; +10 x18px|link=Will|Will"
+      "+10 Deflection; +10 Fortitude; +10 Reflex; +10 Will"
     ],
     "description": "Strengthens Savage Defiance, causing it to provide a bonus to all defenses.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Stalwart_Defiance",
@@ -1490,7 +1490,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Allied AoE: +35 x16px|link=Endurance|Endurance (base)"
+      "Allied AoE: +35 Endurance (base)"
     ],
     "description": "When the paladin defeats an opponent, nearby allies gain Endurance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Strange_Mercy",
@@ -1510,7 +1510,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Self: +10 x16px|link=Defense|Defenses against AoE attacks; Animal Companion: +10 x16px|link=Defense|Defenses against AoE attacks"
+      "Self: +10 Defenses against AoE attacks; Animal Companion: +10 Defenses against AoE attacks"
     ],
     "description": "Increases the shared bonus provided by Defensive Bond.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Strengthened_Bond",
@@ -1532,7 +1532,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|link=Accuracy|Accuracy"
+      "+5 Accuracy"
     ],
     "description": "The ranger becomes better able to shoot quickly, reducing the Accuracy penalty of Swift Aim.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Swift_and_Steady",
@@ -1572,7 +1572,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Accuracy|Accuracy with Mace, Great Sword; Grants Lesser Concelhaut's Corrosive Siphon"
+      "+10 Accuracy with Mace, Great Sword; Grants Lesser Concelhaut's Corrosive Siphon"
     ],
     "description": "The faithful of Berath gain an Accuracy bonus with Mace and Great Sword and can cast a special version of Concelhaut's Corrosive Siphon.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/The_Pallid_Hand",
@@ -1594,7 +1594,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Allied AoE: +20 x16px|link=Endurance|Endurance (base)"
+      "Allied AoE: +20 Endurance (base)"
     ],
     "description": "The paladin's Flames of Devotion heal Endurance in nearby allies.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/The_Sword_and_the_Shepherd",
@@ -1616,7 +1616,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+15 x18px|link=Pierce|Pierce damage; +15 x18px|link=Slash|Slash damage"
+      "+15 Pierce damage; +15 Slash damage"
     ],
     "description": "The ranger's Binding Roots sprout nasty thorns that do additional Pierce and Slash damage to the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Thorny_Roots",
@@ -1676,7 +1676,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Damage|Damage; 3 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+      "+15% Damage; 3 Damage Reduction (DR) bypass"
     ],
     "description": "Trains the ranger's animal companion in vicious tactics, causing it to deal more damage and penetrate Damage Reduction with each hit.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Vicious_Companion",
@@ -1742,7 +1742,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x18px|link=Fortitude|Fortitude; +5 x18px|link=Reflex|Reflex; +5 x18px|link=Will|Will"
+      "+5 Fortitude; +5 Reflex; +5 Will"
     ],
     "description": "Increases the fighter's awareness while in Defender mode, granting a bonus to Fortitude, Reflexes, and Will.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wary_Defender",
@@ -1764,7 +1764,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Pollaxe, Estoc, Flail, Wand, War Bow"
+      "+10% Damage with Pollaxe, Estoc, Flail, Wand, War Bow"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Adventurer",
@@ -1786,7 +1786,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Battle Axe, Sword, Morning Star, Crossbow"
+      "+10% Damage with Battle Axe, Sword, Morning Star, Crossbow"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Knight",
@@ -1808,7 +1808,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Dagger, Rapier, Mace, Scepter, Rod"
+      "+10% Damage with Dagger, Rapier, Mace, Scepter, Rod"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Noble",
@@ -1830,7 +1830,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Hatchet, Spear, Quarterstaff, Hunting Bow, Unarmed"
+      "+10% Damage with Hatchet, Spear, Quarterstaff, Hunting Bow, Unarmed"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Peasant",
@@ -1852,7 +1852,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Sabres, Stiletto, Club, Pistol, Blunderbuss"
+      "+10% Damage with Sabres, Stiletto, Club, Pistol, Blunderbuss"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Ruffian",
@@ -1874,7 +1874,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10% x18px|link=Damage|Damage with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
+      "+10% Damage with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
     ],
     "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Soldier",
@@ -1894,7 +1894,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30% x18px|link=Burn|Burn damage"
+      "+30% Burn damage"
     ],
     "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Burn damage when spiritshifted.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Burn",
@@ -1914,7 +1914,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30% x18px|link=Corrode|Corrode damage"
+      "+30% Corrode damage"
     ],
     "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Corrode damage when spiritshifted.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Corrode",
@@ -1934,7 +1934,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30% x18px|link=Freeze|Freeze damage"
+      "+30% Freeze damage"
     ],
     "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Freeze damage when spiritshifted.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Freeze",
@@ -1954,7 +1954,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+30% x18px|link=Shock|Shock damage"
+      "+30% Shock damage"
     ],
     "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Shock damage when spiritshifted.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Shock",
@@ -1976,7 +1976,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Foe Target: 12-18 x18px|link=Burn|Burn damage; Foe Target: 10 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass; 5 Projectiles"
+      "Foe Target: 12-18 Burn damage; Foe Target: 10 Damage Reduction (DR) bypass; 5 Projectiles"
     ],
     "description": "Whenever the paladin uses Sworn Enemy, five orbs of flame leap from his or her hand and fly toward the target.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wrath_of_Five_Suns",
@@ -1994,7 +1994,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Friendly AoE: +8 x16px|link=Endurance|Endurance (base); Foe AoE: (Only Vessels): 20 x18px|link=Burn|Burn damage (base) over 3.0 seconds; If successful: Frightened for 10.0 seconds"
+      "Friendly AoE: +8 Endurance (base); Foe AoE: (Only Vessels): 20 Burn damage (base) over 3.0 seconds; If successful: Frightened for 10.0 seconds"
     ],
     "description": "Nuanced faith in the gods has allowed this character to unleash a wave of spiritual energy similar to a priest's Holy Radiance.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Acolyte's_Radiance",
@@ -2012,7 +2012,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+15% Melee x18px|link=Damage|Damage, +15% Ranged x18px|link=Damage|Damage"
+      "+15% Melee Damage, +15% Ranged Damage"
     ],
     "description": "Allows the character to imitate the brutal, opportunistic strikes of a rogue's Sneak Attack, taking advantage of opponents when they are at their most vulnerable.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Apprentice's_Sneak_Attack",
@@ -2066,7 +2066,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Friendly Aura: +4 x16px|link=Accuracy|Accuracy"
+      "Friendly Aura: +4 Accuracy"
     ],
     "description": "The character's intense beliefs have manifested as an aura with properties similar to a paladin's Zealous Focus.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Gallant's_Focus",
@@ -2084,7 +2084,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 Unarmed x18px|link=Damage|Damage (base); +0 Unarmed x16px|link=Accuracy|Accuracy (base)"
+      "+5 Unarmed Damage (base); +0 Unarmed Accuracy (base)"
     ],
     "description": "The character has learned a portion of the intense pain tolerance and spiritual power that monks possess. Their unarmed attacks do increased damage and gain power as they advance. Note: Novice's Suffering does not apply to a druid's Spiritshift form.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Novice's_Suffering",
@@ -2102,7 +2102,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+3 Might; +3 Constitution; +25% Attack Speed; -10 x18px|link=Deflection|Deflection; x16px|link=Health|Health and x16px|link=Endurance|Endurance concealed"
+      "+3 Might; +3 Constitution; +25% Attack Speed; -10 Deflection; Health and Endurance concealed"
     ],
     "description": "Channels power similar to a barbarian's tremendous rage, increasing Attack Speed, Might, and Constitution while lowering Deflection and concealing the character's Endurance and Health.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Outlander's_Frenzy",
@@ -2120,7 +2120,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Target: 10-19 x18px|link=Crush|Crush/x18px|link=Corrode|Corrode damage; 3 Projectiles"
+      "Target: 10-19 Crush/Corrode damage; 3 Projectiles"
     ],
     "description": "As a hedge wizard, the character has learned how to duplicate the effects of one of the most popular spells in the Eastern Reach: Minoletta's Minor Missiles. Because the character does not use a grimoire as a wizard does, the effect is not quite as powerful.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Prestidigitator's_Missiles",
@@ -2156,7 +2156,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Target: If successful: Hobbled (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude; User: Primary Attack, 80% x18px|link=Damage|Damage over 6.0 seconds (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: If successful: Hobbled (Accuracy vs Fortitude; User: Primary Attack, 80% Damage over 6.0 seconds (Accuracy vs Deflection)"
     ],
     "description": "Rangers learn where to strike an enemy to inflict debilitating wounds. This technique can be imitated by other characters as a weaker form of Wounding Shot.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Runner's_Wounding_Shot",
@@ -2174,7 +2174,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+3＊ x16px|link=Endurance|Endurance per 3.0 sec for 45.0 sec (base 3, +1 every 3 levels after 1)"
+      "+3＊ Endurance per 3.0 sec for 45.0 sec (base 3, +1 every 3 levels after 1)"
     ],
     "description": "By adopting the strict discipline of a fighter, the character is able to pace themselves in combat, steadily regaining Endurance over time.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Veteran's_Recovery",
@@ -2192,7 +2192,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x18px|link=Fortitude|Fortitude"
+      "+10 Fortitude"
     ],
     "description": "Increases the character's Fortitude defense.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Bear's_Fortitude",
@@ -2210,7 +2210,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Defense|Defenses against Paralyzed, Weakened, Stunned, Sickened, Petrified attacks"
+      "+10 Defenses against Paralyzed, Weakened, Stunned, Sickened, Petrified attacks"
     ],
     "description": "Bolsters the character's defenses against Paralyzed, Petrified, Sickened, Stunned, and Weakened afflictions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Body_Control",
@@ -2228,7 +2228,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x18px|link=Will|Will"
+      "+10 Will"
     ],
     "description": "Increases the character's Will defense.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Bull's_Will",
@@ -2246,7 +2246,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+8 x18px|link=Deflection|Deflection; -20% Attack Speed"
+      "+8 Deflection; -20% Attack Speed"
     ],
     "description": "The character attacks from a defensive posture, taking care to never expose vulnerable openings. From this stance, characters receive a penalty to Speed but increase their Deflection.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Cautious_Attack",
@@ -2282,7 +2282,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+12 x16px|link=Defense|Defenses when Disengaging"
+      "+12 Defenses when Disengaging"
     ],
     "description": "Grants a bonus to all defenses against Disengagement Attacks.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Graceful_Retreat",
@@ -2318,7 +2318,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Defense|Defenses against Charmed, Terrified, Frightened, Dominated, Confused attacks"
+      "+10 Defenses against Charmed, Terrified, Frightened, Dominated, Confused attacks"
     ],
     "description": "Bolsters the character's defenses against Charmed, Confused, Dominated, Frightened, and Terrified afflictions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Mental_Fortress",
@@ -2336,7 +2336,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x18px|link=Reflex|Reflex"
+      "+10 Reflex"
     ],
     "description": "Increases the character's Reflex defense.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Snake's_Reflexes",
@@ -2354,7 +2354,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x18px|link=Deflection|Deflection"
+      "+5 Deflection"
     ],
     "description": "Increases the character's Deflection defense.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Superior_Deflection",
@@ -2372,7 +2372,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+10 x16px|link=Defense|Defenses against Blinded, Stuck, Prone, Hobbled, Dazed attacks"
+      "+10 Defenses against Blinded, Stuck, Prone, Hobbled, Dazed attacks"
     ],
     "description": "Bolsters the character's defenses against Blinded, Dazed, Hobbled, Prone, and Stuck afflictions.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Unstoppable",
@@ -2390,7 +2390,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 Shield x18px|link=Deflection|Deflection; Shield x18px|link=Deflection|Deflection bonus also applies to x18px|link=Reflex|Reflex"
+      "+6 Shield Deflection; Shield Deflection bonus also applies to Reflex"
     ],
     "description": "Equipped shields' Deflection bonuses are increased and grant an equal bonus to the character's Reflex.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_and_Shield_Style",
@@ -2426,7 +2426,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+20% of Hits converted to Crits against target with low x16px|link=Endurance|Endurance (< 10%); +0.5 to Crit damage multiplier against targets with low x16px|link=Endurance|Endurance (< 10%)"
+      "+20% of Hits converted to Crits against target with low Endurance (< 10%); +0.5 to Crit damage multiplier against targets with low Endurance (< 10%)"
     ],
     "description": "All attacks at enemies with low Endurance convert some Hits to Crits and those Crits do additional damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Bloody_Slaughter",
@@ -2462,7 +2462,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+25% x18px|link=Damage|Damage with Implements; 3 x18px|link=Raw|Raw Damage to self when attacking with Implements"
+      "+25% Damage with Implements; 3 Raw Damage to self when attacking with Implements"
     ],
     "description": "Increases damage done by implements (wands, scepters, and rods) but does a small amount of Raw damage to the wielder with each shot.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Dangerous_Implement",
@@ -2480,7 +2480,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Target: 48 Raw damage over time (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+      "Target: 48 Raw damage over time (Accuracy vs Fortitude); User: Primary Attack (Accuracy vs Deflection)"
     ],
     "description": "With a mixture of animal and plant venoms applied to his or her weapon, the character is able to deliver a toxic strike that does Raw damage over time.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Envenomed_Strike",
@@ -2552,7 +2552,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|link=Accuracy|Accuracy against distant enemies"
+      "+5 Accuracy against distant enemies"
     ],
     "description": "Increases the character's Accuracy with ranged weapons used on distant targets.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Marksman",
@@ -2588,7 +2588,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "-20% Ranged Attack Speed; +5 Ranged x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+      "-20% Ranged Attack Speed; +5 Ranged Damage Reduction (DR) bypass"
     ],
     "description": "Sacrifice ranged Attack Speed for increased Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Penetrating_Shot",
@@ -2642,7 +2642,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+20% Melee x18px|link=Damage|Damage; -5 Melee x16px|link=Accuracy|Accuracy"
+      "+20% Melee Damage; -5 Melee Accuracy"
     ],
     "description": "By attacking with unbridled ferocity, characters are able to sacrifice melee Accuracy for a significant boost in damage.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Savage_Attack",
@@ -2678,7 +2678,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+15% x18px|link=Damage|Damage with two-handed melee weapons"
+      "+15% Damage with two-handed melee weapons"
     ],
     "description": "Grants a Damage bonus while wielding a two-handed melee weapon.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Two-Handed_Style",
@@ -2696,7 +2696,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "-20% Melee Attack Speed; +5 Melee x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+      "-20% Melee Attack Speed; +5 Melee Damage Reduction (DR) bypass"
     ],
     "description": "Characters slow down their melee Attack Speed to bypass a portion of their enemy's Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Vulnerable_Attack",
@@ -2714,7 +2714,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Pollaxe, Estoc, Flail, Wand, War Bow"
+      "+6 Accuracy with Pollaxe, Estoc, Flail, Wand, War Bow"
     ],
     "description": "Trains the character in the use of the Pollaxe, Estoc, Flail, Wand and War Bow, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Adventurer",
@@ -2732,7 +2732,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Battle Axe, Sword, Morning Star, Crossbow"
+      "+6 Accuracy with Battle Axe, Sword, Morning Star, Crossbow"
     ],
     "description": "Trains the character in the use of the Battle Axe, Sword, Morning Star, and Crossbow, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Knight",
@@ -2750,7 +2750,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Dagger, Rapier, Mace, Scepter, Rod"
+      "+6 Accuracy with Dagger, Rapier, Mace, Scepter, Rod"
     ],
     "description": "Trains the character in the use of the Dagger, Rapier, Mace, Scepter, and Rod, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Noble",
@@ -2768,7 +2768,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Hatchet, Spears, Quarterstaff, Hunting Bow, Unarmed"
+      "+6 Accuracy with Hatchet, Spears, Quarterstaff, Hunting Bow, Unarmed"
     ],
     "description": "Trains the character in the use of the Hatchet, Spear, Quarterstaff, Hunting Bow, and Unarmed, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Peasant",
@@ -2786,7 +2786,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Sabre, Stiletto, Club, Pistol, Blunderbuss"
+      "+6 Accuracy with Sabre, Stiletto, Club, Pistol, Blunderbuss"
     ],
     "description": "Trains the character in the use of the Sabre, Stiletto, Club, Pistol, and Blunderbuss, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Ruffian",
@@ -2804,7 +2804,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+6 x16px|link=Accuracy|Accuracy with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
+      "+6 Accuracy with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
     ],
     "description": "Trains the character in the use of the Great Sword, Pike, War Hammer, Arbalest, and Arquebus, gaining Accuracy with all weapons of those types.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Soldier",
@@ -2876,7 +2876,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+1 Move Speed; +5 x16px|link=Defense|Defenses when Disengaging"
+      "+1 Move Speed; +5 Defenses when Disengaging"
     ],
     "description": "The character becomes more fleet and nimble, increasing Movement Rate and granting a defensive bonus against Disengagement Attacks.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Fast_Runner",
@@ -2894,7 +2894,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "Friendly Target (Not Vessel): +20% x16px|link=Health|Health over 9.0 seconds"
+      "Friendly Target (Not Vessel): +20% Health over 9.0 seconds"
     ],
     "description": "Allows the healing of a small amount of Health on an ally.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Field_Triage",
@@ -2912,7 +2912,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Shock|Shock damage; +20% x18px|link=Shock|Shock damage"
+      "+5 Damage Reduction (DR) vs Shock damage; +20% Shock damage"
     ],
     "description": "Increases Shock damage and Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Heart_of_the_Storm",
@@ -2948,7 +2948,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Burn|Burn damage; +20% x18px|link=Burn|Burn damage"
+      "+5 Damage Reduction (DR) vs Burn damage; +20% Burn damage"
     ],
     "description": "Increases Burn damage and Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Scion_of_Flame",
@@ -2966,7 +2966,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Freeze|Freeze damage; +20% x18px|link=Freeze|Freeze damage"
+      "+5 Damage Reduction (DR) vs Freeze damage; +20% Freeze damage"
     ],
     "description": "Increases Freeze damage and Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Secrets_of_Rime",
@@ -3002,7 +3002,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Corrode|Corrode damage; +20% x18px|link=Corrode|Corrode damage"
+      "+5 Damage Reduction (DR) vs Corrode damage; +20% Corrode damage"
     ],
     "description": "Increases Corrode damage and Damage Reduction.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Spirit_of_Decay",
@@ -3020,7 +3020,7 @@
     "requiresTalentIds": [],
     "excludesTalentIds": [],
     "effects": [
-      "+40% x16px|link=Health|Health over 9.0 seconds"
+      "+40% Health over 9.0 seconds"
     ],
     "description": "Allows the healing of a modest amount of Health on the user.",
     "wiki": "https://pillarsofeternity.fandom.com/wiki/Wound_Binding",
