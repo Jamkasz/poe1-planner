@@ -1,0 +1,26 @@
+{
+  "abilities": {
+    "Cat Flurry Attack": { "subName": "Cat" },
+    "Druid Bear Terrifying Roar": { "subName": "Bear" },
+    "Druid Boar Regeneration": { "subName": "Boar" },
+    "Druid Stag Carnage": { "subName": "Stag" },
+    "Druid Stag Defenses": { "subName": "Stag" },
+    "Antelope Companion": { "subName": "Antelope" },
+    "Bear Companion": { "subName": "Bear" },
+    "Boar Companion": { "subName": "Boar" },
+    "Lion Companion": { "subName": "Lion" },
+    "Stag Companion": { "subName": "Stag" },
+    "Wolf Companion": { "subName": "Wolf" }
+  },
+  "talents": {
+    "The Pallid Hand": { "subName": "Berath" },
+    "Hope Eternal": { "subName": "Eothas" },
+    "Inspired Flame": { "subName": "Magran" },
+    "Prey on the Weak": { "subName": "Skaen" },
+    "Incomprehensible Revelation": { "subName": "Wael" },
+    "Shielding Flames": { "subName": "The Shieldbearers of St. Elcga" },
+    "Shielding Touch": { "subName": "The Shieldbearers of St. Elcga" }
+  },
+  "removeAbilities": [],
+  "removeTalents": []
+}

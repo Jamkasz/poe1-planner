@@ -1,0 +1,3029 @@
+[
+  {
+    "name": "Accurate Carnage",
+    "icon": "Barbarian_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      1
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "The barbarian learns to line up his or her most savage blows, improving the Accuracy of secondary attacks from Carnage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Accurate_Carnage",
+    "id": 1
+  },
+  {
+    "name": "Accurate Wounding Shot",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      417
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "The ranger's aim becomes deadlier, making his or her Wounding Shots more accurate.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Accurate_Wounding_Shot",
+    "id": 3
+  },
+  {
+    "name": "Aggrandizing Radiance",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-75% Healing received; +2 Might; +2 Constitution; +2 Dexterity; +2 Perception; +2 Intellect; +2 Resolve; +2 Move Speed"
+    ],
+    "description": "Everyone receives less healing from the priest's Holy Radiance, but the priest gains a bonus to all Attributes and Movement.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Aggrandizing_Radiance",
+    "id": 5
+  },
+  {
+    "name": "Ancient Memory",
+    "icon": "Chanter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      2
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +2 x16px|link=Endurance|Endurance per 3.0 sec (base +2, +1 every 3 levels after 1)"
+    ],
+    "description": "Invokes a primal energy, causing allies within range to benefit from constant Endurance regeneration while the Chanter is chanting.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Ancient_Memory",
+    "id": 6
+  },
+  {
+    "name": "Arcane Veil",
+    "icon": "Arcane_veil_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+50 x18px|link=Deflection|Deflection"
+    ],
+    "description": "Conjures a protective shield of magic, dramatically boosting the wizard's Deflection.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Arcane_Veil",
+    "id": 8
+  },
+  {
+    "name": "Backstab",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      10
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+150% x18px|link=Damage|Damage from Stealth or Invisibility"
+    ],
+    "description": "Dramatically increases damage done from Stealth or Invisibility. The rogue may use melee or ranged weapons but must be within 2m of the target.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Backstab",
+    "id": 11
+  },
+  {
+    "name": "Barbaric Blow",
+    "icon": "Barbaric_blow_icon.png",
+    "group": "Class",
+    "classIds": [
+      1
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Full Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection); +25% Ability Area of Effect; +30% of Hits converted to Crits; +0.5 to Crit damage multiplier"
+    ],
+    "description": "The barbarian deals a massive blow, causing additional Crits and extra damage on Crits. Carnage is not affected.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Barbaric_Blow",
+    "id": 12
+  },
+  {
+    "name": "Beloved Spirits",
+    "icon": "Chanter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      2
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      6
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +0.8 x16px|link=Endurance|Endurance per 3.0 sec (base +0.8, +0.4 every 3 levels after 1)"
+    ],
+    "description": "Improves the chanter's connection to the soul fragments they employ, increasing Ancient Memory's healing capability.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Beloved_Spirits",
+    "id": 15
+  },
+  {
+    "name": "Biting Whip",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      3
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Melee x18px|link=Damage|Damage; +20% Ranged x18px|link=Damage|Damage"
+    ],
+    "description": "The cipher's Soul Whip bites deeper, granting a bonus to Damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Biting_Whip",
+    "id": 16
+  },
+  {
+    "name": "Blast",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe AoE: 6-9 x18px|link=Crush|Crush damage; Foe AoE: 5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+    ],
+    "description": "Generates a Blast on the target when using wand, rod, or scepter, doing a modest amount of damage to all enemies in a small area around the target.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Blast",
+    "id": 17
+  },
+  {
+    "name": "Bond of Duty",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 3,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      188
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Immunity: Charmed, Dominated, Confused"
+    ],
+    "description": "Whenever the paladin uses Liberating Exhortation on an ally, the ally gains temporary immunity to the Charmed, Confused, and Dominated afflictions.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bond_of_Duty",
+    "id": 20
+  },
+  {
+    "name": "Bonus 1st Level Spell",
+    "icon": "Generic_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4,
+      8,
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 1st-level spell uses"
+    ],
+    "description": "Gain an extra spell cast of level 1 spells.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_1st_Level_Spell",
+    "id": 21
+  },
+  {
+    "name": "Bonus 2nd Level Spell",
+    "icon": "Generic_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4,
+      8,
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 2nd-level spell uses"
+    ],
+    "description": "Gain an extra spell cast of level 2 spells.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_2nd_Level_Spell",
+    "id": 22
+  },
+  {
+    "name": "Bonus 3rd Level Spell",
+    "icon": "Generic_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4,
+      8,
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 3rd-level spell uses"
+    ],
+    "description": "Gain an extra spell cast of level 3 spells.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_3rd_Level_Spell",
+    "id": 23
+  },
+  {
+    "name": "Bonus 4th Level Spell",
+    "icon": "Generic_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4,
+      8,
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 10,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 4th-level spell uses"
+    ],
+    "description": "Gain an extra spell cast of level 4 spells.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_4th_Level_Spell",
+    "id": 24
+  },
+  {
+    "name": "Bonus Knock Down",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      185
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 Knock Down uses"
+    ],
+    "description": "Grants the fighter an additional use of Knock Down per encounter.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Knock_Down",
+    "id": 25
+  },
+  {
+    "name": "Bonus Spiritshift Bear",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Bear",
+    "id": 26
+  },
+  {
+    "name": "Bonus Spiritshift Boar",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Boar",
+    "id": 27
+  },
+  {
+    "name": "Bonus Spiritshift Cat",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Cat",
+    "id": 28
+  },
+  {
+    "name": "Bonus Spiritshift Keeper",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Keeper",
+    "id": 29
+  },
+  {
+    "name": "Bonus Spiritshift Stag",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Stag",
+    "id": 30
+  },
+  {
+    "name": "Bonus Spiritshift Wolf",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Uses: +1"
+    ],
+    "description": "Deepens the druid's connection with his or her spiritshift form, granting an additional shift per rest.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Spiritshift_Wolf",
+    "id": 31
+  },
+  {
+    "name": "Bonus Wounding Shot",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      417
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 Wounding Shot uses"
+    ],
+    "description": "The ranger's aim becomes deadlier, allowing them an extra use of Wounding Shot per encounter.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bonus_Wounding_Shot",
+    "id": 32
+  },
+  {
+    "name": "Brilliant Radiance",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe AoE: 8-12 x18px|link=Burn|Burn damage"
+    ],
+    "description": "Enemies take Burn damage from the priest's Holy Radiance (vessels take increased Burn damage).",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Brilliant_Radiance",
+    "id": 33
+  },
+  {
+    "name": "Brutal Backlash",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      3
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      96
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20 Raw damage"
+    ],
+    "description": "The cipher's Psychic Backlash becomes especially traumatic, inflicting a small amount of Raw Damage to the target on a hit.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Brutal_Backlash",
+    "id": 34
+  },
+  {
+    "name": "Brutal Takedown",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      344
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20 x18px|link=Crush|Crush damage"
+    ],
+    "description": "The ranger trains his or her animal companion to inflict Crush damage on opponents when using Takedown.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Brutal_Takedown",
+    "id": 35
+  },
+  {
+    "name": "Critical Focus",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      420
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5% of Hits converted to Crits"
+    ],
+    "description": "Allies notice the paladin's zeal and become thoroughly inspired by it. Allies affected by Zealous Focus convert 5% of what would have been ordinary hits to Critical Hits.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Critical_Focus",
+    "id": 39
+  },
+  {
+    "name": "Deep Faith",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+2 x18px|link=Deflection|Deflection; +3 x18px|link=Fortitude|Fortitude; +3 x18px|link=Reflex|Reflex; +3 x18px|link=Will|Will"
+    ],
+    "description": "The intensity of the paladin's faith deepens, granting them increased defensive bonuses to Faith and Conviction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Deep_Faith",
+    "id": 41
+  },
+  {
+    "name": "Deflecting Assault",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      10
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      263
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x18px|link=Deflection|Deflection"
+    ],
+    "description": "Increases the rogue's ability to concentrate, reducing the Deflection penalty when using Reckless Assault.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Deflecting_Assault",
+    "id": 43
+  },
+  {
+    "name": "Devastating Blow",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      10
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [
+      138
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+2% Finishing Blow damage"
+    ],
+    "description": "Broadens the rogue's knowledge of critical anatomy, increasing the damage done by Finishing Blow.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Devastating_Blow",
+    "id": 44
+  },
+  {
+    "name": "Draining Whip",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      3
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+33% Focus Gain"
+    ],
+    "description": "Enhances the draining power of the cipher's Soul Whip, regenerating Focus more quickly.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Draining_Whip",
+    "id": 45
+  },
+  {
+    "name": "Empowered Interdiction",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      76
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "The priest's condemnations of an enemy become more apt, increasing the Accuracy of his or her Interdiction ability.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Empowered_Interdiction",
+    "id": 46
+  },
+  {
+    "name": "Enduring Flames",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 3,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+50% x18px|link=Damage|Damage inflicted over time"
+    ],
+    "description": "The paladin's Flames of Devotion do burning damage over time.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Enduring_Flames",
+    "id": 47
+  },
+  {
+    "name": "Faithful Companion",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30 x16px|link=Defense|Defenses against Charmed, Dominated, Confused attacks; -5 seconds Charmed, Dominated, Confused duration"
+    ],
+    "description": "The ranger's animal companion gains improved defenses against Charmed, Confused, and Dominated afflictions.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Faithful_Companion",
+    "id": 50
+  },
+  {
+    "name": "Fires of Darcozzi Palace",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 2,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Freeze|Freeze; Characters hitting Self: 5-10 Burn Damage"
+    ],
+    "description": "Whenever the paladin uses Flames of Devotion, he or she gains a weak form of Flame Shield.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Fires_of_Darcozzi_Palace",
+    "id": 53
+  },
+  {
+    "name": "Greater Focus",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      3
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 Max Focus"
+    ],
+    "description": "The cipher has an increased maximum Focus.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Focus",
+    "id": 57
+  },
+  {
+    "name": "Greater Frenzy",
+    "icon": "Barbarian_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      1
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      151
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+2 Might; +2 Constitution"
+    ],
+    "description": "Cultivates the barbarian's inner rage, granting additional bonuses while under the effects of Frenzy.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Frenzy",
+    "id": 58
+  },
+  {
+    "name": "Greater Invulnerability Spell Heuristics",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      144,
+      180,
+      216,
+      193,
+      13
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Attack Speed"
+    ],
+    "description": "Decreases the casting time of Flame Shield, Ironskin, Minor Arcane Reflection, Llengrath's Safeguard, and Arcane Reflection",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Invulnerability_Spell_Heuristics",
+    "id": 59
+  },
+  {
+    "name": "Greater Lay on Hands",
+    "icon": "Lay_on_hands_2_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      187
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+26.7 x16px|link=Endurance|Endurance over 5.0 sec (base +26.7, +8 every 3 levels after 1)"
+    ],
+    "description": "Fueled solely by belief, the paladin is able to heal with the touch of his or her hands, recovering a substantial amount of Endurance for the paladin or an ally within range.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Lay_on_Hands",
+    "id": 60
+  },
+  {
+    "name": "Greater Wildstrike Burn",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      147
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Burn|Burn damage"
+    ],
+    "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Burn",
+    "id": 61
+  },
+  {
+    "name": "Greater Wildstrike Corrode",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      148
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Corrode|Corrode damage"
+    ],
+    "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Corrode",
+    "id": 62
+  },
+  {
+    "name": "Greater Wildstrike Freeze",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      149
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Freeze|Freeze damage"
+    ],
+    "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Freeze",
+    "id": 63
+  },
+  {
+    "name": "Greater Wildstrike Shock",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      150
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Shock|Shock damage"
+    ],
+    "description": "Intensifies the druid's Wildstrike, granting increased Damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Greater_Wildstrike_Shock",
+    "id": 64
+  },
+  {
+    "name": "Grimoire Slam",
+    "icon": "Grimoire_slam_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Target: 20-30 x18px|link=Crush|Crush damage; Target: 2.0m Push"
+    ],
+    "description": "Allows the wizard to smash an enemy with a grimoire energized with spiritual energy, causing large damage and knocking the target back.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Grimoire_Slam",
+    "id": 65
+  },
+  {
+    "name": "Hardened Veil",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      8
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25 x18px|link=Deflection|Deflection"
+    ],
+    "description": "Strengthens the wizard's Arcane Veil, providing a particularly high Deflection bonus.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Hardened_Veil",
+    "id": 67
+  },
+  {
+    "name": "Hope Eternal",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": 2,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy with Flail, Morning Star; Grants Hope Eternal"
+    ],
+    "description": "The faithful of Eothas gain an Accuracy bonus with Flail and Morning Star and can cast a healing spell that shortens Frightened and Terrified durations.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Hope_Eternal",
+    "id": 70
+  },
+  {
+    "name": "Incomprehensible Revelation",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": 5,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy with Quarterstaff, Rod; Grants Lesser Arkemyr's Dazzling Lights"
+    ],
+    "description": "The faithful of Wael gain an Accuracy bonus with Quarterstaff and Rod and can cast a special version of Arkemyr's Dazzling Lights.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Incomprehensible_Revelation",
+    "id": 71
+  },
+  {
+    "name": "Inspired Flame",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": 3,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy with Sword, Arquebus, Mace; Grants Lesser Burst of Summer Flame"
+    ],
+    "description": "The faithful of Magran gain an Accuracy bonus with Sword and Arquebus and can cast a special version of Burst of Summer Flame.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspired_Flame",
+    "id": 72
+  },
+  {
+    "name": "Inspiring Liberation",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 2,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      188
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "Whenever the paladin uses Liberating Exhortation on an ally, the ally gains an Accuracy bonus.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspiring_Liberation",
+    "id": 73
+  },
+  {
+    "name": "Inspiring Radiance",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Friendly AoE: +10 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "Allies gain an Accuracy bonus from the priest's Holy Radiance.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Inspiring_Radiance",
+    "id": 74
+  },
+  {
+    "name": "Intense Flames",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% x18px|link=Burn|Burn damage"
+    ],
+    "description": "Augments the power of the paladin's Flames of Devotion, increasing its damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Intense_Flames",
+    "id": 75
+  },
+  {
+    "name": "Interdiction",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe AoE: Dazed"
+    ],
+    "description": "Condemns the priest's foes, Dazing any enemies in the area of effect.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Interdiction",
+    "id": 76
+  },
+  {
+    "name": "Lesser Invulnerability Spell Heuristics",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      313,
+      50,
+      220,
+      192
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Attack Speed"
+    ],
+    "description": "Decreases the casting time of Spirit Shield, Bulwark Against The Elements, Mirrored Image and Llengrath's Displaced Image.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Lesser_Invulnerability_Spell_Heuristics",
+    "id": 78
+  },
+  {
+    "name": "Lesser Wounds",
+    "icon": "Monk_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      6
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-2 Wound Threshold"
+    ],
+    "description": "Lowers the monk's Wound threshold, allowing him or her to gain Wounds at a faster rate.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Lesser_Wounds",
+    "id": 79
+  },
+  {
+    "name": "Lightning Strikes",
+    "icon": "Monk_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      6
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      335
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% x18px|link=Shock|Shock damage"
+    ],
+    "description": "Energizes the monk's Swift Strikes, causing anyone hit by the attack to take additional Shock damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Lightning_Strikes",
+    "id": 80
+  },
+  {
+    "name": "Merciless Companion",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30% x18px|link=Damage|Damage to Sneak Attack targets"
+    ],
+    "description": "Animal companions do small amounts of Sneak Attack damage against targets that qualify.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Merciless_Companion",
+    "id": 83
+  },
+  {
+    "name": "Mortification of the Soul",
+    "icon": "Monk_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      6
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 Wound"
+    ],
+    "description": "The monk immediately inflicts enough Raw damage on himself or herself to gain a Wound.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Mortification_of_the_Soul",
+    "id": 84
+  },
+  {
+    "name": "Painful Interdiction",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      76
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "Target: Weakened for 9.0 sec"
+    ],
+    "description": "Priests are able to channel their fury through Interdiction, adding a painful Weakening affliction to the attack.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Painful_Interdiction",
+    "id": 88
+  },
+  {
+    "name": "Penetrating Blast",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      11
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [
+      17
+    ],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+    ],
+    "description": "Concentrates the power of Blasts, negating some of the target's Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Penetrating_Blast",
+    "id": 89
+  },
+  {
+    "name": "Powerful Sprint",
+    "icon": "Barbarian_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      1
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      408
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+2 Move Speed"
+    ],
+    "description": "The barbarian's charges become even more ferocious. Speed of Wild Sprint is increased.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Powerful_Sprint",
+    "id": 91
+  },
+  {
+    "name": "Powerful Traps",
+    "icon": "Generic_passive_icon.png",
+    "group": "Class",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+40% Trap Effectiveness"
+    ],
+    "description": "All traps placed do increased damage or have increased Durations.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Powerful_Traps",
+    "id": 92
+  },
+  {
+    "name": "Prey on the Weak",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": 4,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy with Stiletto, Club; Grants Lesser Sneak Attack"
+    ],
+    "description": "The faithful of Skaen gain an Accuracy bonus with Stiletto and Club and gain a lesser version of the rogue's Sneak Attack ability.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Prey_on_the_Weak",
+    "id": 94
+  },
+  {
+    "name": "Psychic Backlash",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      3
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe Target: Stunned"
+    ],
+    "description": "Invokes a retaliatory strike, Stunning an enemy whenever they target the cipher's Will defense.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Psychic_Backlash",
+    "id": 96
+  },
+  {
+    "name": "Rapid Recovery",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+32＊ x16px|link=Endurance|Endurance over 45.0 sec (base 2, +0.6 every 3 levels after 1)"
+    ],
+    "description": "Boosts the fighter's hardiness, increasing the rate of his or her Constant Recovery.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Rapid_Recovery",
+    "id": 98
+  },
+  {
+    "name": "Remember Rakhan Field",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 1,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% x18px|link=Corrode|Corrode damage"
+    ],
+    "description": "Named for an infamous battle that claimed the lives of over two thousand Bleak Walkers and six thousand of their foes. The paladin's Flames of Devotion does additional Corrode damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Remember_Rakhan_Field",
+    "id": 99
+  },
+  {
+    "name": "Resilient Companion",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+3 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) (base)"
+    ],
+    "description": "The ranger's animal companion gains improved Damage Reductions against all damage types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Resilient_Companion",
+    "id": 100
+  },
+  {
+    "name": "Shadowing Beyond",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      10
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Invisible; Immune to Engagement, Untargetable; Break Engagements"
+    ],
+    "description": "Allows the character to temporarily turn invisible. Enemies cannot detect invisible characters and attacks made from invisibility automatically count as a Sneak Attack. Attacking, casting a spell, using a special ability, or using an item will end the invisible state.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Shadowing_Beyond",
+    "id": 107
+  },
+  {
+    "name": "Shielding Flames",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 5,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +10 x18px|link=Deflection|Deflection"
+    ],
+    "description": "The paladin's Flames of Devotion grant a temporary Deflection bonus to nearby allies.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Shielding_Flames",
+    "id": 108
+  },
+  {
+    "name": "Shielding Touch",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 5,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      187
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+12 x18px|link=Deflection|Deflection"
+    ],
+    "description": "Whenever the paladin uses Lay on Hands on an ally, the ally gains a Deflection bonus.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Shielding_Touch",
+    "id": 109
+  },
+  {
+    "name": "Stalwart Defiance",
+    "icon": "Barbarian_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      1
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      293
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x18px|link=Deflection|Deflection; +10 x18px|link=Fortitude|Fortitude; +10 x18px|link=Reflex|Reflex; +10 x18px|link=Will|Will"
+    ],
+    "description": "Strengthens Savage Defiance, causing it to provide a bonus to all defenses.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Stalwart_Defiance",
+    "id": 113
+  },
+  {
+    "name": "Strange Mercy",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 4,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +35 x16px|link=Endurance|Endurance (base)"
+    ],
+    "description": "When the paladin defeats an opponent, nearby allies gain Endurance.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Strange_Mercy",
+    "id": 114
+  },
+  {
+    "name": "Strengthened Bond",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Self: +10 x16px|link=Defense|Defenses against AoE attacks; Animal Companion: +10 x16px|link=Defense|Defenses against AoE attacks"
+    ],
+    "description": "Increases the shared bonus provided by Defensive Bond.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Strengthened_Bond",
+    "id": 115
+  },
+  {
+    "name": "Swift and Steady",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      334
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "The ranger becomes better able to shoot quickly, reducing the Accuracy penalty of Swift Aim.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Swift_and_Steady",
+    "id": 117
+  },
+  {
+    "name": "The Black Path",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 1,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe AoE: Frightened for 10.0 sec"
+    ],
+    "description": "When the paladin defeats an opponent, nearby enemies are Frightened.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/The_Black_Path",
+    "id": 118
+  },
+  {
+    "name": "The Pallid Hand",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": 1,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Accuracy|Accuracy with Mace, Great Sword; Grants Lesser Concelhaut's Corrosive Siphon"
+    ],
+    "description": "The faithful of Berath gain an Accuracy bonus with Mace and Great Sword and can cast a special version of Concelhaut's Corrosive Siphon.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/The_Pallid_Hand",
+    "id": 119
+  },
+  {
+    "name": "The Sword and the Shepherd",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 4,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +20 x16px|link=Endurance|Endurance (base)"
+    ],
+    "description": "The paladin's Flames of Devotion heal Endurance in nearby allies.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/The_Sword_and_the_Shepherd",
+    "id": 120
+  },
+  {
+    "name": "Thorny Roots",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      34
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15 x18px|link=Pierce|Pierce damage; +15 x18px|link=Slash|Slash damage"
+    ],
+    "description": "The ranger's Binding Roots sprout nasty thorns that do additional Pierce and Slash damage to the target.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Thorny_Roots",
+    "id": 121
+  },
+  {
+    "name": "Untroubled Faith",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Negates disposition penalties to Faith And Conviction"
+    ],
+    "description": "The paladin's beliefs become more than just a sum of his or her actions, negating Reputations that negatively influence Faith and Conviction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Untroubled_Faith",
+    "id": 125
+  },
+  {
+    "name": "Untroubled Faith",
+    "icon": "Priest_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      8
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Negates disposition penalties to Holy Radiance"
+    ],
+    "description": "The priest's ability to inspire becomes more than just a sum of his or her actions, negating Reputations that negatively influence Holy Radiance.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Untroubled_Faith",
+    "id": 126
+  },
+  {
+    "name": "Vicious Companion",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      9
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Damage|Damage; 3 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+    ],
+    "description": "Trains the ranger's animal companion in vicious tactics, causing it to deal more damage and penetrate Damage Reduction with each hit.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Vicious_Companion",
+    "id": 128
+  },
+  {
+    "name": "Vicious Fighting",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      10
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      107
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% of Hits converted to Crits"
+    ],
+    "description": "Improves the rogue's skill with devious maneuvers, increasing the percentage of the rogue's hits that are converted to Critical Hits when using Dirty Fighting.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Vicious_Fighting",
+    "id": 129
+  },
+  {
+    "name": "Vielo Vidòrio",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 6,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      145
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Allied AoE: +20% Attack Speed"
+    ],
+    "description": "\"Vielo vidòrio!\" is a battle cry meaning \"swift victory\" used among the Frermàs mes Canc Suolias. When the paladin uses Flames of Devotion, nearby allies gain increased Attack Speed.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Vielo_Vid%C3%B2rio",
+    "id": 130
+  },
+  {
+    "name": "Wary Defender",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      96
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x18px|link=Fortitude|Fortitude; +5 x18px|link=Reflex|Reflex; +5 x18px|link=Will|Will"
+    ],
+    "description": "Increases the fighter's awareness while in Defender mode, granting a bonus to Fortitude, Reflexes, and Will.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wary_Defender",
+    "id": 132
+  },
+  {
+    "name": "Weapon Mastery: Adventurer",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      396
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Pollaxe, Estoc, Flail, Wand, War Bow"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Adventurer",
+    "id": 140
+  },
+  {
+    "name": "Weapon Mastery: Knight",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      397
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Battle Axe, Sword, Morning Star, Crossbow"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Knight",
+    "id": 141
+  },
+  {
+    "name": "Weapon Mastery: Noble",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      398
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Dagger, Rapier, Mace, Scepter, Rod"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Noble",
+    "id": 142
+  },
+  {
+    "name": "Weapon Mastery: Peasant",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      399
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Hatchet, Spear, Quarterstaff, Hunting Bow, Unarmed"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Peasant",
+    "id": 143
+  },
+  {
+    "name": "Weapon Mastery: Ruffian",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      400
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Sabres, Stiletto, Club, Pistol, Blunderbuss"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Ruffian",
+    "id": 144
+  },
+  {
+    "name": "Weapon Mastery: Soldier",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      5
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 8,
+    "requiresAbilityIds": [
+      401
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10% x18px|link=Damage|Damage with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
+    ],
+    "description": "Weapon Mastery represents increased refinement and dedication to the techniques used with a fighter's chosen weapons. Mastery grants an additional damage bonus on top of the standard bonuses provided by Weapon Specialization.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Mastery%3A_Soldier",
+    "id": 145
+  },
+  {
+    "name": "Wildstrike Burn",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30% x18px|link=Burn|Burn damage"
+    ],
+    "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Burn damage when spiritshifted.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Burn",
+    "id": 147
+  },
+  {
+    "name": "Wildstrike Corrode",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30% x18px|link=Corrode|Corrode damage"
+    ],
+    "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Corrode damage when spiritshifted.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Corrode",
+    "id": 148
+  },
+  {
+    "name": "Wildstrike Freeze",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30% x18px|link=Freeze|Freeze damage"
+    ],
+    "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Freeze damage when spiritshifted.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Freeze",
+    "id": 149
+  },
+  {
+    "name": "Wildstrike Shock",
+    "icon": "Druid_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      4
+    ],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+30% x18px|link=Shock|Shock damage"
+    ],
+    "description": "The druid's knowledge of the forces of nature allows him or her to automatically inflict additional Shock damage when spiritshifted.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wildstrike_Shock",
+    "id": 150
+  },
+  {
+    "name": "Wrath of Five Suns",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Class",
+    "classIds": [
+      7
+    ],
+    "notClassId": null,
+    "subId": 6,
+    "minLevel": 2,
+    "requiresAbilityIds": [
+      336
+    ],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe Target: 12-18 x18px|link=Burn|Burn damage; Foe Target: 10 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass; 5 Projectiles"
+    ],
+    "description": "Whenever the paladin uses Sworn Enemy, five orbs of flame leap from his or her hand and fly toward the target.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wrath_of_Five_Suns",
+    "id": 152
+  },
+  {
+    "name": "Acolyte's Radiance",
+    "icon": "Priest_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 8,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Friendly AoE: +8 x16px|link=Endurance|Endurance (base); Foe AoE: (Only Vessels): 20 x18px|link=Burn|Burn damage (base) over 3.0 seconds; If successful: Frightened for 10.0 seconds"
+    ],
+    "description": "Nuanced faith in the gods has allowed this character to unleash a wave of spiritual energy similar to a priest's Holy Radiance.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Acolyte's_Radiance",
+    "id": 4
+  },
+  {
+    "name": "Apprentice's Sneak Attack",
+    "icon": "Rogue_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 10,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% Melee x18px|link=Damage|Damage, +15% Ranged x18px|link=Damage|Damage"
+    ],
+    "description": "Allows the character to imitate the brutal, opportunistic strikes of a rogue's Sneak Attack, taking advantage of opponents when they are at their most vulnerable.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Apprentice's_Sneak_Attack",
+    "id": 7
+  },
+  {
+    "name": "Aspirant's Mark",
+    "icon": "Druid_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 4,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe AoE: -8 Deflection, -8 Reflex"
+    ],
+    "description": "The character has attuned themselves to the natural world like a druid and is able to focus its power on an enemy with the effects of the Nature's Mark spell.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Aspirant's_Mark",
+    "id": 10
+  },
+  {
+    "name": "Enigma's Charm",
+    "icon": "Cipher_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 3,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Foe Target: Charmed"
+    ],
+    "description": "With the power of a fledgling cipher, the character is able to temporarily Charm an opponent. However, it takes time to contact the victim's psyche, meaning it cannot be used at the start of combat.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Enigma's_Charm",
+    "id": 48
+  },
+  {
+    "name": "Gallant's Focus",
+    "icon": "Paladin_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 7,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Friendly Aura: +4 x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "The character's intense beliefs have manifested as an aura with properties similar to a paladin's Zealous Focus.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Gallant's_Focus",
+    "id": 54
+  },
+  {
+    "name": "Novice's Suffering",
+    "icon": "Monk_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 6,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 Unarmed x18px|link=Damage|Damage (base); +0 Unarmed x16px|link=Accuracy|Accuracy (base)"
+    ],
+    "description": "The character has learned a portion of the intense pain tolerance and spiritual power that monks possess. Their unarmed attacks do increased damage and gain power as they advance. Note: Novice's Suffering does not apply to a druid's Spiritshift form.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Novice's_Suffering",
+    "id": 85
+  },
+  {
+    "name": "Outlander's Frenzy",
+    "icon": "Barbarian_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 1,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+3 Might; +3 Constitution; +25% Attack Speed; -10 x18px|link=Deflection|Deflection; x16px|link=Health|Health and x16px|link=Endurance|Endurance concealed"
+    ],
+    "description": "Channels power similar to a barbarian's tremendous rage, increasing Attack Speed, Might, and Constitution while lowering Deflection and concealing the character's Endurance and Health.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Outlander's_Frenzy",
+    "id": 87
+  },
+  {
+    "name": "Prestidigitator's Missiles",
+    "icon": "Wizard_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 11,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Target: 10-19 x18px|link=Crush|Crush/x18px|link=Corrode|Corrode damage; 3 Projectiles"
+    ],
+    "description": "As a hedge wizard, the character has learned how to duplicate the effects of one of the most popular spells in the Eastern Reach: Minoletta's Minor Missiles. Because the character does not use a grimoire as a wizard does, the effect is not quite as powerful.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Prestidigitator's_Missiles",
+    "id": 93
+  },
+  {
+    "name": "Rhymer's Summon",
+    "icon": "Chanter_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 2,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Summon: 2x Human Skeletons"
+    ],
+    "description": "This rhyme mimics the chanter's ability to summon skeletons, though it cannot be used until some time has passed in combat and cannot be used frequently.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Rhymer's_Summon",
+    "id": 101
+  },
+  {
+    "name": "Runner's Wounding Shot",
+    "icon": "Ranger_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 9,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Target: If successful: Hobbled (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude; User: Primary Attack, 80% x18px|link=Damage|Damage over 6.0 seconds (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+    ],
+    "description": "Rangers learn where to strike an enemy to inflict debilitating wounds. This technique can be imitated by other characters as a weaker form of Wounding Shot.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Runner's_Wounding_Shot",
+    "id": 102
+  },
+  {
+    "name": "Veteran's Recovery",
+    "icon": "Fighter_passive_icon.png",
+    "group": "Cross-class",
+    "classIds": [],
+    "notClassId": 5,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+3＊ x16px|link=Endurance|Endurance per 3.0 sec for 45.0 sec (base 3, +1 every 3 levels after 1)"
+    ],
+    "description": "By adopting the strict discipline of a fighter, the character is able to pace themselves in combat, steadily regaining Endurance over time.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Veteran's_Recovery",
+    "id": 127
+  },
+  {
+    "name": "Bear's Fortitude",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x18px|link=Fortitude|Fortitude"
+    ],
+    "description": "Increases the character's Fortitude defense.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bear's_Fortitude",
+    "id": 13
+  },
+  {
+    "name": "Body Control",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Defense|Defenses against Paralyzed, Weakened, Stunned, Sickened, Petrified attacks"
+    ],
+    "description": "Bolsters the character's defenses against Paralyzed, Petrified, Sickened, Stunned, and Weakened afflictions.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Body_Control",
+    "id": 19
+  },
+  {
+    "name": "Bull's Will",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x18px|link=Will|Will"
+    ],
+    "description": "Increases the character's Will defense.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bull's_Will",
+    "id": 36
+  },
+  {
+    "name": "Cautious Attack",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+8 x18px|link=Deflection|Deflection; -20% Attack Speed"
+    ],
+    "description": "The character attacks from a defensive posture, taking care to never expose vulnerable openings. From this stance, characters receive a penalty to Speed but increase their Deflection.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Cautious_Attack",
+    "id": 37
+  },
+  {
+    "name": "Deep Pockets",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+2 Quick Item Slots"
+    ],
+    "description": "Gain two additional Quick Slots.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Deep_Pockets",
+    "id": 42
+  },
+  {
+    "name": "Graceful Retreat",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+12 x16px|link=Defense|Defenses when Disengaging"
+    ],
+    "description": "Grants a bonus to all defenses against Disengagement Attacks.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Graceful_Retreat",
+    "id": 56
+  },
+  {
+    "name": "Hold the Line",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 enemies Engaged"
+    ],
+    "description": "Trains the character in new defensive strategies, increasing his or her Engagement limit by 1.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Hold_the_Line",
+    "id": 69
+  },
+  {
+    "name": "Mental Fortress",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Defense|Defenses against Charmed, Terrified, Frightened, Dominated, Confused attacks"
+    ],
+    "description": "Bolsters the character's defenses against Charmed, Confused, Dominated, Frightened, and Terrified afflictions.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Mental_Fortress",
+    "id": 82
+  },
+  {
+    "name": "Snake's Reflexes",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x18px|link=Reflex|Reflex"
+    ],
+    "description": "Increases the character's Reflex defense.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Snake's_Reflexes",
+    "id": 111
+  },
+  {
+    "name": "Superior Deflection",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x18px|link=Deflection|Deflection"
+    ],
+    "description": "Increases the character's Deflection defense.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Superior_Deflection",
+    "id": 116
+  },
+  {
+    "name": "Unstoppable",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 6,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+10 x16px|link=Defense|Defenses against Blinded, Stuck, Prone, Hobbled, Dazed attacks"
+    ],
+    "description": "Bolsters the character's defenses against Blinded, Dazed, Hobbled, Prone, and Stuck afflictions.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Unstoppable",
+    "id": 124
+  },
+  {
+    "name": "Weapon and Shield Style",
+    "icon": "Generic_passive_icon.png",
+    "group": "Defensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 Shield x18px|link=Deflection|Deflection; Shield x18px|link=Deflection|Deflection bonus also applies to x18px|link=Reflex|Reflex"
+    ],
+    "description": "Equipped shields' Deflection bonuses are increased and grant an equal bonus to the character's Reflex.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_and_Shield_Style",
+    "id": 133
+  },
+  {
+    "name": "Beast Slayer",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% damage against Beasts"
+    ],
+    "description": "Grants a damage bonus against all Beasts.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Beast_Slayer",
+    "id": 14
+  },
+  {
+    "name": "Bloody Slaughter",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% of Hits converted to Crits against target with low x16px|link=Endurance|Endurance (< 10%); +0.5 to Crit damage multiplier against targets with low x16px|link=Endurance|Endurance (< 10%)"
+    ],
+    "description": "All attacks at enemies with low Endurance convert some Hits to Crits and those Crits do additional damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Bloody_Slaughter",
+    "id": 18
+  },
+  {
+    "name": "Close Shooter",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% Ranged Damage against close enemies (≤ 16m)"
+    ],
+    "description": "Increases the character's damage with ranged weapons and nearby targets.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Close_Shooter",
+    "id": 38
+  },
+  {
+    "name": "Dangerous Implement",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% x18px|link=Damage|Damage with Implements; 3 x18px|link=Raw|Raw Damage to self when attacking with Implements"
+    ],
+    "description": "Increases damage done by implements (wands, scepters, and rods) but does a small amount of Raw damage to the wielder with each shot.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Dangerous_Implement",
+    "id": 40
+  },
+  {
+    "name": "Envenomed Strike",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Target: 48 Raw damage over time (x16px|link=Accuracy|Accuracy vs x18px|link=Fortitude|Fortitude); User: Primary Attack (x16px|link=Accuracy|Accuracy vs x18px|link=Deflection|Deflection)"
+    ],
+    "description": "With a mixture of animal and plant venoms applied to his or her weapon, the character is able to deliver a toxic strike that does Raw damage over time.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Envenomed_Strike",
+    "id": 49
+  },
+  {
+    "name": "Ghost Hunter",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% damage against Spirits"
+    ],
+    "description": "Grants a damage bonus against all Spirits.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Ghost_Hunter",
+    "id": 55
+  },
+  {
+    "name": "Gunner",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Reload Speed (20% faster)"
+    ],
+    "description": "Reload speeds are faster for crossbows, arbalests, and all firearms.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Gunner",
+    "id": 66
+  },
+  {
+    "name": "Interrupting Blows",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15 Interrupt"
+    ],
+    "description": "Increases the chance to cause an Interrupt with any damaging attack.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Interrupting_Blows",
+    "id": 77
+  },
+  {
+    "name": "Marksman",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|link=Accuracy|Accuracy against distant enemies"
+    ],
+    "description": "Increases the character's Accuracy with ranged weapons used on distant targets.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Marksman",
+    "id": 81
+  },
+  {
+    "name": "One-Handed Style",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% of Hits converted to Crits with one-handed melee weapons"
+    ],
+    "description": "While wielding a single one-handed melee weapon, some of the attacker's Hits are converted to Crits.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/One-Handed_Style",
+    "id": 86
+  },
+  {
+    "name": "Penetrating Shot",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-20% Ranged Attack Speed; +5 Ranged x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+    ],
+    "description": "Sacrifice ranged Attack Speed for increased Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Penetrating_Shot",
+    "id": 90
+  },
+  {
+    "name": "Primal Bane",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% damage against Primordials"
+    ],
+    "description": "Grants a damage bonus against all Primordials.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Primal_Bane",
+    "id": 95
+  },
+  {
+    "name": "Sanctifier",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% damage against Vessels"
+    ],
+    "description": "Grants a damage bonus against all Vessels.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Sanctifier",
+    "id": 103
+  },
+  {
+    "name": "Savage Attack",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Melee x18px|link=Damage|Damage; -5 Melee x16px|link=Accuracy|Accuracy"
+    ],
+    "description": "By attacking with unbridled ferocity, characters are able to sacrifice melee Accuracy for a significant boost in damage.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Savage_Attack",
+    "id": 104
+  },
+  {
+    "name": "Two Weapon Style",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+20% Dual Wield Attack Speed"
+    ],
+    "description": "Specialized training increases the character's Attack Speed while using a weapon in each hand.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Two_Weapon_Style",
+    "id": 122
+  },
+  {
+    "name": "Two-Handed Style",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+15% x18px|link=Damage|Damage with two-handed melee weapons"
+    ],
+    "description": "Grants a Damage bonus while wielding a two-handed melee weapon.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Two-Handed_Style",
+    "id": 123
+  },
+  {
+    "name": "Vulnerable Attack",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-20% Melee Attack Speed; +5 Melee x16px|text-top|link=Damage Reduction|Damage Reduction (DR) bypass"
+    ],
+    "description": "Characters slow down their melee Attack Speed to bypass a portion of their enemy's Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Vulnerable_Attack",
+    "id": 131
+  },
+  {
+    "name": "Weapon Focus: Adventurer",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Pollaxe, Estoc, Flail, Wand, War Bow"
+    ],
+    "description": "Trains the character in the use of the Pollaxe, Estoc, Flail, Wand and War Bow, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Adventurer",
+    "id": 134
+  },
+  {
+    "name": "Weapon Focus: Knight",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Battle Axe, Sword, Morning Star, Crossbow"
+    ],
+    "description": "Trains the character in the use of the Battle Axe, Sword, Morning Star, and Crossbow, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Knight",
+    "id": 135
+  },
+  {
+    "name": "Weapon Focus: Noble",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Dagger, Rapier, Mace, Scepter, Rod"
+    ],
+    "description": "Trains the character in the use of the Dagger, Rapier, Mace, Scepter, and Rod, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Noble",
+    "id": 136
+  },
+  {
+    "name": "Weapon Focus: Peasant",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Hatchet, Spears, Quarterstaff, Hunting Bow, Unarmed"
+    ],
+    "description": "Trains the character in the use of the Hatchet, Spear, Quarterstaff, Hunting Bow, and Unarmed, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Peasant",
+    "id": 137
+  },
+  {
+    "name": "Weapon Focus: Ruffian",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Sabre, Stiletto, Club, Pistol, Blunderbuss"
+    ],
+    "description": "Trains the character in the use of the Sabre, Stiletto, Club, Pistol, and Blunderbuss, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Ruffian",
+    "id": 138
+  },
+  {
+    "name": "Weapon Focus: Soldier",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+6 x16px|link=Accuracy|Accuracy with Great Sword, Pike, War Hammer, Arbalest, Arquebus"
+    ],
+    "description": "Trains the character in the use of the Great Sword, Pike, War Hammer, Arbalest, and Arquebus, gaining Accuracy with all weapons of those types.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Weapon_Focus%3A_Soldier",
+    "id": 139
+  },
+  {
+    "name": "Wilder Hunter",
+    "icon": "Generic_passive_icon.png",
+    "group": "Offensive",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+25% damage against Wilders"
+    ],
+    "description": "Grants a damage bonus against all Wilders.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wilder_Hunter",
+    "id": 146
+  },
+  {
+    "name": "Accurate Traps",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+12 Trap Accuracy"
+    ],
+    "description": "All traps that you place have increased Accuracy.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Accurate_Traps",
+    "id": 2
+  },
+  {
+    "name": "Arms Bearer",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 Weapon Sets"
+    ],
+    "description": "Gain an additional Weapon Set.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Arms_Bearer",
+    "id": 9
+  },
+  {
+    "name": "Fast Runner",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+1 Move Speed; +5 x16px|link=Defense|Defenses when Disengaging"
+    ],
+    "description": "The character becomes more fleet and nimble, increasing Movement Rate and granting a defensive bonus against Disengagement Attacks.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Fast_Runner",
+    "id": 51
+  },
+  {
+    "name": "Field Triage",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "Friendly Target (Not Vessel): +20% x16px|link=Health|Health over 9.0 seconds"
+    ],
+    "description": "Allows the healing of a small amount of Health on an ally.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Field_Triage",
+    "id": 52
+  },
+  {
+    "name": "Heart of the Storm",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Shock|Shock damage; +20% x18px|link=Shock|Shock damage"
+    ],
+    "description": "Increases Shock damage and Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Heart_of_the_Storm",
+    "id": 68
+  },
+  {
+    "name": "Quick Switch",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-1.5 Weapon Change Recovery; -4 Grimoire Cooldown"
+    ],
+    "description": "Reduces the Recovery Time when switching weapons or spells in grimoires.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Quick_Switch",
+    "id": 97
+  },
+  {
+    "name": "Scion of Flame",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Burn|Burn damage; +20% x18px|link=Burn|Burn damage"
+    ],
+    "description": "Increases Burn damage and Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Scion_of_Flame",
+    "id": 105
+  },
+  {
+    "name": "Secrets of Rime",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Freeze|Freeze damage; +20% x18px|link=Freeze|Freeze damage"
+    ],
+    "description": "Increases Freeze damage and Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Secrets_of_Rime",
+    "id": 106
+  },
+  {
+    "name": "Shot on the Run",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 4,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "-25% Ranged Recovery when moving"
+    ],
+    "description": "The Recovery penalty while moving is reduced for ranged weapons.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Shot_on_the_Run",
+    "id": 110
+  },
+  {
+    "name": "Spirit of Decay",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+5 x16px|text-top|link=Damage Reduction|Damage Reduction (DR) vs x18px|link=Corrode|Corrode damage; +20% x18px|link=Corrode|Corrode damage"
+    ],
+    "description": "Increases Corrode damage and Damage Reduction.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Spirit_of_Decay",
+    "id": 112
+  },
+  {
+    "name": "Wound Binding",
+    "icon": "Generic_passive_icon.png",
+    "group": "Utility",
+    "classIds": [],
+    "notClassId": null,
+    "subId": null,
+    "minLevel": 2,
+    "requiresAbilityIds": [],
+    "requiresTalentIds": [],
+    "excludesTalentIds": [],
+    "effects": [
+      "+40% x16px|link=Health|Health over 9.0 seconds"
+    ],
+    "description": "Allows the healing of a modest amount of Health on the user.",
+    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wound_Binding",
+    "id": 151
+  }
+]

@@ -16,7 +16,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import-data": "node scripts/import-wiki.mjs"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.3.1",

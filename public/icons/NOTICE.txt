@@ -1,0 +1,7 @@
+Icons
+
+The icons in this folder are game assets from Pillars of Eternity, (c) Obsidian Entertainment,
+taken from the Pillars of Eternity Wiki (pillarsofeternity.fandom.com) and used here for
+identification only. They are not covered by this project's licence.
+
+This folder can be deleted and the site still works: every icon falls back to a plain glyph.

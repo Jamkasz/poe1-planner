@@ -67,3 +67,36 @@ export interface ClassDef {
   pickNoun: string;
   sub: { label: string; options: SubOption[] } | null;
 }
+export type AbilityKind = 'ability' | 'spell' | 'power' | 'invocation' | 'phrase';
+export interface Ability {
+  id: number;
+  name: string;
+  icon: string;
+  classId: number;
+  kind: AbilityKind;
+  tier: number | null;
+  learnLevel: number;
+  learn: 'pick' | 'auto';
+  subId: number | null;
+  activation: string;
+  uses: string;
+  effects: string[];
+  description: string;
+  wiki: string;
+}
+export interface Talent {
+  id: number;
+  name: string;
+  icon: string;
+  group: string;
+  classIds: number[];
+  notClassId: number | null;
+  subId: number | null;
+  minLevel: number;
+  requiresAbilityIds: number[];
+  requiresTalentIds: number[];
+  excludesTalentIds: number[];
+  effects: string[];
+  description: string;
+  wiki: string;
+}

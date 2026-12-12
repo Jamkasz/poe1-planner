@@ -1,4 +1,5 @@
 import { DATA } from './index';
+import abilityIdsJson from './ability-ids.json';
 
 function expectUniqueIds(list: { id: number }[]): void {
   const ids = list.map((item) => item.id);
@@ -104,5 +105,111 @@ describe('backgrounds', () => {
 
   test('every background has a non-empty description with no wiki markup', () => {
     expectCleanLore(DATA.backgrounds);
+  });
+});
+
+function classIdOf(key: string): number {
+  const klass = DATA.classes.find((candidate) => candidate.key === key);
+  expect(klass).toBeDefined();
+  return klass?.id ?? -1;
+}
+
+/** Plan, "Tier unlock level": wizard, cipher, druid and priest unlock tier t at 2t-1; chanter has its own table. */
+function unlockLevel(classKey: string, tier: number): number {
+  return classKey === 'chanter' ? ({ 1: 1, 2: 5, 3: 9, 4: 13, 5: 15 } as Record<number, number>)[tier] : 2 * tier - 1;
+}
+
+const pickable = (classKey: string, kind: string): number =>
+  DATA.abilities.filter(
+    (ability) => ability.learn === 'pick' && ability.classId === classIdOf(classKey) && ability.kind === kind,
+  ).length;
+
+const autoTiered = (classKey: string): number =>
+  DATA.abilities.filter(
+    (ability) =>
+      ability.learn === 'auto' && ability.tier !== null && ability.classId === classIdOf(classKey),
+  ).length;
+
+describe('abilities', () => {
+  test('pickable counts by class and kind match the wiki', () => {
+    expect(pickable('wizard', 'spell')).toBe(83);
+    expect(pickable('cipher', 'power')).toBe(35);
+    expect(pickable('chanter', 'invocation')).toBe(25);
+    expect(pickable('chanter', 'phrase')).toBe(19);
+  });
+
+  test('tiered auto counts match the wiki', () => {
+    expect(autoTiered('druid')).toBe(53);
+    // The plan expected 55; the wiki now lists 58 tiered Optional spells, the five deity-specific
+    // "Symbol of X" spells at tier 8 included (checked on the wiki in Slice 3).
+    expect(autoTiered('priest')).toBe(58);
+  });
+
+  test('every tiered ability has learnLevel equal to its tier unlock level', () => {
+    for (const ability of DATA.abilities.filter((candidate) => candidate.tier !== null)) {
+      const klass = DATA.classes.find((candidate) => candidate.id === ability.classId);
+      expect(klass).toBeDefined();
+      expect(ability.learnLevel).toBe(unlockLevel(klass?.key ?? '', ability.tier ?? 0));
+    }
+  });
+
+  test('Carnage is an auto barbarian ability at level 1', () => {
+    const carnage = DATA.abilities.find((ability) => ability.name === 'Carnage');
+    expect(carnage).toMatchObject({ classId: classIdOf('barbarian'), learn: 'auto', learnLevel: 1 });
+  });
+
+  test('Arcane Assault is auto for wizard', () => {
+    const assault = DATA.abilities.find((ability) => ability.name === 'Arcane Assault');
+    expect(assault).toMatchObject({ classId: classIdOf('wizard'), learn: 'auto' });
+  });
+});
+
+describe('talents', () => {
+  test('Greater Lay on Hands requires the ability Lay on Hands', () => {
+    const greater = DATA.talents.find((talent) => talent.name === 'Greater Lay on Hands');
+    const layOnHands = DATA.abilities.find((ability) => ability.name === 'Lay on Hands');
+    expect(layOnHands).toBeDefined();
+    expect(greater?.requiresAbilityIds).toContain(layOnHands?.id);
+  });
+
+  test("Apprentice's Sneak Attack has notClassId 10", () => {
+    const talent = DATA.talents.find((entry) => entry.name === "Apprentice's Sneak Attack");
+    expect(talent?.notClassId).toBe(10);
+  });
+
+  test('Bond of Duty has subId 3', () => {
+    const talent = DATA.talents.find((entry) => entry.name === 'Bond of Duty');
+    expect(talent?.subId).toBe(3);
+  });
+});
+
+describe('imported ability and talent data', () => {
+  test('every requires/excludes id exists', () => {
+    const abilityIds = new Set(DATA.abilities.map((ability) => ability.id));
+    const talentIds = new Set(DATA.talents.map((talent) => talent.id));
+    for (const talent of DATA.talents) {
+      for (const id of talent.requiresAbilityIds) expect(abilityIds.has(id)).toBe(true);
+      for (const id of talent.requiresTalentIds) expect(talentIds.has(id)).toBe(true);
+      for (const id of talent.excludesTalentIds) expect(talentIds.has(id)).toBe(true);
+    }
+  });
+
+  test('no effects or description string contains wiki markup', () => {
+    // A plain less-than sign ("Endurance (< 10%)") is fine; an HTML tag is not.
+    const markup = /\[\[|\{\{|<\/?[a-z][^>]*>/i;
+    for (const entry of [...DATA.abilities, ...DATA.talents]) {
+      expect(entry.description).not.toMatch(markup);
+      for (const line of entry.effects) expect(line).not.toMatch(markup);
+    }
+  });
+
+  test('ability and talent ids are unique and registered', () => {
+    expectUniqueIds(DATA.abilities);
+    expectUniqueIds(DATA.talents);
+    // Same id list the importer registers, so a removed or renumbered id shows up here.
+    expect(DATA.abilities.map((entry) => entry.id).sort((a, b) => a - b)).toEqual(
+      abilityIdsJson.abilities,
+    );
+    expect(DATA.talents.map((entry) => entry.id).sort((a, b) => a - b)).toEqual(abilityIdsJson.talents);
   });
 });
