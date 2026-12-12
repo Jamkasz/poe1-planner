@@ -181,6 +181,16 @@ describe('talents', () => {
     const talent = DATA.talents.find((entry) => entry.name === 'Bond of Duty');
     expect(talent?.subId).toBe(3);
   });
+
+  test('every deity Symbol spell is bound to its deity', () => {
+    const priest = DATA.classes.find((klass) => klass.key === 'priest');
+    const deities = new Map((priest?.sub?.options ?? []).map((option) => [option.name, option.id]));
+    for (const deity of ['Berath', 'Eothas', 'Magran', 'Skaen', 'Wael']) {
+      const symbol = DATA.abilities.find((ability) => ability.name === 'Symbol of ' + deity);
+      expect(symbol, deity).toBeDefined();
+      expect(symbol?.subId, deity).toBe(deities.get(deity));
+    }
+  });
 });
 
 describe('imported ability and talent data', () => {
@@ -195,8 +205,8 @@ describe('imported ability and talent data', () => {
   });
 
   test('no effects or description string contains wiki markup', () => {
-    // A plain less-than sign ("Endurance (< 10%)") is fine; an HTML tag is not.
-    const markup = /\[\[|\{\{|<\/?[a-z][^>]*>/i;
+    // A plain less-than sign ("Endurance (< 10%)") is fine; an HTML tag or entity is not.
+    const markup = /\[\[|\{\{|<\/?[a-z][^>]*>|&(?:lt|gt|amp|quot|nbsp);/i;
     for (const entry of [...DATA.abilities, ...DATA.talents]) {
       expect(entry.description).not.toMatch(markup);
       for (const line of entry.effects) expect(line).not.toMatch(markup);

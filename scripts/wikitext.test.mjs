@@ -15,6 +15,10 @@ test('template with a label keeps its last parameter', () => {
   expect(stripWiki('{{tooltip|Stunned|cannot act}}')).toBe('cannot act');
 });
 
+test('nested templates are expanded two levels deep', () => {
+  expect(stripWiki('{{tooltip|{{poe1}}|x}}')).toBe('x');
+});
+
 test('splitList splits on commas and semicolons and trims', () => {
   expect(splitList('Lay on Hands, Zealous Focus;Faith')).toEqual(['Lay on Hands', 'Zealous Focus', 'Faith']);
   expect(splitList('')).toEqual([]);

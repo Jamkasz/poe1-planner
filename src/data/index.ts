@@ -36,3 +36,13 @@ export const DATA: {
   abilities,
   talents,
 };
+
+export function byId<T extends { id: number }>(list: T[], id: number): T | undefined {
+  return list.find((item) => item.id === id);
+}
+
+export function byName<T extends { name: string }>(list: T[], name: string): T {
+  const found = list.find((item) => item.name === name);
+  if (!found) throw new Error('not found: ' + name);
+  return found;
+}

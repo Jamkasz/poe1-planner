@@ -1,5 +1,10 @@
 {
   "abilities": {
+    "Symbol of Berath": { "subName": "Berath" },
+    "Symbol of Eothas": { "subName": "Eothas" },
+    "Symbol of Magran": { "subName": "Magran" },
+    "Symbol of Skaen": { "subName": "Skaen" },
+    "Symbol of Wael": { "subName": "Wael" },
     "Cat Flurry Attack": { "subName": "Cat" },
     "Druid Bear Terrifying Roar": { "subName": "Bear" },
     "Druid Boar Regeneration": { "subName": "Boar" },

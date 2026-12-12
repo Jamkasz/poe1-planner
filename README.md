@@ -47,6 +47,8 @@ npm run import-data
 - **Ids are never renumbered.** `scripts/ability-id-registry.json` maps each wiki
   internal name (or name) to a permanent number. An entry that disappears stays
   in the registry, so a saved build never points at a different ability.
+  `src/data/ability-ids.json` and `scripts/ability-id-registry.json` are
+  generated: only `npm run import-data` writes them, never by hand.
 - Hand corrections live in `scripts/overrides.json`: `abilities` and `talents`
   merge a partial record over the imported one (`subName`,
   `requiresAbilityNames`, `requiresTalentNames`, `excludesTalentNames` are

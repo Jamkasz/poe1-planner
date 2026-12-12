@@ -9,10 +9,12 @@
  */
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stripWiki, splitList } from './wikitext.mjs';
+import { applyOverrides } from './overrides.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');const API = 'https://pillarsofeternity.fandom.com/api.php';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const API = 'https://pillarsofeternity.fandom.com/api.php';
 const WIKI = 'https://pillarsofeternity.fandom.com/wiki/';
 const USER_AGENT = 'poe1-planner-import/1.0';
 const WAIT_MS = 3000;
@@ -141,6 +143,15 @@ function unlockLevel(classKey, tier) {
   return classKey === 'chanter' ? CHANTER_TIERS[tier] ?? null : 2 * tier - 1;
 }
 
+/**
+ * The wiki's own word wins ("3 per encounter"); a blank restoration keeps the bare count, so an
+ * encounter power whose restoration field is empty never shows up as "3 per rest".
+ */
+export function formatUses(uses, restoration) {
+  if (uses === '') return '';
+  return restoration === '' ? uses : uses + ' per ' + restoration.toLowerCase();
+}
+
 function lines(text) {
   return stripWiki(text)
     .split('\n')
@@ -214,7 +225,7 @@ async function main() {
         learn: automatic ? 'auto' : 'pick',
         subId: null,
         activation: stripWiki(field(row, 'activation')),
-        uses: uses === '' ? '' : restoration === '' ? `${uses} per rest` : `${uses} per ${restoration.toLowerCase()}`,
+        uses: formatUses(uses, restoration),
         effects: lines(field(row, 'effects')),
         description: stripWiki(field(row, 'description')),
         wiki: wikiUrl(name),
@@ -294,82 +305,14 @@ async function main() {
   }
 
   // Overrides ------------------------------------------------------------------
-  const keptAbilities = abilities.filter((entry) => !(overrides.removeAbilities ?? []).includes(entry.record.name));
-  const keptTalents = talents.filter((entry) => !(overrides.removeTalents ?? []).includes(entry.record.name));
-  for (const name of overrides.removeAbilities ?? []) {
-    if (!abilities.some((entry) => entry.record.name === name)) warn(`removeAbilities name not imported: ${name}`);
-  }
-  for (const name of overrides.removeTalents ?? []) {
-    if (!talents.some((entry) => entry.record.name === name)) warn(`removeTalents name not imported: ${name}`);
-  }
-  const abilityByName = new Map(keptAbilities.map((entry) => [entry.record.name, entry.record]));
+  // Throws on any name it cannot resolve, before a single output file is written.
+  const { keptAbilities, keptTalents } = applyOverrides({
+    abilities,
+    talents,
+    overrides,
+    classes,
+  });
   const talentByName = new Map(keptTalents.map((entry) => [entry.record.name, entry.record]));
-
-  /** Every sub-choice option in the data, so `subName` can name a deity or companion too. */
-  const subOptions = classes.flatMap((klass) =>
-    (klass.sub?.options ?? []).map((option) => ({ ...option, classId: klass.id })),
-  );
-  const classOf = (record) => record.classId ?? record.classIds?.[0];
-
-  /**
-   * A form or companion name can exist for two classes (Bear is both a druid form and a ranger
-   * companion), so the record's own class wins. Priest deity talents carry no classId, and their
-   * deity is the priest sub-choice, so the priest list is the fallback.
-   */
-  const findSub = (record, subName) => {
-    const classId = classOf(record);
-    const own = subOptions.find((option) => option.classId === classId && option.name === subName);
-    if (own) return own;
-    const priest = classes.find((klass) => klass.key === 'priest');
-    if (classId === undefined) {
-      const deity = (priest?.sub?.options ?? []).find((option) => option.name === subName);
-      return deity ? { ...deity, classId: priest.id } : undefined;
-    }
-    return undefined;
-  };
-
-  for (const [kind, table] of [
-    ['abilities', abilityByName],
-    ['talents', talentByName],
-  ]) {
-    for (const [name, override] of Object.entries(overrides[kind] ?? {})) {
-      const record = table.get(name);
-      if (!record) {
-        warn(`${kind} override name not imported: ${name}`);
-        continue;
-      }
-      for (const [key, value] of Object.entries(override)) {
-        if (key === 'subName' || key.endsWith('Names')) continue;
-        record[key] = value;
-      }
-      if (override.subName !== undefined) {
-        const option = findSub(record, override.subName);
-        if (!option) {
-          warn(`${kind} ${name}: subName "${override.subName}" is not a sub-choice of its class`);
-        } else {
-          record.subId = option.id;
-        }
-      }
-      const resolve = (names, source, label) =>
-        names.map((ref) => {
-          const hit = source.get(ref);
-          if (!hit) {
-            warn(`${label}: cannot resolve "${ref}"`);
-            return null;
-          }
-          return hit.id;
-        }).filter((id) => id !== null);
-      if (override.requiresAbilityNames !== undefined) {
-        record.requiresAbilityIds = resolve(override.requiresAbilityNames, abilityByName, `${kind} ${name} requiresAbilityNames`);
-      }
-      if (override.requiresTalentNames !== undefined) {
-        record.requiresTalentIds = resolve(override.requiresTalentNames, talentByName, `${kind} ${name} requiresTalentNames`);
-      }
-      if (override.excludesTalentNames !== undefined) {
-        record.excludesTalentIds = resolve(override.excludesTalentNames, talentByName, `${kind} ${name} excludesTalentNames`);
-      }
-    }
-  }
 
   // Ids: internal name (or name) keeps its number forever -----------------------
   const assignIds = (kind, entries) => {
@@ -567,7 +510,9 @@ async function pageIconFile(page) {
   return file === '' ? null : file;
 }
 
-main().catch((error) => {
-  console.error('import failed: ' + error.message);
-  process.exitCode = 1;
-});
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error('import failed: ' + error.message);
+    process.exitCode = 1;
+  });
+}

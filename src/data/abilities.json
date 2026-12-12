@@ -5138,7 +5138,7 @@
     "tier": 8,
     "learnLevel": 15,
     "learn": "auto",
-    "subId": null,
+    "subId": 1,
     "activation": "Active",
     "uses": "",
     "effects": [
@@ -5156,7 +5156,7 @@
     "tier": 8,
     "learnLevel": 15,
     "learn": "auto",
-    "subId": null,
+    "subId": 2,
     "activation": "Active",
     "uses": "",
     "effects": [
@@ -5174,7 +5174,7 @@
     "tier": 8,
     "learnLevel": 15,
     "learn": "auto",
-    "subId": null,
+    "subId": 3,
     "activation": "Active",
     "uses": "",
     "effects": [
@@ -5192,7 +5192,7 @@
     "tier": 8,
     "learnLevel": 15,
     "learn": "auto",
-    "subId": null,
+    "subId": 4,
     "activation": "Active",
     "uses": "",
     "effects": [
@@ -5210,7 +5210,7 @@
     "tier": 8,
     "learnLevel": 15,
     "learn": "auto",
-    "subId": null,
+    "subId": 5,
     "activation": "Active",
     "uses": "",
     "effects": [
