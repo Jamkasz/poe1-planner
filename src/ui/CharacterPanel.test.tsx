@@ -324,4 +324,39 @@ describe('CharacterPanel', () => {
       await user.keyboard('{Escape}');
     }
   });
+
+  test('on a 720 px phone the inline preview shows the emblem', async () => {
+    const original = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(max-width: 720px)',
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+    try {
+      const user = setup();
+      await user.click(screen.getByLabelText('Culture'));
+      await user.keyboard('{ArrowDown}');
+
+      const list = screen.getByRole('listbox', { name: 'Culture' });
+      const inline = list.querySelector('.inline') as HTMLElement | null;
+      expect(inline).not.toBeNull();
+      expect(inline?.querySelector('.ico-empty')).toBeNull();
+
+      const next = DATA.cultures[1];
+      expect(next).toBeDefined();
+      expect(inline?.querySelector('img')?.getAttribute('src')).toBe(`./icons/${next!.icon}`);
+      expect(next!.icon).not.toBe('');
+    } finally {
+      if (original) Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
+      else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
+    }
+  });
 });

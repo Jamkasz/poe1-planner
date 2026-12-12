@@ -1,10 +1,10 @@
 import { DATA } from './index';
 import abilityIdsJson from './ability-ids.json';
-import { existsSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const ICON_DIR = fileURLToPath(new URL('../../public/icons/', import.meta.url));
+/** From the project root, where Vitest runs; fileURLToPath resolved wrongly here and hid missing files. */
+const ICON_DIR = join(process.cwd(), 'public', 'icons');
 
 function expectUniqueIds(list: { id: number }[]): void {
   const ids = list.map((item) => item.id);
@@ -114,28 +114,18 @@ describe('backgrounds', () => {
 });
 
 describe('culture and background emblems', () => {
-  const hasFile = (icon: string): boolean => icon !== '' && existsSync(join(ICON_DIR, icon));
-
-  test('every playable culture has an emblem file in public/icons', () => {
-    for (const culture of DATA.cultures.filter((candidate) => candidate.playable)) {
-      expect(culture.icon, culture.name).not.toBe('');
-      expect(existsSync(join(ICON_DIR, culture.icon)), culture.icon).toBe(true);
-    }
-  });
-
-  test('every culture and background icon points at a real file', () => {
+  test('every emblem named in the data is a real file in public/icons, exact case', () => {
+    const onDisk = new Set(readdirSync(ICON_DIR));
     for (const entry of [...DATA.cultures, ...DATA.backgrounds]) {
       if (entry.icon === '') continue;
-      expect(existsSync(join(ICON_DIR, entry.icon)), entry.icon).toBe(true);
+      expect(onDisk.has(entry.icon), `${entry.name}: ${entry.icon}`).toBe(true);
     }
-  });
 
-  test('Midwife and Trapper have no emblem, because the wiki has none', () => {
-    const blank = DATA.backgrounds.filter((background) => !hasFile(background.icon)).map((background) => background.name);
-    expect(blank.sort()).toEqual(['Midwife', 'Trapper']);
-    for (const background of DATA.backgrounds.filter((candidate) => hasFile(candidate.icon))) {
-      expect(existsSync(join(ICON_DIR, background.icon)), background.icon).toBe(true);
-    }
+    const blank = [...DATA.cultures, ...DATA.backgrounds]
+      .filter((entry) => entry.icon === '')
+      .map((entry) => entry.name)
+      .sort();
+    expect(blank).toEqual(['Eir Glanfath', 'Midwife', 'Naasitaq', 'Trapper']);
   });
 });
 

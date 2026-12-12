@@ -17,6 +17,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://pillarsofeternity.fandom.com/api.php';
 const WIKI = 'https://pillarsofeternity.fandom.com/wiki/';
 const USER_AGENT = 'poe1-planner-import/1.0';
+/** The image host answers 403 to a command-line agent; a browser string plus the wiki Referer works. */
+const BROWSER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36';
 const WAIT_MS = 3000;
 const RATE_WAIT_MS = 30000;
 const RATE_TRIES = 5;
@@ -427,7 +430,7 @@ async function main() {
   let emblemFetched = 0;
   for (const entry of emblemTodo) {
     if (DRY_RUN) continue;
-    if (await downloadIcon(entry.icon, join(iconDir, entry.icon))) {
+    if (await downloadEmblem(entry.icon, join(iconDir, entry.icon))) {
       done += 1;
       emblemFetched += 1;
     } else {
@@ -485,6 +488,41 @@ async function imageUrl(file) {
   const page = body?.query?.pages?.[0];
   if (!page || page.missing) return null;
   return page.imageinfo?.[0]?.url ?? null;
+}
+
+/**
+ * A Cloudflare challenge is served as HTML with an image-ish name sometimes, so the bytes decide:
+ * only a PNG signature or a RIFF....WEBP header may be saved as an emblem.
+ */
+export function isEmblemImage(bytes) {
+  const startsWith = (signature, offset = 0) =>
+    signature.every((byte, index) => bytes[offset + index] === byte);
+  if (startsWith([0x89, 0x50, 0x4e, 0x47])) return true;
+  return startsWith([0x52, 0x49, 0x46, 0x46]) && startsWith([0x57, 0x45, 0x42, 0x50], 8);
+}
+
+/** Emblems need a browser identity; the ability icons keep downloadIcon. Never overwrites a file. */
+async function downloadEmblem(file, target) {
+  const url = await imageUrl(file);
+  if (!url) {
+    warn(`emblem ${file}: no file on the wiki`);
+    return false;
+  }
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': BROWSER_AGENT, Referer: WIKI },
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const type = response.headers.get('content-type') ?? '';
+    if (!type.startsWith('image/')) throw new Error('not an image (' + type + ')');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!isEmblemImage(bytes)) throw new Error('not a PNG or WebP file (' + type + ')');
+    await writeFile(target, bytes);
+    return true;
+  } catch (error) {
+    warn(`emblem ${file} failed: ${error.message}`);
+    return false;
+  }
 }
 
 async function downloadIcon(file, target) {

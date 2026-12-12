@@ -4,6 +4,7 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "esnext",
+    /* node is only for the data test that reads public/icons; app code uses no Node APIs. */
     "types": ["vite/client", "vitest/globals", "node"],
     "resolveJsonModule": true,
     "allowArbitraryExtensions": true,
