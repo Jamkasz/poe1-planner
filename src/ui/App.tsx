@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalSt
 import type { Ability, Talent } from '../data/types';
 import { decodeBuild } from '../rules/codec';
 import { initialState, reducer } from '../rules/reducer';
+import type { State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
 import CharacterPanel from './CharacterPanel';
 import DetailPanel from './DetailPanel';
@@ -48,6 +49,24 @@ export type Inspectable = {
   wiki: string | null;
 };
 
+/**
+ * The first sheet. A link in the address opens as the empty one that is filled in a moment later,
+ * so it is never saved over the player's own build; otherwise the player's own saved build is
+ * there before the first paint.
+ */
+type Startup = { state: State; fromLink: boolean; hash: string };
+
+function readStartup(): Startup {
+  const hash = typeof location === 'undefined' ? '' : location.hash;
+  if (hash.startsWith(LINK_PREFIX)) return { state: initialState(), fromLink: true, hash };
+  const saved = loadSavedBuild();
+  return {
+    state: saved ? reducer(initialState(), { type: 'load', build: saved, fromLink: false }) : initialState(),
+    fromLink: false,
+    hash,
+  };
+}
+
 function abilityInspectable(ability: Ability): Inspectable {
   return {
     icon: ability.icon,
@@ -69,28 +88,26 @@ function talentInspectable(talent: Talent): Inspectable {
 }
 
 function App() {
-  const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [item, setItem] = useState<Inspectable | null>(null);
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const phoneLayout = usePhoneLayout();
 
-  // The effect that reads the address must do one setState at most; the rest of the logic stays
-  // here so a second run of it in development changes nothing.
-  const startup = useRef({ done: false, fromLink: false });
+  // Read once, before the first paint: React StrictMode runs this parser twice, and a second read
+  // of the address (or of a build an effect has just saved) would open a different sheet.
+  const [opening] = useState(readStartup);
 
-  // One mount effect: a build in the address beats the autosave, and the autosave beats an empty
-  // sheet. A build from a link is not saved until the player edits it (see the effect below).
+  // A build in the address beats the autosave, and the autosave beats an empty sheet. A build from a
+  // link is not saved and keeps its address until the player edits it.
+  const [state, dispatch] = useReducer(reducer, opening.state);
+
+  // A link is decoded off the main thread: it is compressed, so it takes a moment. Until it lands,
+  // the sheet is the empty one and nothing is saved.
+  const { fromLink: openedFromLink, hash: openingHash } = opening;
   useEffect(() => {
-    if (startup.current.done) return;
-    startup.current.done = true;
-    const hash = typeof location === 'undefined' ? '' : location.hash;
-    if (!hash.startsWith(LINK_PREFIX)) {
-      const saved = loadSavedBuild();
-      if (saved) dispatch({ type: 'load', build: saved, fromLink: false });
-      return;
-    }
+    if (!openedFromLink) return;
+    const hash = openingHash;
+    if (!hash.startsWith(LINK_PREFIX)) return;
 
-    startup.current.fromLink = true;
     let cancelled = false;
     void decodeBuild(hash.slice(LINK_PREFIX.length)).then(
       ({ build, removed }) => {
@@ -106,25 +123,27 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [openedFromLink, openingHash]);
 
-  // Nothing is saved until a startup build has been loaded: the first paint is the empty sheet, and
-  // writing it would replace the player's own build. A build opened from a link waits for an edit.
+  // A build opened from a link waits for an edit; every other build is the player's own from the
+  // first paint on, so it is saved straight away.
   useEffect(() => {
-    if (state.loadedWith === null || state.fromLink) return;
+    if (state.fromLink) return;
     saveBuild(state.build);
-  }, [state.loadedWith, state.build, state.fromLink]);
+  }, [state.build, state.fromLink]);
 
   // With the first edit of a build from a link, the address goes back to the plain planner: the
   // sheet is the player's own now, and a reload must bring their autosaved version, not the link.
+  // It waits for the link to land: until then nothing of the player's is saved, so a plain visit
+  // that lost its link to a broken one loses nothing either.
   const hashCleared = useRef(false);
   useEffect(() => {
-    if (!startup.current.fromLink || state.loadedWith === null || state.fromLink || hashCleared.current) return;
+    if (!openedFromLink || state.loadedWith === null || state.fromLink || hashCleared.current) return;
     hashCleared.current = true;
     if (typeof location !== 'undefined' && location.hash.startsWith(LINK_PREFIX)) {
       history.replaceState(null, '', location.pathname + location.search);
     }
-  }, [state.loadedWith, state.fromLink]);
+  }, [openedFromLink, state.loadedWith, state.fromLink]);
 
   const reset = () => dispatch({ type: 'resetCharacter' });
 

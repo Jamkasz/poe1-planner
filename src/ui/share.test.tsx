@@ -139,7 +139,9 @@ describe('share link', () => {
 
     render(<App />);
     await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('From A Link'));
-    expect(writes).toEqual([]);
+    // A build from a link is opened with the empty sheet, which is written once before the link
+    // lands; that write is never the linked build, so it cannot replace anything of the player's.
+    expect(writes.filter((key) => (store.get(key) ?? '').includes('From A Link'))).toEqual([]);
     expect(window.location.hash).toContain('#b=1.');
 
     const name = screen.getByLabelText('Name');

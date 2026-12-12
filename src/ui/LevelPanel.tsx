@@ -94,14 +94,20 @@ export default function LevelPanel({
     talentGroups.set(talent.group, list);
   }
 
-  const details = new Map<number, Inspectable>();
-  for (const item of [...grantedItems, ...abilityItems, ...phraseItems, ...talentGroups.values()].flat()) {
-    details.set(item.id, item.detail);
+  // Abilities and talents are numbered apart: ability 123 is Ectopsychic Echo and talent 123 is
+  // Two-Handed Style, so the two lists never share one map under a bare id.
+  const details = new Map<string, Inspectable>();
+  const keyOf = (kind: 'ability' | 'talent', id: number) => `${kind}:${id}`;
+  for (const item of [...grantedItems, ...abilityItems, ...phraseItems]) {
+    details.set(keyOf('ability', item.id), item.detail);
+  }
+  for (const item of [...talentGroups.values()].flat()) {
+    details.set(keyOf('talent', item.id), item.detail);
   }
 
-  const inspect = (id: number | null) => {
+  const inspect = (kind: 'ability' | 'talent') => (id: number | null) => {
     if (id === null) return;
-    const detail = details.get(id);
+    const detail = details.get(keyOf(kind, id));
     if (detail) onInspect(detail);
   };
 
@@ -162,7 +168,7 @@ export default function LevelPanel({
               canPickMore={false}
               readOnly
               onToggle={() => {}}
-              onInspect={inspect}
+              onInspect={inspect('ability')}
             />
           </section>
         )}
@@ -179,7 +185,7 @@ export default function LevelPanel({
               canPickMore={abilityPicked < quota.abilities}
               readOnly={false}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
-              onInspect={inspect}
+              onInspect={inspect('ability')}
             />
           </section>
         )}
@@ -193,7 +199,7 @@ export default function LevelPanel({
               canPickMore={phrasePicked < quota.phrases}
               readOnly={false}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'phrase', id })}
-              onInspect={inspect}
+              onInspect={inspect('ability')}
             />
           </section>
         )}
@@ -212,7 +218,7 @@ export default function LevelPanel({
                   canPickMore={talentPicked < quota.talents}
                   readOnly={false}
                   onToggle={(id) => dispatch({ type: 'togglePick', pick: 'talent', id })}
-                  onInspect={inspect}
+                  onInspect={inspect('talent')}
                 />
               </div>
             ))}
