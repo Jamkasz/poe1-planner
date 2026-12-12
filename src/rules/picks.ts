@@ -83,17 +83,6 @@ export function grantedAtLevel(c: Character, level: number): Ability[] {
   return [...current, ...earlier];
 }
 
-/** The druid's chosen first level spell, shown under Granted once it is picked. */
-export function knownDruidFirstSpell(c: Character): Ability | null {
-  for (const entry of c.levels) {
-    for (const id of entry.abilities) {
-      const ability = byId(DATA.abilities, id);
-      if (ability && druidFirstSpell(c, ability)) return ability;
-    }
-  }
-  return null;
-}
-
 export function knownAbilityIds(c: Character, throughLevel: number): Set<number> {
   const ids = new Set<number>();
   c.levels.forEach((entry, index) => {

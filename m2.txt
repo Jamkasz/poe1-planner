@@ -1,3 +1,0 @@
-chore: drop a scratch file that slipped into the previous commit
-
-Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>

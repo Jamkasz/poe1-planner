@@ -10,7 +10,6 @@ import {
   availableTalents,
   grantedAbilities,
   knownAbilityIds,
-  knownDruidFirstSpell,
   knownTalentIds,
   sanitize,
 } from './picks';
@@ -103,7 +102,6 @@ test('a druid first level spell is a pick that survives sanitize and is not gran
 
   const picked = make('druid', [{ level: 1, abilities: [sunbeam.id] }]);
   expect(grantedAbilities(picked, 1)).toEqual([]);
-  expect(knownDruidFirstSpell(picked)?.id).toBe(sunbeam.id);
   const { character, removed } = sanitize(picked);
   expect(removed).toEqual([]);
   expect(character.levels[0]?.abilities).toEqual([sunbeam.id]);
