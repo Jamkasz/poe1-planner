@@ -29,7 +29,7 @@ const OUT = 'src/data/items.json';
 const CHECKPOINT = 'src/data/items.checkpoint.json';
 const REGISTRY = 'scripts/item-id-registry.json';
 const ICONS = 'public/icons';
-const CURL = 'C:/Windows/System32/curl.exe';
+const CURL = process.env.CURL ?? 'curl';
 /** `--resume` reads the checkpoint and goes straight to the icons, without asking the wiki again. */
 const RESUME = process.argv.includes('--resume');
 
@@ -80,6 +80,21 @@ const SLOT_OF_EQUIPMENT_SLOT = {
   Feet: 'feet',
   Waist: 'waist',
 };
+
+/**
+ * A location the wiki writes as a list keeps its meaning but not its markup: list markers (* and #),
+ * [WM?] marker templates and stray ends go, and every sentence stays readable.
+ */
+export function plainLocation(raw) {
+  return [...new Set(
+    stripWiki(raw)
+      .replace(/<\/?br\s*\/?>/gi, ' ')
+      .replace(/\[WM\d[^\]]*\]/g, ' ')
+      .split(/\*|#|;|\n/)
+      .map((piece) => piece.replace(/\s+/g, ' ').replace(/^[\s:.,-]+|[\s:;]+$/g, '').trim())
+      .filter((piece) => piece.length > 1),
+  )].join(' ').slice(0, 200);
+}
 
 const warnings = [];
 const blankFields = new Map();
@@ -201,9 +216,9 @@ async function downloadIcon(file, target) {
 function effectLines(kind, row) {
   const lines = [];
   const bonus = (raw) => {
-    const stripped = stripWiki(raw).replace(/\s+/g, ' ').trim();
-    for (const line of stripped.split(/\n|;|\*/)) for (const piece of line.split('. ')) {
-      const clean = piece.replace(/^\.?\s*/, '').trim();
+    const stripped = plainLocation(raw);
+    for (const line of stripped.split(/\n|;/)) for (const piece of line.split(/\s*\|\s*|\s+\.\s+|\.\s+(?=[A-Z])/)) {
+      const clean = piece.replace(/^\.+\s*/, '').trim();
       if (clean.length > 1) lines.push(clean);
     }
   };
@@ -304,7 +319,7 @@ async function main() {
       const type = stripWiki(text(row, kind === 'item' ? 'item_type' : kind === 'armor' ? 'armor_type' : kind === 'shield' ? 'shield_type' : 'weapon_type')).trim();
       const unique = /^(yes|1|true)$/i.test(text(row, 'is_unique'));
       const effects = effectLines(kind, row);
-      const locationRaw = stripWiki(text(row, 'location')).replace(/\s+/g, ' ').trim();
+      const locationRaw = plainLocation(text(row, 'location'));
       const location = Array.from(locationRaw).slice(0, 200).join('');
 
       const blanks = [];
@@ -326,7 +341,6 @@ async function main() {
         effects,
         location,
         wiki: wikiUrl(name),
-        source: { table: spec.table, icon: source },
       });
       perKind[kind] += 1;
     }
