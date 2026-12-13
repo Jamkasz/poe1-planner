@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Slice 10 working files for the item pull: never committed
+src/data/items.checkpoint.json
+src/data/items.json.tmp
+src/data/items.checkpoint.json.tmp
+scripts/item-id-registry.json
+
