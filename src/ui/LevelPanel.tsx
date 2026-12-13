@@ -68,6 +68,8 @@ export default function LevelPanel({
     ? picksAt(classKey, level)
     : { abilities: 0, phrases: 0, talents: 0 };
   const entry = character.levels[level - 1];
+  // A companion's level 1 picks are fixed: those lists read like Granted and take no buttons.
+  const locked = character.kind === 'companion' && level === 1;
 
   const toItem = (ability: Ability): PickItem => ({
     id: ability.id,
@@ -184,14 +186,14 @@ export default function LevelPanel({
         {(quota.abilities > 0 || abilityPicked > 0) && (
           <section className="picksec">
             <h3>
-              {pluralize(klass?.pickNoun ?? 'Ability')} ({Math.max(0, quota.abilities - abilityPicked)}{' '}
+              {pluralize(klass?.pickNoun ?? 'Ability')} ({locked ? 0 : Math.max(0, quota.abilities - abilityPicked)}{' '}
               to pick)
             </h3>
             <PickList
               items={abilityItems}
               pickedIds={entry?.abilities ?? []}
-              canPickMore={abilityPicked < quota.abilities}
-              readOnly={false}
+              canPickMore={!locked && abilityPicked < quota.abilities}
+              readOnly={locked}
               movedIds={movedAtLevel('ability')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
               onInspect={inspect('ability')}
@@ -201,12 +203,12 @@ export default function LevelPanel({
 
         {(quota.phrases > 0 || phrasePicked > 0) && (
           <section className="picksec">
-            <h3>Phrases ({Math.max(0, quota.phrases - phrasePicked)} to pick)</h3>
+            <h3>Phrases ({locked ? 0 : Math.max(0, quota.phrases - phrasePicked)} to pick)</h3>
             <PickList
               items={phraseItems}
               pickedIds={entry?.phrases ?? []}
-              canPickMore={phrasePicked < quota.phrases}
-              readOnly={false}
+              canPickMore={!locked && phrasePicked < quota.phrases}
+              readOnly={locked}
               movedIds={movedAtLevel('phrase')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'phrase', id })}
               onInspect={inspect('ability')}
@@ -217,7 +219,7 @@ export default function LevelPanel({
         {quota.talents > 0 && (
           <section className="picksec">
             <h3>
-              Talents ({Math.max(0, quota.talents - talentPicked)} to pick)
+              Talents ({locked ? 0 : Math.max(0, quota.talents - talentPicked)} to pick)
             </h3>
             {[...talentGroups.entries()].map(([group, list]) => (
               <div className="tgroupwrap" key={group}>
@@ -225,8 +227,8 @@ export default function LevelPanel({
                 <PickList
                   items={list}
                   pickedIds={entry?.talents ?? []}
-                  canPickMore={talentPicked < quota.talents}
-                  readOnly={false}
+                  canPickMore={!locked && talentPicked < quota.talents}
+                  readOnly={locked}
                   movedIds={movedAtLevel('talent')}
                   onToggle={(id) => dispatch({ type: 'togglePick', pick: 'talent', id })}
                   onInspect={inspect('talent')}

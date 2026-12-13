@@ -130,6 +130,8 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
 
   if (!character) return null;
 
+  const isCompanion = character.kind === 'companion';
+
   const hasAnyPick = character.levels.some(
     (entry) => entry.abilities.length + entry.phrases.length + entry.talents.length > 0,
   );
@@ -215,6 +217,34 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     <div className="col">
       <section className="panel">
         <h2>Character</h2>
+        {isCompanion && (
+          <p className="note">
+            Story companion. Name, race, culture, background, class and attributes are fixed. Levels 2
+            to 16 are yours to plan.
+          </p>
+        )}
+        {isCompanion ? (
+          <div className="form ro">
+            <span className="form-label">Name</span>
+            <span className="ro-value">{character.name}</span>
+            <span className="form-label">Race</span>
+            <span className="ro-value">{race?.name ?? ''}</span>
+            <span className="form-label">Culture</span>
+            <span className="ro-value">{culture?.name ?? ''}</span>
+            <span className="form-label">Background</span>
+            <span className="ro-value">{background?.name ?? ''}</span>
+            <span className="form-label">Class</span>
+            <span className="ro-value">{klass?.name ?? ''}</span>
+            {klass && klass.sub ? (
+              <>
+                <span className="form-label">{klass.sub.label}</span>
+                <span className="ro-value">
+                  {klass.sub.options.find((option) => option.id === character.subId)?.name ?? ''}
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : (
         <div className="form">
           <label htmlFor="character-name">Name</label>
           <input
@@ -310,6 +340,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
             </>
           ) : null}
         </div>
+        )}
 
         {inspected !== null && (
           // Visual phone preview only. The field's name and description are already spoken by
@@ -338,7 +369,7 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
 
       <section className="panel">
         <h2>
-          Attributes <span>Points: {attrPointsLeft(character)}</span>
+          Attributes {isCompanion ? null : <span>Points: {attrPointsLeft(character)}</span>}
         </h2>
         {DATA.attributes.map((attribute) => {
           const key = attribute.key;
@@ -349,13 +380,17 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           return (
             <div className="attr" data-attr={key} key={key}>
               <b>{attribute.abbr}</b>
-              <Stepper
-                value={base}
-                onChange={(delta) => dispatch({ type: 'changeAttr', key, delta })}
-                canDec={canChangeAttr(character, key, -1)}
-                canInc={canChangeAttr(character, key, 1)}
-                label={attribute.abbr}
-              />
+              {isCompanion ? (
+                <span className="base">{base}</span>
+              ) : (
+                <Stepper
+                  value={base}
+                  onChange={(delta) => dispatch({ type: 'changeAttr', key, delta })}
+                  canDec={canChangeAttr(character, key, -1)}
+                  canInc={canChangeAttr(character, key, 1)}
+                  label={attribute.abbr}
+                />
+              )}
               <span className="bonus">{bonus !== 0 ? `(${signed(bonus)})` : ''}</span>
               <b className="tot">{total}</b>
               <span className="fx">

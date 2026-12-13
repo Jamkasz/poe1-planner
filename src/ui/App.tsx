@@ -11,6 +11,7 @@ import Footer from './Footer';
 import Header from './Header';
 import LevelPanel from './LevelPanel';
 import { noticeMessage } from './movedMessage';
+import PartyBar, { CharacterSelect } from './PartyBar';
 import { displayName } from './spiritForm';
 import SummaryPanel from './SummaryPanel';
 import Toast from './Toast';
@@ -153,7 +154,16 @@ function App() {
 
   return (
     <div className="app">
-      <Header build={state.build} onReset={reset} />
+      <Header
+        build={state.build}
+        onReset={reset}
+        onMode={(mode) => dispatch({ type: 'setMode', mode })}
+      />
+      {state.build.mode === 'party' ? (
+        <PartyBar state={state} dispatch={dispatch} />
+      ) : (
+        <CharacterSelect state={state} dispatch={dispatch} />
+      )}
       <div className="cols">
         <CharacterPanel state={state} dispatch={dispatch} onInspect={setItem} />
         <LevelPanel

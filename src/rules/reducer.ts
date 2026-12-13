@@ -46,6 +46,7 @@ export type Action =
   | { type: 'setNotes'; notes: string }
   | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[]; moved?: MovedPick[] }
   | { type: 'resetCharacter' }
+  | { type: 'resetBuild' }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
@@ -293,6 +294,13 @@ export function reducer(state: State, action: Action): State {
         loadedWith: action.build,
         moved: action.moved ?? [],
         noticeDone: false,
+      };
+
+    // Reset the whole party: single mode, a fresh Watcher in slot 1 and empty slots after it.
+    case 'resetBuild':
+      return {
+        ...initialState(),
+        loadedWith: state.loadedWith,
       };
 
     // Reset clears the choices and keeps only the name, as the dialog promises.

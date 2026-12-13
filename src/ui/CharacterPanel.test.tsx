@@ -81,7 +81,8 @@ describe('CharacterPanel', () => {
     const order = screen.getByRole('combobox', { name: 'Order' });
     await user.click(order);
     const playable = paladin!.sub!.options.filter((option) => option.playable);
-    expect(screen.getAllByRole('option')).toHaveLength(playable.length);
+    const orderList = screen.getByRole('listbox', { name: 'Order' });
+    expect(within(orderList).getAllByRole('option')).toHaveLength(playable.length);
     await user.click(order);
 
     await user.click(screen.getByLabelText('Class'));

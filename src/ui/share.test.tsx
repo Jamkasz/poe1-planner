@@ -207,11 +207,11 @@ describe('share link', () => {
     expect(container.querySelector('dialog.copy-link')).toBeNull();
   });
 
-  test('the Copy link button sits before Reset character in the header', () => {
+  test('the mode toggle, Copy link and Reset character sit in the header in that order', () => {
     render(<App />);
     const actions = document.querySelector('header .actions')!;
     const labels = [...actions.querySelectorAll('button')].map((button) => button.textContent);
-    expect(labels).toEqual(['Copy link', 'Reset character']);
+    expect(labels).toEqual(['Single', 'Party', 'Copy link', 'Reset character']);
   });
 });
 

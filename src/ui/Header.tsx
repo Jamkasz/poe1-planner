@@ -8,6 +8,7 @@ import Toast from './Toast';
 type HeaderProps = {
   build: Build;
   onReset: () => void;
+  onMode: (mode: 'single' | 'party') => void;
 };
 
 type Notice = { message: string; tone: 'info' | 'error' };
@@ -16,7 +17,7 @@ type Notice = { message: string; tone: 'info' | 'error' };
  * The title and the build's two actions. Copy link is the everyday one, so it comes first; reset
  * is the dangerous one, so it asks first.
  */
-export default function Header({ build, onReset }: HeaderProps) {
+export default function Header({ build, onReset, onMode }: HeaderProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [manualLink, setManualLink] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -45,6 +46,22 @@ export default function Header({ build, onReset }: HeaderProps) {
       <header>
         <h1>Pillars of Eternity Build Planner</h1>
         <div className="actions">
+          <div className="mode" role="group" aria-label="Mode">
+            <button
+              type="button"
+              aria-pressed={build.mode === 'single'}
+              onClick={() => onMode('single')}
+            >
+              Single
+            </button>
+            <button
+              type="button"
+              aria-pressed={build.mode === 'party'}
+              onClick={() => onMode('party')}
+            >
+              Party
+            </button>
+          </div>
           <button type="button" onClick={() => void copyLink()}>
             Copy link
           </button>

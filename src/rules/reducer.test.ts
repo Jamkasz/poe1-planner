@@ -304,6 +304,21 @@ test('resetCharacter on a blank slot changes nothing', () => {
   expect(reducer(state, { type: 'resetCharacter' })).toBe(state);
 });
 
+test('resetBuild clears the whole party back to a single Watcher', () => {
+  const state = { ...partyState(), level: 7, removed: [{ level: 2, type: 'ability' as const, name: 'x' }] };
+  const reset = reducer(state, { type: 'resetBuild' });
+  expect(reset.build.mode).toBe('single');
+  expect(reset.build.active).toBe(1);
+  expect(reset.build.slots[0]?.kind).toBe('custom');
+  expect(reset.build.slots[0]?.name).toBe('Watcher');
+  expect(reset.build.slots.slice(1)).toEqual([null, null, null, null, null]);
+  expect(reset.build.notes).toBe('');
+  expect(reset.level).toBe(1);
+  expect(reset.removed).toEqual([]);
+  expect(reset.moved).toEqual([]);
+  expect(reset.noticeDone).toBe(false);
+});
+
 const EDER = 2;
 
 function partyState(): State {
