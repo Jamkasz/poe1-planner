@@ -113,3 +113,20 @@ export interface Talent {
   description: string;
   wiki: string;
 }
+/**
+ * A story companion. The identity, the attributes and the level 1 abilities and phrases are fixed:
+ * `makeCompanion` builds a character from this record and the UI never lets them change.
+ */
+export interface Companion {
+  id: number;
+  name: string;
+  raceId: number;
+  cultureId: number;
+  backgroundId: number;
+  classId: number;
+  subId: number | null;
+  attrs: Record<AttrKey, number>;
+  level1AbilityNames: string[];
+  level1PhraseNames: string[];
+  portrait: string;
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "id": 1,
+    "name": "Aloth",
+    "raceId": 2,
+    "cultureId": 1,
+    "backgroundId": 9,
+    "classId": 11,
+    "subId": null,
+    "attrs": { "mig": 12, "con": 10, "dex": 15, "per": 12, "int": 16, "res": 13 },
+    "level1AbilityNames": [
+      "Arkemyr's Dazzling Lights",
+      "Fan of Flames",
+      "Minoletta's Minor Missiles",
+      "Wizard's Double"
+    ],
+    "level1PhraseNames": [],
+    "portrait": "portrait-aloth.png"
+  },
+  {
+    "id": 2,
+    "name": "Edér",
+    "raceId": 1,
+    "cultureId": 8,
+    "backgroundId": 8,
+    "classId": 5,
+    "subId": null,
+    "attrs": { "mig": 16, "con": 16, "dex": 11, "per": 12, "int": 10, "res": 13 },
+    "level1AbilityNames": ["Disciplined Barrage"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-eder.png"
+  },
+  {
+    "id": 3,
+    "name": "Durance",
+    "raceId": 1,
+    "cultureId": 8,
+    "backgroundId": 3,
+    "classId": 8,
+    "subId": 3,
+    "attrs": { "mig": 14, "con": 13, "dex": 9, "per": 9, "int": 15, "res": 18 },
+    "level1AbilityNames": ["Armor of Faith"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-durance.png"
+  },
+  {
+    "id": 4,
+    "name": "Kana Rua",
+    "raceId": 7,
+    "cultureId": 5,
+    "backgroundId": 18,
+    "classId": 2,
+    "subId": null,
+    "attrs": { "mig": 16, "con": 12, "dex": 9, "per": 14, "int": 17, "res": 10 },
+    "level1AbilityNames": ["If their Bones Still Slept Under that Hill, None Can Say"],
+    "level1PhraseNames": [
+      "At the Sight of their Comrades, their Hearts Grew Bold",
+      "Blessed Was Wengridh, Quickest of His Tribe"
+    ],
+    "portrait": "portrait-kana-rua.png"
+  },
+  {
+    "id": 5,
+    "name": "Sagani",
+    "raceId": 5,
+    "cultureId": 10,
+    "backgroundId": 10,
+    "classId": 9,
+    "subId": 7,
+    "attrs": { "mig": 15, "con": 12, "dex": 11, "per": 17, "int": 13, "res": 10 },
+    "level1AbilityNames": ["Wounding Shot"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-sagani.png"
+  },
+  {
+    "id": 6,
+    "name": "Grieving Mother",
+    "raceId": 1,
+    "cultureId": 8,
+    "backgroundId": 14,
+    "classId": 3,
+    "subId": null,
+    "attrs": { "mig": 11, "con": 12, "dex": 16, "per": 12, "int": 17, "res": 10 },
+    "level1AbilityNames": ["Whisper of Treason", "Mind Wave"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-grieving-mother.png"
+  },
+  {
+    "id": 7,
+    "name": "Hiravias",
+    "raceId": 8,
+    "cultureId": 9,
+    "backgroundId": 6,
+    "classId": 4,
+    "subId": 6,
+    "attrs": { "mig": 14, "con": 13, "dex": 13, "per": 13, "int": 15, "res": 10 },
+    "level1AbilityNames": ["Charm Beast"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-hiravias.png"
+  },
+  {
+    "id": 8,
+    "name": "Pallegina",
+    "raceId": 14,
+    "cultureId": 11,
+    "backgroundId": 21,
+    "classId": 7,
+    "subId": 6,
+    "attrs": { "mig": 12, "con": 13, "dex": 11, "per": 14, "int": 13, "res": 15 },
+    "level1AbilityNames": ["Lay on Hands"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-pallegina.png"
+  },
+  {
+    "id": 9,
+    "name": "Zahua",
+    "raceId": 1,
+    "cultureId": 3,
+    "backgroundId": 16,
+    "classId": 6,
+    "subId": null,
+    "attrs": { "mig": 17, "con": 17, "dex": 13, "per": 10, "int": 10, "res": 11 },
+    "level1AbilityNames": ["Torment's Reach"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-zahua.png"
+  },
+  {
+    "id": 10,
+    "name": "Devil of Caroc",
+    "raceId": 15,
+    "cultureId": 8,
+    "backgroundId": 22,
+    "classId": 10,
+    "subId": null,
+    "attrs": { "mig": 13, "con": 10, "dex": 10, "per": 16, "int": 12, "res": 15 },
+    "level1AbilityNames": ["Blinding Strike"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-devil-of-caroc.png"
+  },
+  {
+    "id": 11,
+    "name": "Maneha",
+    "raceId": 6,
+    "cultureId": 5,
+    "backgroundId": 17,
+    "classId": 1,
+    "subId": null,
+    "attrs": { "mig": 18, "con": 15, "dex": 9, "per": 12, "int": 13, "res": 11 },
+    "level1AbilityNames": ["Barbaric Yell"],
+    "level1PhraseNames": [],
+    "portrait": "portrait-maneha.png"
+  }
+]

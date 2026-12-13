@@ -433,7 +433,7 @@ async function main() {
     if (await downloadIcon(file, join(iconDir, file))) done += 1;
     else failed += 1;
   }
-  for (const entry of [...classes, ...races]) {
+  for (const entry of [...classes, ...races].filter((entry) => entry.icon !== '')) {
     if (existing.has(entry.icon)) continue;
     const file = entry.group ? RACE_ICON[entry.group] : await pageIconFile(entry.name);
     if (!file) {
@@ -461,6 +461,35 @@ async function main() {
     }
   }
   const emblemsPresent = emblemEntries.length - emblemTodo.length + emblemFetched;
+  // Companion portraits ---------------------------------------------------------
+  // The wiki files are JPEGs; they are saved under the plan's `portrait-<name>.png` names.
+  const portraits = [
+    ['Aloth-portrait.jpg', 'portrait-aloth.png'],
+    ['Eder-portrait.jpg', 'portrait-eder.png'],
+    ['durance-portrait.jpg', 'portrait-durance.png'],
+    ['Kana-rua-portrait.jpg', 'portrait-kana-rua.png'],
+    ['sagani-portrait.jpg', 'portrait-sagani.png'],
+    ['grieving-mother-portrait.jpg', 'portrait-grieving-mother.png'],
+    ['Hiravias-portrait.jpg', 'portrait-hiravias.png'],
+    ['Pallegina-portrait.jpg', 'portrait-pallegina.png'],
+    ['portrait_zahua_lg.png', 'portrait-zahua.png'],
+    ['portrait_devil_of_caroc_lg.png', 'portrait-devil-of-caroc.png'],
+    ['portrait_maneha_lg.png', 'portrait-maneha.png'],
+  ];
+  let portraitsPresent = 0;
+  for (const [file, name] of portraits) {
+    if (existing.has(name)) {
+      portraitsPresent += 1;
+      continue;
+    }
+    if (DRY_RUN) continue;
+    if (await downloadPortrait(file, join(iconDir, name))) {
+      done += 1;
+      portraitsPresent += 1;
+    } else {
+      failed += 1;
+    }
+  }
   const iconCount = (await readdir(iconDir)).filter((name) => name !== 'NOTICE.txt').length;
 
   if (DRY_RUN) {
@@ -494,7 +523,8 @@ async function main() {
 
   console.log(
     `abilities: ${abilityRecords.length}, talents: ${talentRecords.length}, icons: ${iconCount} ` +
-      `(downloaded ${done}, failed ${failed}), emblems: ${emblemsPresent}/${emblemEntries.length} present`,
+      `(downloaded ${done}, failed ${failed}), emblems: ${emblemsPresent}/${emblemEntries.length} present, ` +
+      `portraits: ${portraitsPresent}/${portraits.length} present`,
   );
   if (warnings.length > 0) console.log(`warnings: ${warnings.length} (listed above)`);
 }
@@ -544,6 +574,36 @@ async function downloadEmblem(file, target) {
     return true;
   } catch (error) {
     warn(`emblem ${file} failed: ${error.message}`);
+    return false;
+  }
+}
+
+/** The wiki's companion portraits are JPEGs or PNGs; they keep the plan's .png names. */
+function isPortraitImage(bytes) {
+  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  return jpeg || isEmblemImage(bytes);
+}
+
+/** Portraits need the same browser identity as emblems. Never overwrites a file. */
+async function downloadPortrait(file, target) {
+  const url = await imageUrl(file);
+  if (!url) {
+    warn(`portrait ${file}: no file on the wiki`);
+    return false;
+  }
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': BROWSER_AGENT, Referer: WIKI },
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const type = response.headers.get('content-type') ?? '';
+    if (!type.startsWith('image/')) throw new Error('not an image (' + type + ')');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!isPortraitImage(bytes)) throw new Error('not a JPEG or PNG file (' + type + ')');
+    await writeFile(target, bytes);
+    return true;
+  } catch (error) {
+    warn(`portrait ${file} failed: ${error.message}`);
     return false;
   }
 }

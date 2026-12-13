@@ -138,5 +138,15 @@
     "abilityName": "Elusive Quarry",
     "abilityText": "Grants +10 Deflection against ranged attacks and bonuses to Defense and Perception while Endurance is below 50%.",
     "icon": "race-avian-godlike.png"
+  },
+  {
+    "id": 15,
+    "name": "Vessel",
+    "group": "Vessel",
+    "playable": false,
+    "attrBonus": {},
+    "abilityName": "",
+    "abilityText": "",
+    "icon": ""
   }
 ]

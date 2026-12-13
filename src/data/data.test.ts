@@ -309,3 +309,51 @@ describe('imported ability and talent data', () => {
     expect(DATA.talents.map((entry) => entry.id).sort((a, b) => a - b)).toEqual(abilityIdsJson.talents);
   });
 });
+
+describe('companions', () => {
+  test('11 companions, ids 1 to 11 in the plan order', () => {
+    expect(DATA.companions).toHaveLength(11);
+    expect(DATA.companions.map((entry) => entry.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(DATA.companions.map((entry) => entry.name)).toEqual([
+      'Aloth',
+      'Edér',
+      'Durance',
+      'Kana Rua',
+      'Sagani',
+      'Grieving Mother',
+      'Hiravias',
+      'Pallegina',
+      'Zahua',
+      'Devil of Caroc',
+      'Maneha',
+    ]);
+  });
+
+  test('each companion references an existing race, culture, background and class', () => {
+    for (const companion of DATA.companions) {
+      expect(DATA.races.some((entry) => entry.id === companion.raceId)).toBe(true);
+      expect(DATA.cultures.some((entry) => entry.id === companion.cultureId)).toBe(true);
+      expect(DATA.backgrounds.some((entry) => entry.id === companion.backgroundId)).toBe(true);
+      expect(DATA.classes.some((entry) => entry.id === companion.classId)).toBe(true);
+    }
+  });
+
+  test('subId is a valid sub-option of the companion class or null', () => {
+    for (const companion of DATA.companions) {
+      if (companion.subId === null) continue;
+      const klass = DATA.classes.find((entry) => entry.id === companion.classId);
+      expect(klass?.sub?.options.some((option) => option.id === companion.subId)).toBe(true);
+    }
+  });
+
+  test('every level 1 ability and phrase is an ability of the companion class', () => {
+    for (const companion of DATA.companions) {
+      const names = [...companion.level1AbilityNames, ...companion.level1PhraseNames];
+      for (const name of names) {
+        const ability = DATA.abilities.find((entry) => entry.name === name);
+        expect(ability, `${companion.name}: ${name}`).toBeDefined();
+        expect(ability?.classId, `${companion.name}: ${name}`).toBe(companion.classId);
+      }
+    }
+  });
+});
