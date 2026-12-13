@@ -29,8 +29,10 @@ export default function ConfirmDialog({
   // The control that had focus when the dialog opened. showModal() forgets it when the dialog is
   // opened from an effect, a moment after the click already moved focus to the body.
   const opener = useRef<HTMLElement | null>(null);
-  // Cancel ran and focus should go back once the dialog has left the page.
+  // Cancel or confirm ran and focus should go back once the dialog has left the page. A confirm
+  // can also change the page under the opener, so it may ask for somewhere else instead.
   const returnFocus = useRef(false);
+  const returnTo = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -56,12 +58,32 @@ export default function ConfirmDialog({
     cancelRef.current?.focus();
   }, [open]);
 
-  // After Cancel the dialog is gone; put focus back on the control that opened it. A plain effect
-  // runs only when React has removed the dialog, so nothing closes over it after this.
+  // After Cancel or confirm the dialog is gone; put focus back on the control that opened it, or
+  // on the one the confirm named. A real browser's own close step (Escape, or the confirm closing
+  // it) restores that mostly by itself, and a confirm that removes the dialog while it is open
+  // leaves focus on the page body, so the second frame after it has gone is the safe moment.
   useEffect(() => {
     if (open || !returnFocus.current) return;
     returnFocus.current = false;
-    opener.current?.focus();
+    const target = returnTo.current ?? opener.current;
+    returnTo.current = null;
+    // The document outlives the dialog, so it is the one asked for the frame, not the dialog.
+    const view = dialogRef.current?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? null : window);
+    let second = 0;
+    let first = 0;
+    if (view && typeof view.requestAnimationFrame === 'function') {
+      first = view.requestAnimationFrame(() => {
+        second = view.requestAnimationFrame(() => target?.focus());
+      });
+    } else {
+      target?.focus();
+    }
+    return () => {
+      if (view && first) {
+        view.cancelAnimationFrame(first);
+        if (second) view.cancelAnimationFrame(second);
+      }
+    };
   }, [open]);
 
   if (!open) return null;
@@ -91,7 +113,16 @@ export default function ConfirmDialog({
         >
           Cancel
         </button>
-        <button type="button" onClick={onConfirm}>
+        <button
+          type="button"
+          onClick={() => {
+            // showModal() hands focus back to the page body itself on close, so the opener is put
+            // back by hand once the dialog has gone. The header may name another control instead.
+            returnFocus.current = true;
+            returnTo.current = null;
+            onConfirm();
+          }}
+        >
           {confirmLabel}
         </button>
       </div>

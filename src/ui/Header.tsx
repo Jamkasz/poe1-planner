@@ -170,6 +170,7 @@ export default function Header({
         onConfirm={() => {
           // The dialog closes first, so the toast never shows while the question is still open.
           setAskingRandom(false);
+          // The shared dialog puts focus back on the button that opened it once it has closed.
           randomizeNow();
         }}
         onCancel={() => {

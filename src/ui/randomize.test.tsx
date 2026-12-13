@@ -107,6 +107,20 @@ describe('Randomize button', () => {
     expect(screen.getByRole('button', { name: /^Level 16, / })).toBeInTheDocument();
   });
 
+  test('confirming puts focus back on the Randomize button', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await chooseClass(user, /Wizard/);
+
+    const button = screen.getByRole('button', { name: 'Randomize' });
+    await user.click(button);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Randomize' }));
+
+    // The shared dialog returns focus on its confirm path, as it already did for Cancel. jsdom has
+    // no showModal, so this proves the effect and not the browser's own close behaviour.
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+
   test('a typed name survives a randomize', async () => {
     const user = userEvent.setup();
     render(<App />);
