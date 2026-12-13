@@ -8,7 +8,7 @@ import { decodeBuild, encodeBuild, fromWire, toWire } from './codec';
 import { availableAbilities, availablePhrases, availableTalents } from './picks';
 import { picksAt } from './progression';
 import { canRaiseSkill } from './skills';
-import { DATA } from '../data';
+import { DATA, makeCompanion } from '../data';
 
 const CLASS_KEYS = ['barbarian', 'chanter', 'wizard', 'cipher', 'druid', 'priest'];
 
@@ -193,10 +193,13 @@ describe('fromWire checks every value', () => {
     expect(() => fromWire({})).toThrow('bad link');
   });
 
-  test('a slot with a companion id is bad in this slice', () => {
+  test('a slot with a known companion id is read as that companion', () => {
     const payload = validPayload();
     (payload[3] as unknown[])[0] = 3;
-    expect(() => fromWire(payload)).toThrow('bad link');
+    const build = fromWire(payload);
+    expect(build.slots[0]!.kind).toBe('companion');
+    expect(build.slots[0]!.companionId).toBe(3);
+    expect(build.slots[0]!.name).toBe(makeCompanion(3).name);
   });
 
   test('an unknown class id is bad', () => {
@@ -213,12 +216,72 @@ describe('fromWire checks every value', () => {
 
   test('an active slot that is empty is bad', () => {
     const payload = validPayload();
-    payload[1] = 1;
+    payload[1] = 2;
     expect(() => fromWire(payload)).toThrow('bad link');
   });
 
   test('the attribute defaults and bases the layout uses are the ones the helper reports', () => {
     expect(ATTRIBUTE_DEFAULTS).toEqual(Object.fromEntries(ATTR_KEYS.map((key) => [key, 10])));
     expect(BASES).toEqual({ attrs: 3, name: 32, notes: 500, levels: 16 });
+  });
+});
+
+describe('party links', () => {
+  function party(): Build {
+    return {
+      mode: 'party',
+      active: 2,
+      slots: [newCharacter('Watcher'), makeCompanion(1), makeCompanion(2), makeCompanion(3), null, null],
+      notes: 'party notes',
+    };
+  }
+
+  test('round trip of a party with three companions', async () => {
+    const link = await encodeBuild(party());
+    const loaded = (await decodeBuild(link)).build;
+    expect(loaded.mode).toBe('party');
+    expect(loaded.active).toBe(2);
+    expect(loaded.notes).toBe('party notes');
+    expect(loaded.slots.slice(0, 4).map((slot) => slot?.companionId ?? null)).toEqual([null, 1, 2, 3]);
+    expect(loaded.slots[1]).toEqual(makeCompanion(1));
+    expect(loaded.slots.slice(4)).toEqual([null, null]);
+  });
+
+  test('a companion slot with tampered attributes loads with the real attributes', async () => {
+    const tampered: Character = {
+      ...makeCompanion(2),
+      name: 'Fake Eder',
+      attrs: { mig: 18, con: 18, dex: 18, per: 18, int: 18, res: 18 },
+    };
+    const build: Build = {
+      mode: 'party',
+      active: 2,
+      slots: [newCharacter('Watcher'), tampered, null, null, null, null],
+      notes: '',
+    };
+    const loaded = (await decodeBuild(await encodeBuild(build))).build;
+    const real = makeCompanion(2);
+    expect(loaded.slots[1]!.attrs).toEqual(real.attrs);
+    expect(loaded.slots[1]!.name).toBe(real.name);
+    expect(loaded.slots[1]!.levels[0]).toEqual(real.levels[0]);
+  });
+
+  test("companion id 99 throws 'bad link'", async () => {
+    const build: Build = {
+      mode: 'party',
+      active: 2,
+      slots: [newCharacter('Watcher'), { ...makeCompanion(1), companionId: 99 }, null, null, null, null],
+      notes: '',
+    };
+    await expect(decodeBuild(await encodeBuild(build))).rejects.toThrow('bad link');
+  });
+
+  test('an older link with active 0 opens as single mode on slot 1', async () => {
+    const old: Build = { ...newBuild(), active: 0 };
+    old.slots[0]!.name = 'Old Watcher';
+    const loaded = (await decodeBuild(await encodeBuild(old))).build;
+    expect(loaded.mode).toBe('single');
+    expect(loaded.active).toBe(1);
+    expect(loaded.slots[0]!.name).toBe('Old Watcher');
   });
 });

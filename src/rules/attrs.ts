@@ -18,6 +18,8 @@ export function attrPointsLeft(c: Character): number {
 }
 
 export function canChangeAttr(c: Character, key: AttrKey, delta: 1 | -1): boolean {
+  // A story companion's attributes come from the data file and are never the player's to move.
+  if (c.kind === 'companion') return false;
   const base = c.attrs[key];
   if (delta === 1) return base < 18 && attrPointsLeft(c) > 0;
   return base > 3;

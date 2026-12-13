@@ -1,4 +1,4 @@
-import { DATA } from '../data';
+import { DATA, makeCompanion } from '../data';
 import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
 import { newBuild, newCharacter } from './build';
@@ -30,6 +30,9 @@ const DRUID_ID = DATA.classes.find((klass) => klass.key === 'druid')?.id;
 const PRIEST_ID = DATA.classes.find((klass) => klass.key === 'priest')?.id;
 
 export type Action =
+  | { type: 'setMode'; mode: 'single' | 'party' }
+  | { type: 'selectSlot'; slot: number }
+  | { type: 'setSlot'; slot: number; content: 'empty' | 'custom' | { companionId: number } }
   | { type: 'setName'; name: string }
   | { type: 'setRace'; raceId: number }
   | { type: 'setCulture'; cultureId: number }
@@ -58,7 +61,7 @@ export function initialState(): State {
 }
 
 function updateActive(state: State, update: (character: Character) => Character): State {
-  const index = state.build.active;
+  const index = state.build.active - 1;
   const current = state.build.slots[index];
   if (!current) return state;
   const { character, removed } = sanitize(update(current));
@@ -76,6 +79,20 @@ function updateActive(state: State, update: (character: Character) => Character)
 }
 
 export function reducer(state: State, action: Action): State {
+  const active = state.build.slots[state.build.active - 1];
+  if (active?.kind === 'companion') {
+    const identity =
+      action.type === 'setName' ||
+      action.type === 'setRace' ||
+      action.type === 'setCulture' ||
+      action.type === 'setBackground' ||
+      action.type === 'setClass' ||
+      action.type === 'setSub';
+    // A companion's identity and attributes are the data file's; only levels 2 to 16 are planned.
+    if (identity || action.type === 'changeAttr') return state;
+    if (action.type === 'togglePick' && state.level === 1) return state;
+  }
+
   switch (action.type) {
     case 'setName':
       return updateActive(state, (character) => ({
@@ -120,7 +137,7 @@ export function reducer(state: State, action: Action): State {
       return updateActive(state, (character) => ({ ...character, subId: action.subId }));
 
     case 'changeAttr': {
-      const character = state.build.slots[state.build.active];
+      const character = state.build.slots[state.build.active - 1];
       if (!character || !canChangeAttr(character, action.key, action.delta)) return state;
       return updateActive(state, (current) => ({
         ...current,
@@ -134,8 +151,58 @@ export function reducer(state: State, action: Action): State {
       return { ...state, level: action.level };
     }
 
-    case 'changeSkill': {
-      const character = state.build.slots[state.build.active];
+    // Party and slots. Slot numbers are 1-based everywhere outside the array, the Watcher's is 1.
+    case 'setMode':
+      if (action.mode === state.build.mode) return state;
+      return {
+        ...state,
+        build: {
+          ...state.build,
+          mode: action.mode,
+          active: action.mode === 'single' ? 1 : state.build.active,
+        },
+        fromLink: false,
+      };
+
+    case 'selectSlot': {
+      if (!Number.isInteger(action.slot) || action.slot < 1 || action.slot > 6) return state;
+      if (!state.build.slots[action.slot - 1]) return state;
+      if (action.slot === state.build.active && state.level === 1) return state;
+      // Choosing a slot starts that character's sheet at its first page.
+      return { ...state, build: { ...state.build, active: action.slot }, level: 1 };
+    }
+
+    case 'setSlot': {
+      const slot = action.slot;
+      // Slot 0 and slots above 6 do not exist; the Watcher's slot 1 is set only by single mode.
+      if (!Number.isInteger(slot) || slot < 1 || slot > 6) return state;
+      const index = slot - 1;
+      const content = action.content;
+      let slots: (Character | null)[];
+      if (typeof content === 'object') {
+        const companionId = content.companionId;
+        const companion = DATA.companions.find((item) => item.id === companionId);
+        // An unknown id would make a character the data cannot describe, so nothing changes.
+        if (!companion) return state;
+        const made = makeCompanion(companion.id);
+        // A story companion is in one slot only: the old slot is emptied first (F19).
+        slots = state.build.slots.map((item, position) => {
+          if (position === index) return made;
+          if (item?.kind === 'companion' && item.companionId === companion.id) return null;
+          return item;
+        });
+      } else if (content === 'custom') {
+        slots = state.build.slots.map((item, position) =>
+          position === index ? newCharacter(`Adventurer ${slot}`) : item,
+        );
+      } else {
+        slots = state.build.slots.map((item, position) => (position === index ? null : item));
+      }
+      const active = slots[state.build.active - 1] ? state.build.active : 1;
+      return { ...state, build: { ...state.build, slots, active }, fromLink: false };
+    }
+
+    case 'changeSkill': {      const character = state.build.slots[state.build.active - 1];
       if (!character) return state;
       const allowed =
         action.delta === 1
@@ -159,7 +226,7 @@ export function reducer(state: State, action: Action): State {
     }
 
     case 'togglePick': {
-      const character = state.build.slots[state.build.active];
+      const character = state.build.slots[state.build.active - 1];
       if (!character) return state;
       const level = state.level;
       const entry = character.levels[level - 1];
@@ -230,16 +297,18 @@ export function reducer(state: State, action: Action): State {
 
     // Reset clears the choices and keeps only the name, as the dialog promises.
     case 'resetCharacter': {
-      const index = state.build.active;
+      const index = state.build.active - 1;
       const current = state.build.slots[index];
       if (!current) return state;
+      const fresh =
+        current.kind === 'companion' && current.companionId !== null
+          ? makeCompanion(current.companionId)
+          : newCharacter(current.name);
       return {
         ...state,
         build: {
           ...state.build,
-          slots: state.build.slots.map((slot, i) =>
-            i === index ? newCharacter(current.name) : slot,
-          ),
+          slots: state.build.slots.map((slot, i) => (i === index ? fresh : slot)),
         },
         removed: [],
         fromLink: false,

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { makeCompanion } from '../data';
 import { newBuild } from './build';
 import { loadSavedBuild, saveBuild } from './storage';
 
@@ -59,5 +60,15 @@ describe('storage', () => {
     const store = stubStorage(new Map());
     store.set('poe1-planner:build:v1', JSON.stringify([9, 9]));
     expect(loadSavedBuild()).toBeNull();
+  });
+
+  test('autosave keeps party mode and companions', () => {
+    stubStorage(new Map());
+    const build = newBuild();
+    build.mode = 'party';
+    build.active = 2;
+    build.slots[1] = makeCompanion(2);
+    saveBuild(build);
+    expect(loadSavedBuild()).toEqual(build);
   });
 });

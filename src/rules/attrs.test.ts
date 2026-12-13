@@ -1,3 +1,4 @@
+import { makeCompanion } from '../data';
 import { attrBonus, attrEffectText, attrPointsLeft, attrTotal, canChangeAttr } from './attrs';
 import { newCharacter } from './build';
 
@@ -27,4 +28,10 @@ test('effect text', () => {
   expect(attrEffectText('mig', 16)).toEqual(['+18% Damage and Healing']);
   expect(attrEffectText('per', 8)).toEqual(['-2 Accuracy', '-6 Interrupt']);
   expect(attrEffectText('int', 10)).toEqual(['+0% Area of Effect', '+0% Duration']);
+});
+
+test('companions cannot change attributes', () => {
+  const aloth = makeCompanion(1);
+  expect(canChangeAttr(aloth, 'mig', 1)).toBe(false);
+  expect(canChangeAttr(aloth, 'mig', -1)).toBe(false);
 });

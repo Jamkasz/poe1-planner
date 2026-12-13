@@ -25,6 +25,7 @@ export interface Character {
 
 export interface Build {
   mode: 'single' | 'party';
+  /** The active slot as the player sees it, 1 to 6; the array position is this minus one. */
   active: number;
   slots: (Character | null)[];
   notes: string;
@@ -75,7 +76,7 @@ export function newCharacter(name = 'Watcher'): Character {
 export function newBuild(): Build {
   return {
     mode: 'single',
-    active: 0,
+    active: 1,
     slots: [newCharacter(), null, null, null, null, null],
     notes: '',
   };

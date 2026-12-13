@@ -87,11 +87,11 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
   const rememberSubRow = useCallback(
     (id: number | null) => {
       setShownSubRow(id);
-      setRememberedSubClass(state.build.slots[state.build.active]?.classId);
+      setRememberedSubClass(state.build.slots[state.build.active - 1]?.classId);
     },
     [state.build],
   );
-  const character = state.build.slots[state.build.active];
+  const character = state.build.slots[state.build.active - 1];
 
   const inspect = useCallback(
     (item: Inspectable) => {

@@ -163,10 +163,12 @@ function skillName(key: (typeof SKILL_KEYS)[number]): string {
 
 export function sanitize(c: Character): { character: Character; removed: Removal[] } {
   const key = classKeyOf(c);
-  const levels: LevelPlan[] = c.levels.map((entry) => ({
-    abilities: [],
-    phrases: [],
-    talents: [],
+  // A story companion's level 1 is the data file's fixed set, so the check leaves it whole.
+  const fixedLevel1 = c.kind === 'companion' && c.companionId !== null;
+  const levels: LevelPlan[] = c.levels.map((entry, index) => ({
+    abilities: fixedLevel1 && index === 0 ? [...entry.abilities] : [],
+    phrases: fixedLevel1 && index === 0 ? [...entry.phrases] : [],
+    talents: fixedLevel1 && index === 0 ? [...entry.talents] : [],
     skills: { ...entry.skills },
   }));
   const result: Character = { ...c, levels };
@@ -177,6 +179,7 @@ export function sanitize(c: Character): { character: Character; removed: Removal
     const source = c.levels[index];
     const target = levels[index];
     if (!source || !target) continue;
+    if (fixedLevel1 && level === 1) continue;
     const quota = key ? picksAt(key, level) : { abilities: 0, phrases: 0, talents: 0 };
 
     for (const id of source.abilities) {

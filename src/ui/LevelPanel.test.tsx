@@ -325,7 +325,7 @@ describe('Ability and talent picks', () => {
     // Only the page whose build.active names its own character may own the one note.
     const buildFor = (active: number) => ({
       ...base.build,
-      active,
+      active: active + 1,
       slots: [first, second, null, null, null, null],
     });
     const stateFor = (active: number): State => ({ ...base, build: buildFor(active) });

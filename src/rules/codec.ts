@@ -1,4 +1,4 @@
-import { DATA } from '../data';
+import { DATA, makeCompanion } from '../data';
 import { ATTR_KEYS, SKILL_KEYS } from '../data/types';
 import type { AttrKey, ClassDef, SkillKey } from '../data/types';
 import { MAX_LEVEL, emptyLevel } from './build';
@@ -92,8 +92,7 @@ function asInt(value: unknown, min: number, max: number): number {
 function slotFromWire(value: unknown): Character | null {
   if (value === 0) return null;
   if (!Array.isArray(value) || value.length !== 9) throw bad();
-  // This slice plans custom characters only; a story companion's link arrives in Slice 8.
-  if (value[0] !== 0) throw bad();
+  const companionId = asInt(value[0], 0, Number.MAX_SAFE_INTEGER);
   const name: unknown = value[1];
   const raceId = asInt(value[2], 1, Number.MAX_SAFE_INTEGER);
   const cultureId = asInt(value[3], 1, Number.MAX_SAFE_INTEGER);
@@ -102,17 +101,6 @@ function slotFromWire(value: unknown): Character | null {
   const subId = asInt(value[6], 0, Number.MAX_SAFE_INTEGER);
   const attrs: unknown = value[7];
   const levels: unknown = value[8];
-
-  if (typeof name !== 'string') throw bad();
-  if (!DATA.races.some((race) => race.id === raceId)) throw bad();
-  if (!DATA.cultures.some((culture) => culture.id === cultureId)) throw bad();
-  if (!DATA.backgrounds.some((bg) => bg.id === backgroundId)) throw bad();
-  if (!classById(classId)) throw bad();
-  if (!isKnownSub(classId, subId)) throw bad();
-  if (!Array.isArray(attrs) || attrs.length !== ATTR_KEYS.length) throw bad();
-  for (const attr of attrs) {
-    if (!isInt(attr, MIN_ATTR, MAX_ATTR)) throw bad();
-  }
   if (!Array.isArray(levels) || levels.length !== MAX_LEVEL) throw bad();
 
   const levelPlans: LevelPlan[] = levels.map((entry: unknown) => {
@@ -132,6 +120,25 @@ function slotFromWire(value: unknown): Character | null {
     });
     return plan;
   });
+
+  if (companionId !== 0) {
+    const companion = DATA.companions.find((item) => item.id === companionId);
+    if (!companion) throw bad();
+    // Identity, attributes and level 1 are the data file's; the link keeps only levels 2 to 16.
+    const made = makeCompanion(companionId);
+    return { ...made, levels: [made.levels[0]!, ...levelPlans.slice(1)] };
+  }
+
+  if (typeof name !== 'string') throw bad();
+  if (!DATA.races.some((race) => race.id === raceId)) throw bad();
+  if (!DATA.cultures.some((culture) => culture.id === cultureId)) throw bad();
+  if (!DATA.backgrounds.some((bg) => bg.id === backgroundId)) throw bad();
+  if (!classById(classId)) throw bad();
+  if (!isKnownSub(classId, subId)) throw bad();
+  if (!Array.isArray(attrs) || attrs.length !== ATTR_KEYS.length) throw bad();
+  for (const attr of attrs) {
+    if (!isInt(attr, MIN_ATTR, MAX_ATTR)) throw bad();
+  }
 
   const attrRecord = {} as Record<AttrKey, number>;
   ATTR_KEYS.forEach((key: AttrKey, index: number) => {
@@ -157,7 +164,9 @@ export function fromWire(w: unknown): Build {
   if (!Array.isArray(w)) throw bad();
   // Indexing, not destructuring, so a missing part arrives as undefined and is refused.
   const modeFlag: unknown = w[0];
-  const active = asInt(w[1], 0, SLOTS - 1);
+  // Older links always carried 0, when a build had one character; slots are 1-based now.
+  const slotNumber = asInt(w[1], 0, SLOTS);
+  const active = slotNumber === 0 ? 1 : slotNumber;
   const notes: unknown = w[2];
   if (modeFlag !== 0 && modeFlag !== 1) throw bad();
   if (typeof notes !== 'string') throw bad();
@@ -166,7 +175,7 @@ export function fromWire(w: unknown): Build {
   // A link with no character in it is not a build, even though every slot would be empty on its own.
   if (!rest.some((slot) => slot !== 0)) throw bad();
   const slots = rest.map((slot) => slotFromWire(slot));
-  if (!slots[active]) throw bad();
+  if (!slots[active - 1]) throw bad();
 
   const build: Build = {
     mode: modeFlag === 1 ? 'party' : 'single',
@@ -176,8 +185,9 @@ export function fromWire(w: unknown): Build {
   };
 
   // The background always belongs to the chosen culture, as the app itself keeps it.
+  // A companion's background is the data file's, and may be one no playable culture lists.
   slots.forEach((slot, index) => {
-    if (!slot) return;
+    if (!slot || slot.kind === 'companion') return;
     const culture = DATA.cultures.find((item) => item.id === slot.cultureId)!;
     if (!culture.backgroundIds.includes(slot.backgroundId)) {
       slots[index] = { ...slot, backgroundId: culture.backgroundIds[0] ?? slot.backgroundId };

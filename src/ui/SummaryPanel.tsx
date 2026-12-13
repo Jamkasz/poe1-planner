@@ -122,10 +122,10 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
   // arrives as the screen narrows mounts against a fresh ref rather than the pointer's half-made move.
   useEffect(() => () => onInspect(null), [onInspect]);
 
-  const character = state.build.slots[state.build.active];
+  const character = state.build.slots[state.build.active - 1];
   if (!character) return null;
   // A page still holding an older character must not add a second summary to the screen.
-  if (state.build.slots.findIndex((item) => item === character) !== state.build.active) return null;
+  if (state.build.slots.findIndex((item) => item === character) !== state.build.active - 1) return null;
 
   const clearInRow = () => {
     if (lineOwnsEnter.current) {

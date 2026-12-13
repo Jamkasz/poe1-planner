@@ -1,8 +1,9 @@
-import { DATA, byName } from '../data';
+import { DATA, byName, makeCompanion } from '../data';
 import { newBuild, newCharacter } from './build';
 import type { Build } from './build';
 import type { Action, State } from './reducer';
 import { initialState, reducer } from './reducer';
+import { availableTalents } from './picks';
 
 const frenzyId = byName(DATA.abilities, 'Frenzy').id;
 const barbaricYellId = byName(DATA.abilities, 'Barbaric Yell').id;
@@ -30,7 +31,7 @@ test('every action acts on the active slot', () => {
     ...base,
     build: {
       ...base.build,
-      active: 1,
+      active: 2,
       slots: [base.build.slots[0], second, null, null, null, null],
     },
   };
@@ -299,7 +300,96 @@ test('resetCharacter keeps the name and restores 15 attribute points', () => {
 
 test('resetCharacter on a blank slot changes nothing', () => {
   const base = initialState();
-  const state: State = { ...base, build: { ...base.build, active: 1 } };
+  const state: State = { ...base, build: { ...base.build, active: 2 } };
   expect(reducer(state, { type: 'resetCharacter' })).toBe(state);
+});
+
+const EDER = 2;
+
+function partyState(): State {
+  const base = initialState();
+  return {
+    ...base,
+    build: {
+      ...base.build,
+      mode: 'party',
+      slots: [base.build.slots[0], makeCompanion(EDER), null, null, null, null],
+    },
+  };
+}
+
+test('setMode keeps the slots and single mode makes the Watcher active', () => {
+  const start = initialState();
+  const party = reducer(start, { type: 'setMode', mode: 'party' });
+  expect(party.build.mode).toBe('party');
+  expect(party.build.slots).toEqual(start.build.slots);
+  const away: State = { ...party, build: { ...party.build, active: 2 } };
+  const single = reducer(away, { type: 'setMode', mode: 'single' });
+  expect(single.build.mode).toBe('single');
+  expect(single.build.active).toBe(1);
+});
+
+test('selectSlot takes a filled slot, starts at level 1 and ignores the rest', () => {
+  const state: State = { ...partyState(), level: 5 };
+  const picked = reducer(state, { type: 'selectSlot', slot: 2 });
+  expect(picked.build.active).toBe(2);
+  expect(picked.level).toBe(1);
+  expect(reducer(state, { type: 'selectSlot', slot: 3 })).toBe(state);
+  expect(reducer(state, { type: 'selectSlot', slot: 0 })).toBe(state);
+  expect(reducer(state, { type: 'selectSlot', slot: 7 })).toBe(state);
+});
+
+test('setSlot makes a custom adventurer named for its slot', () => {
+  const next = reducer(initialState(), { type: 'setSlot', slot: 2, content: 'custom' });
+  const made = next.build.slots[1]!;
+  expect(made.kind).toBe('custom');
+  expect(made.name).toBe('Adventurer 2');
+});
+
+test('a companion moves to its new slot instead of appearing twice', () => {
+  const once = reducer(initialState(), { type: 'setSlot', slot: 2, content: { companionId: EDER } });
+  const moved = reducer(once, { type: 'setSlot', slot: 3, content: { companionId: EDER } });
+  expect(moved.build.slots[1]).toBeNull();
+  expect(moved.build.slots[2]!.kind).toBe('companion');
+  expect(moved.build.slots[2]!.companionId).toBe(EDER);
+});
+
+test('setSlot ignores slot 0 and slots above 6', () => {
+  const state = initialState();
+  expect(reducer(state, { type: 'setSlot', slot: 0, content: 'custom' })).toBe(state);
+  expect(reducer(state, { type: 'setSlot', slot: 7, content: 'custom' })).toBe(state);
+});
+
+test('emptying the active slot makes the Watcher active', () => {
+  const state: State = { ...partyState(), build: { ...partyState().build, active: 2 } };
+  const empty = reducer(state, { type: 'setSlot', slot: 2, content: 'empty' });
+  expect(empty.build.slots[1]).toBeNull();
+  expect(empty.build.active).toBe(1);
+});
+
+test("a companion's identity and attributes are fixed", () => {
+  const state: State = { ...partyState(), build: { ...partyState().build, active: 2 } };
+  expect(reducer(state, { type: 'setName', name: 'Not Eder' })).toBe(state);
+  expect(reducer(state, { type: 'setRace', raceId: 2 })).toBe(state);
+  expect(reducer(state, { type: 'changeAttr', key: 'mig', delta: 1 })).toBe(state);
+  expect(
+    reducer(state, { type: 'togglePick', pick: 'ability', id: byName(DATA.abilities, 'Frenzy').id }),
+  ).toBe(state);
+});
+
+test('a companion can still plan picks above level 1', () => {
+  const state: State = {
+    ...partyState(),
+    build: { ...partyState().build, active: 2 },
+    level: 2,
+  };
+  const offer = availableTalents(state.build.slots[1]!, 2)[0]!;
+  const picked = reducer(state, { type: 'togglePick', pick: 'talent', id: offer.id });
+  expect(picked.build.slots[1]!.levels[1]!.talents).toContain(offer.id);
+});
+
+test('resetCharacter on a companion restores the data file character', () => {
+  const state: State = { ...partyState(), build: { ...partyState().build, active: 2 } };
+  expect(reducer(state, { type: 'resetCharacter' }).build.slots[1]).toEqual(makeCompanion(EDER));
 });
 

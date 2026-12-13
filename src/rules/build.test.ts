@@ -1,3 +1,4 @@
+import { DATA, makeCompanion } from '../data';
 import { emptyLevel, newBuild, newCharacter } from './build';
 
 test('new build shape', () => {
@@ -5,6 +6,9 @@ test('new build shape', () => {
   expect(b.slots).toHaveLength(6);
   expect(b.slots[0]!.levels).toHaveLength(16);
   expect(b.slots.slice(1)).toEqual([null, null, null, null, null]);
+  expect(b.mode).toBe('single');
+  // Slot numbers are what the player sees, so a fresh build starts on slot 1.
+  expect(b.active).toBe(1);
 });
 
 test('emptyLevel returns fresh arrays and skill records', () => {
@@ -35,4 +39,13 @@ test('newCharacter has the full default set', () => {
   expect(c.levels[0]).not.toBe(c.levels[1]);
   c.levels[0]!.skills.lore = 5;
   expect(c.levels[1]!.skills.lore).toBe(0);
+});
+
+test('companion 1 is Aloth, a wizard with 4 level-1 spells and kind companion', () => {
+  const aloth = makeCompanion(1);
+  expect(aloth.kind).toBe('companion');
+  expect(aloth.companionId).toBe(1);
+  expect(aloth.name).toBe('Aloth');
+  expect(DATA.classes.find((klass) => klass.id === aloth.classId)?.key).toBe('wizard');
+  expect(aloth.levels[0]!.abilities).toHaveLength(4);
 });

@@ -52,7 +52,7 @@ export default function LevelPanel({
   summaryAtBottom = false,
   ownsNotes = false,
 }: LevelPanelProps) {
-  const character = state.build.slots[state.build.active];
+  const character = state.build.slots[state.build.active - 1];
   if (!character) return null;
 
   // The build has one note. The caller marks the one page that speaks for the active character

@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { expect } from 'vitest';
-import { DATA, byName } from '../data';
+import { DATA, byName, makeCompanion } from '../data';
 import type { ClassKey, SkillKey } from '../data/types';
 import { newCharacter } from './build';
 import type { Character } from './build';
@@ -397,4 +397,11 @@ test('sanitize is idempotent: a second pass changes nothing and removes nothing'
 
   expect(twice.character).toEqual(once.character);
   expect(twice.removed).toEqual([]);
+});
+
+test("sanitize never changes a companion's level 1", () => {
+  const aloth = makeCompanion(1);
+  const checked = sanitize(aloth);
+  expect(checked.character.levels[0]).toEqual(aloth.levels[0]);
+  expect(checked.removed).toEqual([]);
 });
