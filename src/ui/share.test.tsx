@@ -121,6 +121,32 @@ describe('share link', () => {
     expect(screen.getByLabelText('Name')).toHaveValue('Watcher');
   });
 
+  test('a link that could not be read keeps its message until the player closes it', async () => {
+    // A timed dismissal hid the only explanation of an empty sheet: a reader or a slow visitor
+    // could miss it. The player closes this one themselves.
+    hash('#b=1.!!!!');
+    render(<App />);
+
+    const notice = await screen.findByText('This link could not be read. Starting with an empty build.');
+    await new Promise((resolve) => setTimeout(resolve, 4500));
+
+    expect(notice).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
+
+  test('a link from a newer version keeps its message and closes only on Close', async () => {
+    hash('#b=2.xyz');
+    render(<App />);
+
+    const notice = await screen.findByText('This link was made with a newer version of the planner. Reload the page and try again.');
+    await new Promise((resolve) => setTimeout(resolve, 4500));
+    expect(notice).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByText('This link was made with a newer version of the planner. Reload the page and try again.')).not.toBeInTheDocument();
+  });
+
   test('a build opened from a link is not saved until an edit, then it is saved and the hash is cleared', async () => {
     // Every value written is looked at: the empty stand-in sheet a link opens with is a write like
     // any other. The counting storage is put in place after the link is in the address, since the

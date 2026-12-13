@@ -210,6 +210,8 @@ function App() {
       <Toast
         message={linkMessage ?? (state.noticeDone ? null : noticeMessage(state.removed, state.moved))}
         tone={linkMessage !== null ? 'error' : 'info'}
+        // A link that could not be read is the only explanation of an empty sheet, so it waits.
+        sticky={linkMessage !== null}
         onDone={() => {
           if (linkMessage !== null) setLinkMessage(null);
           else dispatch({ type: 'dismissRemoved' });

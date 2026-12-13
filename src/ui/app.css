@@ -460,6 +460,18 @@ dialog.copy-link .link-field {
   box-shadow: 0 8px 24px var(--shadow-deep);
 }
 .toast.error { border-color: var(--red); }
+.toast:has(.toast-close) { display: flex; align-items: center; gap: 12px; }
+.toast-close {
+  flex: none;
+  font: inherit;
+  color: var(--light);
+  background: none;
+  border: 1px solid var(--stone-edge);
+  border-radius: 2px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.toast-close:hover { border-color: var(--light-dim); }
 
 footer { color: var(--light-dim); font-size: 14px; text-align: center; padding-top: 4px; }
 footer a { color: var(--light); }
