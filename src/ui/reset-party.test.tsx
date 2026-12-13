@@ -29,7 +29,7 @@ describe('Reset party', () => {
     await user.click(screen.getByRole('button', { name: 'Party' }));
     const actions = document.querySelector('header .actions')!;
     const labels = [...actions.querySelectorAll('button')].map((button) => button.textContent);
-    expect(labels).toEqual(['Single', 'Party', 'Copy link', 'Reset character', 'Reset party']);
+    expect(labels).toEqual(['Single', 'Party', 'Randomize', 'Copy link', 'Reset character', 'Reset party']);
   });
 
   test('opens the confirmation with the exact words, Cancel first and focused', async () => {

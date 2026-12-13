@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalSt
 import type { Ability, Talent } from '../data/types';
 import { decodeBuild } from '../rules/codec';
 import { reduceReload } from '../rules/picks';
+import { randomize } from '../rules/random';
 import { initialState, reducer } from '../rules/reducer';
 import type { State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
@@ -152,6 +153,17 @@ function App() {
 
   const reset = () => dispatch({ type: 'resetCharacter' });
 
+  // The character on the page: in party mode the pressed slot, in single mode the Watcher.
+  const activeCharacter = state.build.slots[state.build.active - 1] ?? null;
+
+  // A random fill of the character on the page, never the whole party. Throws only if there is
+  // nobody on the page to fill, which the header turns into its own error line.
+  const randomizeActive = () => {
+    if (!activeCharacter) throw new Error('no character');
+    const filled = randomize(activeCharacter, Math.random);
+    dispatch({ type: 'replaceCharacter', character: filled });
+  };
+
   return (
     <div className="app">
       <Header
@@ -159,6 +171,9 @@ function App() {
         onReset={reset}
         onMode={(mode) => dispatch({ type: 'setMode', mode })}
         onResetParty={() => dispatch({ type: 'resetBuild' })}
+        canRandomize={activeCharacter !== null}
+        onRandomize={randomizeActive}
+        activeCharacter={activeCharacter ?? initialState().build.slots[0]!}
       />
       {state.build.mode === 'party' ? (
         <PartyBar state={state} dispatch={dispatch} />

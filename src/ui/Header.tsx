@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { encodeBuild } from '../rules/codec';
-import type { Build } from '../rules/build';
+import type { Build, Character } from '../rules/build';
+import { hasChoices } from '../rules/choices';
 import ConfirmDialog from './ConfirmDialog';
 import CopyLinkDialog from './CopyLinkDialog';
 import Toast from './Toast';
@@ -11,21 +12,66 @@ type HeaderProps = {
   onMode: (mode: 'single' | 'party') => void;
   /** Clears the whole party and returns the app to a fresh single-mode Watcher. */
   onResetParty: () => void;
+  /** Whether the random fill can run at all; pressing the button is the only way to know. */
+  canRandomize: boolean;
+  /** Fills the character on the page with a random build; throws on the rare case it cannot. */
+  onRandomize: () => void;
+  /** The character on the page, for the dialog's words and whether it has a choice to lose. */
+  activeCharacter: Character;
 };
 
 type Notice = { message: string; tone: 'info' | 'error' };
 
+/** The dialog's words, exactly as the design page gives them. */
+const RANDOM_BODY =
+  'Every choice for this character will be replaced by a random one: race, culture, background, class, attributes, all sixteen levels and skills. The name stays.';
+
+function companionRandomBody(name: string): string {
+  return `${name}'s race, culture, class and attributes stay as they are. Every level after the first gets random picks, and the level 1 picks stay. The name stays.`;
+}
+
 /**
- * The title and the build's two actions. Copy link is the everyday one, so it comes first; reset
- * is the dangerous one, so it asks first.
+ * The title and the build's actions, left to right from making a build to keeping it to throwing it
+ * away: Randomize makes, Copy link keeps, the two resets throw away.
  */
-export default function Header({ build, onReset, onMode, onResetParty }: HeaderProps) {
+export default function Header({
+  build,
+  onReset,
+  onMode,
+  onResetParty,
+  canRandomize,
+  onRandomize,
+  activeCharacter,
+}: HeaderProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [manualLink, setManualLink] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [askingParty, setAskingParty] = useState(false);
-  // The dialog unmounts on its own confirm, so the button gets focus back by hand afterwards.
+  const [askingRandom, setAskingRandom] = useState(false);
+  // The dialogs unmount on their own confirm, so a button gets focus back by hand afterwards.
   const partyRef = useRef<HTMLButtonElement>(null);
+  const randomRef = useRef<HTMLButtonElement>(null);
+
+  // The toast comes after the fill, never before a question that is still open.
+  const randomizeNow = () => {
+    try {
+      onRandomize();
+    } catch {
+      // Everything is local, but a bad round must not leave a dead button.
+      setNotice({ message: 'That did not work. Try again.', tone: 'error' });
+      return;
+    }
+    setNotice({ message: 'Random build made.', tone: 'info' });
+  };
+
+  const startRandomize = () => {
+    if (!canRandomize) {
+      setNotice({ message: 'That did not work. Try again.', tone: 'error' });
+      return;
+    }
+    if (hasChoices(activeCharacter)) setAskingRandom(true);
+    else randomizeNow();
+  };
 
   const copyLink = async () => {
     let link: string;
@@ -67,6 +113,9 @@ export default function Header({ build, onReset, onMode, onResetParty }: HeaderP
               Party
             </button>
           </div>
+          <button ref={randomRef} type="button" onClick={startRandomize}>
+            Randomize
+          </button>
           <button type="button" onClick={() => void copyLink()}>
             Copy link
           </button>
@@ -110,6 +159,22 @@ export default function Header({ build, onReset, onMode, onResetParty }: HeaderP
         onCancel={() => {
           setAskingParty(false);
           partyRef.current?.focus();
+        }}
+      />
+
+      <ConfirmDialog
+        open={askingRandom}
+        title="Randomize this character?"
+        body={activeCharacter.kind === 'companion' ? companionRandomBody(activeCharacter.name) : RANDOM_BODY}
+        confirmLabel="Randomize"
+        onConfirm={() => {
+          // The dialog closes first, so the toast never shows while the question is still open.
+          setAskingRandom(false);
+          randomizeNow();
+        }}
+        onCancel={() => {
+          setAskingRandom(false);
+          randomRef.current?.focus();
         }}
       />
     </>

@@ -4,6 +4,8 @@ type ConfirmDialogProps = {
   open: boolean;
   title: string;
   body: string;
+  /** A line under the body in smaller words, as on Reset character; nothing when left out. */
+  reason?: string;
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -17,6 +19,7 @@ export default function ConfirmDialog({
   open,
   title,
   body,
+  reason,
   confirmLabel,
   onConfirm,
   onCancel,
@@ -76,6 +79,7 @@ export default function ConfirmDialog({
     >
       <h2 id="confirm-title">{title}</h2>
       <p>{body}</p>
+      {reason ? <p>{reason}</p> : null}
       <div className="confirm-actions">
         <button
           ref={cancelRef}
