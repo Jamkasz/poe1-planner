@@ -96,6 +96,13 @@ describe('Reset party', () => {
     expect(single).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(single).toHaveFocus());
 
+    // One owner only: the Reset party button that opened the dialog is gone, so the dialog's own
+    // restore stays out of this and the header sends focus to Single. If both fired, the dialog's
+    // second frame would land on the page body; jsdom runs those frames a fixed time later, so
+    // the wait below is long enough for both of them to have run.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(document.activeElement).toBe(single);
+
     // The dialog's own buttons are gone from the tab order. In a real browser Tab from the toggle
     // crosses to the page below the header, where the Character select comes first; jsdom's own
     // tab order is flat, so here it only needs to show the toggle's next stop is not a dead zone.

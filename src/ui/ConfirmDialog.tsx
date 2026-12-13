@@ -29,10 +29,8 @@ export default function ConfirmDialog({
   // The control that had focus when the dialog opened. showModal() forgets it when the dialog is
   // opened from an effect, a moment after the click already moved focus to the body.
   const opener = useRef<HTMLElement | null>(null);
-  // Cancel or confirm ran and focus should go back once the dialog has left the page. A confirm
-  // can also change the page under the opener, so it may ask for somewhere else instead.
+  // Cancel or confirm ran and focus should go back once the dialog has left the page.
   const returnFocus = useRef(false);
-  const returnTo = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -58,15 +56,18 @@ export default function ConfirmDialog({
     cancelRef.current?.focus();
   }, [open]);
 
-  // After Cancel or confirm the dialog is gone; put focus back on the control that opened it, or
-  // on the one the confirm named. A real browser's own close step (Escape, or the confirm closing
-  // it) restores that mostly by itself, and a confirm that removes the dialog while it is open
-  // leaves focus on the page body, so the second frame after it has gone is the safe moment.
+  // After Cancel or confirm the dialog is gone; put focus back on the control that opened it. A
+  // real browser's own close step (Escape, or the confirm closing it) restores that mostly by
+  // itself, and a confirm that removes the dialog while it is open leaves focus on the page body,
+  // so the second frame after it has gone is the safe moment. When the opener is no longer in the
+  // page, the change on confirm removed it on purpose: whoever made that change owns where focus
+  // goes next (a confirmed Reset party sends it to the Single button), and this path stays out.
   useEffect(() => {
     if (open || !returnFocus.current) return;
     returnFocus.current = false;
-    const target = returnTo.current ?? opener.current;
-    returnTo.current = null;
+    const target = opener.current;
+    opener.current = null;
+    if (!target || !target.isConnected) return;
     // The document outlives the dialog, so it is the one asked for the frame, not the dialog.
     const view = dialogRef.current?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? null : window);
     let second = 0;
@@ -117,9 +118,8 @@ export default function ConfirmDialog({
           type="button"
           onClick={() => {
             // showModal() hands focus back to the page body itself on close, so the opener is put
-            // back by hand once the dialog has gone. The header may name another control instead.
+            // back by hand once the dialog has gone, unless the confirm removed it.
             returnFocus.current = true;
-            returnTo.current = null;
             onConfirm();
           }}
         >
