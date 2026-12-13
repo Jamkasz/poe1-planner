@@ -7,9 +7,23 @@ type ConfirmDialogProps = {
   /** A line under the body in smaller words, as on Reset character; nothing when left out. */
   reason?: string;
   confirmLabel: string;
+  /** Where focus goes when this dialog closes, as a CSS selector for the page to look up again. */
+  returnTo?: string;
+  /** Where focus goes after a confirmed answer; `returnTo` covers Cancel and Escape. */
+  confirmReturnTo?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
+
+/**
+ * Focus on the element a selector names, looked up now so a page rebuilt since the dialog
+ * opened still finds the new one. Nothing when the selector finds nothing in the page.
+ */
+function focusTarget(selector: string | undefined): void {
+  if (!selector || typeof document === 'undefined') return;
+  const target = document.querySelector<HTMLElement>(selector);
+  if (target && target.isConnected) target.focus();
+}
 
 /**
  * A question with two answers, Cancel first and focused. While closed nothing is in the page, so
@@ -21,6 +35,8 @@ export default function ConfirmDialog({
   body,
   reason,
   confirmLabel,
+  returnTo,
+  confirmReturnTo,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -31,6 +47,8 @@ export default function ConfirmDialog({
   const opener = useRef<HTMLElement | null>(null);
   // Cancel or confirm ran and focus should go back once the dialog has left the page.
   const returnFocus = useRef(false);
+  // Which of the two selectors the closing answer uses: the confirm one only after a confirm.
+  const afterConfirm = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -56,36 +74,50 @@ export default function ConfirmDialog({
     cancelRef.current?.focus();
   }, [open]);
 
-  // After Cancel or confirm the dialog is gone; put focus back on the control that opened it. A
-  // real browser's own close step (Escape, or the confirm closing it) restores that mostly by
-  // itself, and a confirm that removes the dialog while it is open leaves focus on the page body,
-  // so the second frame after it has gone is the safe moment. When the opener is no longer in the
-  // page, the change on confirm removed it on purpose: whoever made that change owns where focus
-  // goes next (a confirmed Reset party sends it to the Single button), and this path stays out.
+  // After Cancel or confirm the dialog is gone; put focus back on the control that opened it, or on
+  // the one `returnTo` names. The control is looked up again when it is needed, never stored: a
+  // confirmed Randomize rebuilds nearly the whole page, so the button that had focus is a different
+  // node afterwards, and a stored one would point at a node no longer in the page. The lookup runs
+  // on each of the first frames after that, and once more 100 ms later, well after any rebuild.
   useEffect(() => {
     if (open || !returnFocus.current) return;
     returnFocus.current = false;
-    const target = opener.current;
+    const confirmed = afterConfirm.current;
+    afterConfirm.current = false;
+    const selector = confirmed ? (confirmReturnTo ?? returnTo) : returnTo;
+    const stored = opener.current;
     opener.current = null;
-    if (!target || !target.isConnected) return;
+    if (!selector && (!stored || !stored.isConnected)) return;
+    const put = () => {
+      if (selector) focusTarget(selector);
+      else stored?.focus();
+    };
     // The document outlives the dialog, so it is the one asked for the frame, not the dialog.
     const view = dialogRef.current?.ownerDocument.defaultView ?? (typeof window === 'undefined' ? null : window);
-    let second = 0;
-    let first = 0;
-    if (view && typeof view.requestAnimationFrame === 'function') {
-      first = view.requestAnimationFrame(() => {
-        second = view.requestAnimationFrame(() => target?.focus());
-      });
-    } else {
-      target?.focus();
+    if (!view || typeof view.requestAnimationFrame !== 'function') {
+      put();
+      return;
     }
-    return () => {
-      if (view && first) {
-        view.cancelAnimationFrame(first);
-        if (second) view.cancelAnimationFrame(second);
-      }
+    // Every frame, and a 100 ms timer as well: a browser that is busy with a large new page can
+    // leave animation frames waiting, and focus must not be lost to that.
+    const frames: number[] = [];
+    let count = 0;
+    const done = () => count >= 12;
+    const step = () => {
+      count += 1;
+      put();
+      if (!done()) frames.push(view.requestAnimationFrame(step));
     };
-  }, [open]);
+    frames.push(view.requestAnimationFrame(() => frames.push(view.requestAnimationFrame(step))));
+    const timer = view.setTimeout(() => {
+      count += 12;
+      put();
+    }, 100);
+    return () => {
+      frames.forEach((id) => view.cancelAnimationFrame(id));
+      view.clearTimeout(timer);
+    };
+  }, [open, returnTo, confirmReturnTo]);
 
   if (!open) return null;
 
@@ -117,9 +149,10 @@ export default function ConfirmDialog({
         <button
           type="button"
           onClick={() => {
-            // showModal() hands focus back to the page body itself on close, so the opener is put
-            // back by hand once the dialog has gone, unless the confirm removed it.
+            // The page can be rebuilt by the answer and the browser then leaves focus on the body,
+            // so the named control is put back by hand once the dialog has gone.
             returnFocus.current = true;
+            afterConfirm.current = true;
             onConfirm();
           }}
         >

@@ -53,6 +53,11 @@ export default function Header({
   const randomRef = useRef<HTMLButtonElement>(null);
   const singleRef = useRef<HTMLButtonElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
+  // Where each confirm sends focus afterwards, looked up again once the page has settled: a random
+  // fill rebuilds the header button itself, so a stored one would be a node no longer in the page.
+  const RANDOM_TARGET = '[data-focus="randomize"]';
+  const RESET_TARGET = '[data-focus="reset-character"]';
+  const PARTY_TARGET = '[data-focus="mode-single"]';
 
   // The toast comes after the fill, never before a question that is still open.
   const randomizeNow = () => {
@@ -73,15 +78,6 @@ export default function Header({
     }
     if (hasChoices(activeCharacter)) setAskingRandom(true);
     else randomizeNow();
-  };
-
-  // A confirmed party reset removes the button that opened the dialog, so focus goes to the mode
-  // button that is pressed afterwards. It runs once the next markup is in the page, since a
-  // removed dialog cannot hand focus back by itself and the opening button is gone by then.
-  const focusAfterPartyReset = () => {
-    const put = () => (singleRef.current ?? resetRef.current)?.focus();
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(put);
-    else put();
   };
 
   const copyLink = async () => {
@@ -112,6 +108,7 @@ export default function Header({
             <button
               ref={singleRef}
               type="button"
+              data-focus="mode-single"
               aria-pressed={build.mode === 'single'}
               onClick={() => onMode('single')}
             >
@@ -125,13 +122,13 @@ export default function Header({
               Party
             </button>
           </div>
-          <button ref={randomRef} type="button" onClick={startRandomize}>
+          <button ref={randomRef} type="button" data-focus="randomize" onClick={startRandomize}>
             Randomize
           </button>
           <button type="button" onClick={() => void copyLink()}>
             Copy link
           </button>
-          <button ref={resetRef} type="button" onClick={() => setAsking(true)}>
+          <button ref={resetRef} type="button" data-focus="reset-character" onClick={() => setAsking(true)}>
             Reset character
           </button>
           {build.mode === 'party' && (
@@ -151,6 +148,8 @@ export default function Header({
         title="Reset this character?"
         body="Every ability, talent, skill and note for this character will be cleared."
         confirmLabel="Reset"
+        returnTo={RESET_TARGET}
+        confirmReturnTo={RESET_TARGET}
         onConfirm={() => {
           setAsking(false);
           onReset();
@@ -163,11 +162,12 @@ export default function Header({
         title="Reset the whole party?"
         body="Every character in all six slots will be cleared, and the Watcher will start again. The share link stays the same."
         confirmLabel="Reset party"
+        returnTo={PARTY_TARGET}
+        confirmReturnTo={PARTY_TARGET}
         onConfirm={() => {
           setAskingParty(false);
           onResetParty();
           setNotice({ message: 'Party reset.', tone: 'info' });
-          focusAfterPartyReset();
         }}
         onCancel={() => {
           setAskingParty(false);
@@ -180,10 +180,11 @@ export default function Header({
         title="Randomize this character?"
         body={activeCharacter.kind === 'companion' ? companionRandomBody(activeCharacter.name) : RANDOM_BODY}
         confirmLabel="Randomize"
+        returnTo={RANDOM_TARGET}
+        confirmReturnTo={RANDOM_TARGET}
         onConfirm={() => {
           // The dialog closes first, so the toast never shows while the question is still open.
           setAskingRandom(false);
-          // The shared dialog puts focus back on the button that opened it once it has closed.
           randomizeNow();
         }}
         onCancel={() => {

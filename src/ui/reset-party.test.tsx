@@ -112,6 +112,18 @@ describe('Reset party', () => {
     expect(screen.getByLabelText('Character')).toBeInTheDocument();
   });
 
+  test('confirming Reset character puts focus back on its own button', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Reset character' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset' }));
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-focus="reset-character"]')).toHaveFocus(),
+    );
+  });
+
   test('Cancel and Escape on Reset party still give focus back to the Reset party button', async () => {
     const user = await partyWithEder();
     const button = screen.getByRole('button', { name: 'Reset party' });

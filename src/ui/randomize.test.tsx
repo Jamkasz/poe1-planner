@@ -107,6 +107,24 @@ describe('Randomize button', () => {
     expect(screen.getByRole('button', { name: /^Level 16, / })).toBeInTheDocument();
   });
 
+  test('confirming puts focus on the Randomize button even when the header button is newly drawn', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await chooseClass(user, /Wizard/);
+
+    const oldButton = screen.getByRole('button', { name: 'Randomize' });
+    await user.click(oldButton);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Randomize' }));
+
+    // A random fill can redraw the header, so the button that was pressed is not necessarily the
+    // one that has to take focus: the page's own data-focus marker finds whichever is on screen.
+    await waitFor(() => {
+      const current = document.querySelector('[data-focus="randomize"]');
+      expect(current).not.toBeNull();
+      expect(current).toHaveFocus();
+    });
+  });
+
   test('confirming puts focus back on the Randomize button', async () => {
     const user = userEvent.setup();
     render(<App />);
