@@ -854,7 +854,7 @@ UI:
 ### Phase 1 release check (not a slice)
 
 - [ ] Run `npm run build`. Expected: the JS bundle reported by Vite is under 400 kB gzipped (N4).
-- [ ] Run `grep -rn "dangerouslySetInnerHTML\|https\?://" src --include='*.ts' --include='*.tsx' | grep -v "\.test\."`. Expected: no `dangerouslySetInnerHTML`; the only URLs are the wiki and repository links in `Footer` (N2, N9). Wiki URLs inside `src/data/*.json` are fine.
+- [ ] Run `grep -rn "dangerouslySetInnerHTML\|https\?://" src --include='*.ts' --include='*.tsx' | grep -v "\.test\."`. Expected: no `dangerouslySetInnerHTML`; the only URLs are the wiki and repository links in `Footer` (N2, N9) and the wiki source links in `src/ui/spiritForm.ts` (F17); there are no other http(s) URLs. Wiki URLs inside `src/data/*.json` are fine.
 - [ ] Walk F1–F30 in `docs/requirements.md` on the deployed site and tick each. Report any that fails.
 
 ---
