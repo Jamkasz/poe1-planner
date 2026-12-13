@@ -1,6 +1,6 @@
 import { DATA, byName, makeCompanion } from '../data';
 import { newBuild, newCharacter } from './build';
-import type { Build } from './build';
+import type { Build, Character } from './build';
 import type { Action, State } from './reducer';
 import { initialState, reducer } from './reducer';
 import { availableTalents } from './picks';
@@ -302,6 +302,35 @@ test('resetCharacter on a blank slot changes nothing', () => {
   const base = initialState();
   const state: State = { ...base, build: { ...base.build, active: 2 } };
   expect(reducer(state, { type: 'resetCharacter' })).toBe(state);
+});
+
+test('replaceCharacter swaps the active character and sanitizes it', () => {
+  const base = initialState();
+  const state: State = { ...base, level: 4 };
+  // A talent the fighter cannot take is removed by sanitize, which is how the test sees it ran.
+  const made = newCharacter('Random one');
+  const tampered: Character = {
+    ...made,
+    levels: made.levels.map((entry, index) =>
+      index === 1 ? { ...entry, talents: [greaterLayOnHandsId] } : entry,
+    ),
+  };
+  const next = reducer(state, { type: 'replaceCharacter', character: tampered });
+  expect(next.build.slots[0]!.name).toBe('Random one');
+  expect(next.build.slots[0]!.levels[1]!.talents).toEqual([]);
+  expect(next.removed.length).toBe(1);
+  expect(next.level).toBe(4);
+});
+
+test('replaceCharacter acts on the active slot only', () => {
+  const state = partyState();
+  const made = newCharacter('Slot two');
+  const next = reducer({ ...state, build: { ...state.build, active: 2 } }, {
+    type: 'replaceCharacter',
+    character: made,
+  });
+  expect(next.build.slots[0]).toBe(state.build.slots[0]);
+  expect(next.build.slots[1]!.name).toBe('Slot two');
 });
 
 test('resetBuild clears the whole party back to a single Watcher', () => {

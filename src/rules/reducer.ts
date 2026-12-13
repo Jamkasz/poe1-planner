@@ -47,6 +47,7 @@ export type Action =
   | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[]; moved?: MovedPick[] }
   | { type: 'resetCharacter' }
   | { type: 'resetBuild' }
+  | { type: 'replaceCharacter'; character: Character }
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
@@ -295,6 +296,23 @@ export function reducer(state: State, action: Action): State {
         moved: action.moved ?? [],
         noticeDone: false,
       };
+
+    case 'replaceCharacter': {
+      const index = state.build.active - 1;
+      if (!state.build.slots[index]) return state;
+      const { character, removed } = sanitize(action.character);
+      return {
+        ...state,
+        build: {
+          ...state.build,
+          slots: state.build.slots.map((slot, i) => (i === index ? character : slot)),
+        },
+        removed,
+        fromLink: false,
+        // Fresh removals are news again; a swap that removed nothing leaves a read notice read.
+        noticeDone: removed.length > 0 ? false : state.noticeDone,
+      };
+    }
 
     // Reset the whole party: single mode, a fresh Watcher in slot 1 and empty slots after it.
     case 'resetBuild':
