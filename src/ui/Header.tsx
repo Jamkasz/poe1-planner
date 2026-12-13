@@ -51,6 +51,8 @@ export default function Header({
   // The dialogs unmount on their own confirm, so a button gets focus back by hand afterwards.
   const partyRef = useRef<HTMLButtonElement>(null);
   const randomRef = useRef<HTMLButtonElement>(null);
+  const singleRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
 
   // The toast comes after the fill, never before a question that is still open.
   const randomizeNow = () => {
@@ -71,6 +73,15 @@ export default function Header({
     }
     if (hasChoices(activeCharacter)) setAskingRandom(true);
     else randomizeNow();
+  };
+
+  // A confirmed party reset removes the button that opened the dialog, so focus goes to the mode
+  // button that is pressed afterwards. It runs once the next markup is in the page, since a
+  // removed dialog cannot hand focus back by itself and the opening button is gone by then.
+  const focusAfterPartyReset = () => {
+    const put = () => (singleRef.current ?? resetRef.current)?.focus();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(put);
+    else put();
   };
 
   const copyLink = async () => {
@@ -99,6 +110,7 @@ export default function Header({
         <div className="actions">
           <div className="mode" role="group" aria-label="Mode">
             <button
+              ref={singleRef}
               type="button"
               aria-pressed={build.mode === 'single'}
               onClick={() => onMode('single')}
@@ -119,7 +131,7 @@ export default function Header({
           <button type="button" onClick={() => void copyLink()}>
             Copy link
           </button>
-          <button type="button" onClick={() => setAsking(true)}>
+          <button ref={resetRef} type="button" onClick={() => setAsking(true)}>
             Reset character
           </button>
           {build.mode === 'party' && (
@@ -155,6 +167,7 @@ export default function Header({
           setAskingParty(false);
           onResetParty();
           setNotice({ message: 'Party reset.', tone: 'info' });
+          focusAfterPartyReset();
         }}
         onCancel={() => {
           setAskingParty(false);

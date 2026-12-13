@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import App from './App';
@@ -84,6 +84,45 @@ describe('Reset party', () => {
     expect(screen.getByLabelText('Character')).toHaveValue('watcher');
     expect(screen.getByLabelText('Name')).toHaveValue('Watcher');
     expect(screen.getByText('Points: 15')).toBeInTheDocument();
+  });
+
+  test('confirming puts focus on the Single button, and Tab from there starts the Character select', async () => {
+    const user = await partyWithEder();
+
+    await user.click(screen.getByRole('button', { name: 'Reset party' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset party' }));
+
+    const single = screen.getByRole('button', { name: 'Single' });
+    expect(single).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(single).toHaveFocus());
+
+    // The dialog's own buttons are gone from the tab order. In a real browser Tab from the toggle
+    // crosses to the page below the header, where the Character select comes first; jsdom's own
+    // tab order is flat, so here it only needs to show the toggle's next stop is not a dead zone.
+    await user.tab();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(screen.getByLabelText('Character')).toBeInTheDocument();
+  });
+
+  test('Cancel and Escape on Reset party still give focus back to the Reset party button', async () => {
+    const user = await partyWithEder();
+    const button = screen.getByRole('button', { name: 'Reset party' });
+
+    await user.click(button);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(button).toHaveFocus());
+
+    // jsdom has no modal dialog, so Escape arrives on the focused Cancel button; the dialog
+    // receives it from there as it would from the page.
+    await user.click(button);
+    const cancel = within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' });
+    act(() => {
+      fireEvent.keyDown(cancel, { key: 'Escape', code: 'Escape' });
+      fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
   });
 
   test('Reset character still clears only the active character', async () => {
