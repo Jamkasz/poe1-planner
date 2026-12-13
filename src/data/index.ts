@@ -19,6 +19,27 @@ import classesJson from './classes.json';
 import abilitiesJson from './abilities.json';
 import talentsJson from './talents.json';
 import companionsJson from './companions.json';
+import itemsJson from './items.json';
+
+/** Slice 10: the equipment slots an item can go in. */
+export type ItemSlot = 'head' | 'neck' | 'armor' | 'hands' | 'ring' | 'feet' | 'waist' | 'weapon1h' | 'weapon2h' | 'shield';
+
+/**
+ * One item from the game. `icon` is a file under public/ (PNG or WebP); `iconMissing` marks the
+ * few items whose icon file the wiki does not have, which the UI shows as an empty icon box.
+ */
+export interface Item {
+  id: number;
+  name: string;
+  icon: string;
+  slot: ItemSlot;
+  type: string;
+  unique: boolean;
+  effects: string[];
+  location: string;
+  wiki: string;
+  iconMissing?: boolean;
+}
 
 const attributes = attributesJson as unknown as Attribute[];
 const skills = skillsJson as unknown as Skill[];
@@ -29,6 +50,7 @@ const classes = classesJson as unknown as ClassDef[];
 const abilities = abilitiesJson as unknown as Ability[];
 const talents = talentsJson as unknown as Talent[];
 const companions = companionsJson as unknown as Companion[];
+const items = (itemsJson as unknown as { items: Item[] }).items;
 
 export const DATA: {
   attributes: Attribute[];
@@ -40,6 +62,7 @@ export const DATA: {
   abilities: Ability[];
   talents: Talent[];
   companions: Companion[];
+  items: Item[];
 } = {
   attributes,
   skills,
@@ -50,6 +73,7 @@ export const DATA: {
   abilities,
   talents,
   companions,
+  items,
 };
 
 export function byId<T extends { id: number }>(list: T[], id: number): T | undefined {
