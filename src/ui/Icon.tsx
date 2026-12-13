@@ -3,7 +3,8 @@ import { useState } from 'react';
 type IconProps = {
   file: string;
   label: string;
-  size: 40 | 24;
+  /** 52 is the equipment slot's icon square. */
+  size: 40 | 24 | 52;
   picked?: boolean;
 };
 

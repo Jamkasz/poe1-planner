@@ -8,6 +8,9 @@ import { MAX_LEVEL } from '../rules/build';
 import { grantedAtLevel } from '../rules/picks';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
+import { SLOT_LABELS, itemToInspectable } from './gearView';
+import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
+import type { Item } from '../data';
 import { attributeBonusLines } from './attrLines';
 import Icon from './Icon';
 import { displayName } from './spiritForm';
@@ -206,11 +209,14 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
     </ul>
   );
 
+  const gearBlock = character ? <EquipmentSummary character={character} onInspect={showLine} /> : null;
+
   if (asSection) {
     return (
       <section className="picksec" aria-label="Build summary" onMouseLeave={clearNow}>
         <h3>Build summary</h3>
         {list}
+        {gearBlock}
       </section>
     );
   }
@@ -219,6 +225,45 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
     <section className="panel" aria-label="Build summary" onMouseLeave={clearNow}>
       <h2>Build summary</h2>
       {list}
+      {gearBlock}
     </section>
+  );
+}
+
+/** What the character wears, one line per filled row: the worn slots, then each usable weapon set. */
+function EquipmentSummary({ character, onInspect }: { character: Character; onInspect: (item: Inspectable) => void }) {
+  const rows: { label: string; item: Item }[] = [];
+  for (const slot of BODY_SLOTS) {
+    const item = DATA.items.find((entry) => entry.id === character.gear.body[slot]);
+    if (item) rows.push({ label: SLOT_LABELS[slot], item });
+  }
+  const sets = weaponSetCount(character);
+  for (let index = 0; index < sets; index += 1) {
+    const set = character.gear.sets[index];
+    for (const hand of ['main', 'off'] as const) {
+      const item = DATA.items.find((entry) => entry.id === (set?.[hand] ?? null));
+      if (item) rows.push({ label: `${hand === 'main' ? 'Main hand' : 'Off hand'} ${index + 1}`, item });
+    }
+  }
+  if (rows.length === 0) {
+    return (
+      <>
+        <h3>Equipment</h3>
+        <p className="sumgear dim">Nothing worn.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h3>Equipment</h3>
+      {rows.map((row) => (
+        <div key={row.label} className="sumgear">
+          <span className="gn">{row.label}</span>
+          <button type="button" className="gv" onClick={() => onInspect(itemToInspectable(row.item))}>
+            {row.item.name}
+          </button>
+        </div>
+      ))}
+    </>
   );
 }
