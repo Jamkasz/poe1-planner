@@ -1,5 +1,7 @@
 import { DATA } from '../data';
 import type { AttrKey, SkillKey } from '../data/types';
+import { emptyGear } from './gear';
+import type { Gear } from './gear';
 
 export const MAX_LEVEL = 16;
 
@@ -21,6 +23,7 @@ export interface Character {
   subId: number | null;
   attrs: Record<AttrKey, number>;
   levels: LevelPlan[];
+  gear: Gear;
 }
 
 export interface Build {
@@ -33,7 +36,7 @@ export interface Build {
 
 export interface Removal {
   level: number;
-  type: 'ability' | 'phrase' | 'talent' | 'skill';
+  type: 'ability' | 'phrase' | 'talent' | 'skill' | 'gear';
   name: string;
   /** The pick's own id, kept for ability, phrase and talent; a skill has none. */
   id?: number;
@@ -70,6 +73,7 @@ export function newCharacter(name = 'Watcher'): Character {
     subId: null,
     attrs,
     levels: Array.from({ length: MAX_LEVEL }, () => emptyLevel()),
+    gear: emptyGear(),
   };
 }
 

@@ -3,6 +3,8 @@ import { ATTR_KEYS, SKILL_KEYS } from '../data/types';
 import type { AttrKey, ClassDef, SkillKey } from '../data/types';
 import { MAX_LEVEL, emptyLevel } from './build';
 import type { Build, Character, LevelPlan, Removal } from './build';
+import { BODY_SLOTS, MAX_SETS, emptyGear } from './gear';
+import type { Gear } from './gear';
 import { sanitize } from './picks';
 
 /** The values the wire layout relies on, spelled once for the validator and the tests. */
@@ -56,7 +58,44 @@ function slotToWire(slot: Character | null): unknown {
     slot.subId ?? 0,
     attrs,
     levels,
+    gearToWire(slot.gear),
   ];
+}
+
+/** Worn gear, then each weapon set: [head, neck, armor, hands, ring1, ring2, feet, waist, m1, o1, ...]. */
+function gearToWire(gear: Gear): unknown[] {
+  const out: unknown[] = [];
+  for (const slot of BODY_SLOTS) out.push(gear.body[slot] ?? 0);
+  for (let index = 0; index < MAX_SETS; index += 1) {
+    const set = gear.sets[index];
+    out.push(set?.main ?? 0, set?.off ?? 0);
+  }
+  return out;
+}
+
+const GEAR_SLOTS = BODY_SLOTS.length;
+const GEAR_LENGTH = GEAR_SLOTS + MAX_SETS * 2;
+
+/** Gear from the extra element; a link written before this slice simply has no gear. */
+function gearFromWire(value: unknown): Gear {
+  if (value === undefined) return emptyGear();
+  if (!Array.isArray(value) || value.length !== GEAR_LENGTH) throw bad();
+  const ids = value.map((id) => asInt(id, 0, Number.MAX_SAFE_INTEGER));
+  const gear = emptyGear();
+  BODY_SLOTS.forEach((slot, index) => {
+    const id = ids[index] ?? 0;
+    gear.body[slot] = id === 0 ? null : id;
+  });
+  for (let index = 0; index < MAX_SETS; index += 1) {
+    const main = ids[GEAR_SLOTS + index * 2] ?? 0;
+    const off = ids[GEAR_SLOTS + index * 2 + 1] ?? 0;
+    const set = gear.sets[index];
+    if (set) {
+      set.main = main === 0 ? null : main;
+      set.off = off === 0 ? null : off;
+    }
+  }
+  return gear;
 }
 
 function isInt(value: unknown, min: number, max: number): value is number {
@@ -91,7 +130,7 @@ function asInt(value: unknown, min: number, max: number): number {
 /** Reads one slot, throwing 'bad link' on any problem so a half-read build is never returned. */
 function slotFromWire(value: unknown): Character | null {
   if (value === 0) return null;
-  if (!Array.isArray(value) || value.length !== 9) throw bad();
+  if (!Array.isArray(value) || value.length < 9 || value.length > 10) throw bad();
   const companionId = asInt(value[0], 0, Number.MAX_SAFE_INTEGER);
   const name: unknown = value[1];
   const raceId = asInt(value[2], 1, Number.MAX_SAFE_INTEGER);
@@ -101,6 +140,7 @@ function slotFromWire(value: unknown): Character | null {
   const subId = asInt(value[6], 0, Number.MAX_SAFE_INTEGER);
   const attrs: unknown = value[7];
   const levels: unknown = value[8];
+  const gear = gearFromWire(value[9]);
   if (!Array.isArray(levels) || levels.length !== MAX_LEVEL) throw bad();
 
   const levelPlans: LevelPlan[] = levels.map((entry: unknown) => {
@@ -126,7 +166,7 @@ function slotFromWire(value: unknown): Character | null {
     if (!companion) throw bad();
     // Identity, attributes and level 1 are the data file's; the link keeps only levels 2 to 16.
     const made = makeCompanion(companionId);
-    return { ...made, levels: [made.levels[0]!, ...levelPlans.slice(1)] };
+    return { ...made, levels: [made.levels[0]!, ...levelPlans.slice(1)], gear };
   }
 
   if (typeof name !== 'string') throw bad();
@@ -156,6 +196,7 @@ function slotFromWire(value: unknown): Character | null {
     subId: subId === 0 ? null : subId,
     attrs: attrRecord,
     levels: levelPlans,
+    gear,
   };
   return character;
 }

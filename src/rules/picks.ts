@@ -2,6 +2,8 @@ import { DATA, byId } from '../data';
 import { SKILL_KEYS } from '../data/types';
 import type { Ability, AbilityKind, ClassKey, Talent } from '../data/types';
 import type { Build, Character, LevelPlan, Removal } from './build';
+import { BODY_SLOTS, MAX_SETS, itemsFor, setGear } from './gear';
+import type { Gear } from './gear';
 import { picksAt } from './progression';
 import { skillPointsLeft } from './skills';
 
@@ -217,7 +219,38 @@ export function sanitize(c: Character): { character: Character; removed: Removal
     }
   }
 
+  // Gear is checked last: everything above can change what a character is allowed to wear (a new
+  // race removes the helmet, a lost talent removes a weapon set). Every removal reports level 0.
+  const gear = sanitizeGear(result);
+  result.gear = gear.gear;
+  removed.push(...gear.removed);
+
   return { character: result, removed };
+}
+
+/** Clears any worn item the character may no longer take, one slot at a time, in a fixed order. */
+function sanitizeGear(c: Character): { gear: Gear; removed: Removal[] } {
+  const removed: Removal[] = [];
+  let gear = c.gear;
+  for (const slot of BODY_SLOTS) {
+    const id = gear.body[slot];
+    if (id === null) continue;
+    const item = DATA.items.find((entry) => entry.id === id);
+    if (item && itemsFor({ ...c, gear }, slot).some((entry) => entry.id === id)) continue;
+    gear = setGear({ ...c, gear }, slot, null);
+    removed.push({ level: 0, type: 'gear', name: item?.name ?? String(id) });
+  }
+  for (let index = 0; index < MAX_SETS; index += 1) {
+    for (const hand of ['main', 'off'] as const) {
+      const id = gear.sets[index]?.[hand] ?? null;
+      if (id === null) continue;
+      const item = DATA.items.find((entry) => entry.id === id);
+      if (item && itemsFor({ ...c, gear }, { set: index, hand }).some((entry) => entry.id === id)) continue;
+      gear = setGear({ ...c, gear }, { set: index, hand }, null);
+      removed.push({ level: 0, type: 'gear', name: item?.name ?? String(id) });
+    }
+  }
+  return { gear, removed };
 }
 /** A pick that had to be re-laid out: its level and kind, the finished sheet's level, and the row. */
 export interface MovedPick {

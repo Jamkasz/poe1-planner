@@ -10,6 +10,7 @@ import type {
   Talent,
 } from './types';
 import type { Character, LevelPlan } from '../rules/build';
+import { emptyGear } from '../rules/gear';
 import attributesJson from './attributes.json';
 import skillsJson from './skills.json';
 import racesJson from './races.json';
@@ -123,5 +124,6 @@ export function makeCompanion(companionId: number): Character {
     subId: companion.subId,
     attrs: { ...companion.attrs },
     levels,
+    gear: emptyGear(),
   };
 }

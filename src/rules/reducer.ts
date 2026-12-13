@@ -3,6 +3,8 @@ import type { AttrKey, SkillKey } from '../data/types';
 import { canChangeAttr } from './attrs';
 import { newBuild, newCharacter } from './build';
 import type { Build, Character, Removal } from './build';
+import { setGear } from './gear';
+import type { GearTarget } from './gear';
 import { availableAbilities, availablePhrases, availableTalents, sanitize } from './picks';
 import type { MovedPick } from './picks';
 import { picksAt } from './progression';
@@ -43,6 +45,7 @@ export type Action =
   | { type: 'selectLevel'; level: number }
   | { type: 'changeSkill'; key: SkillKey; delta: 1 | -1 }
   | { type: 'togglePick'; pick: 'ability' | 'phrase' | 'talent'; id: number }
+  | { type: 'setGear'; target: GearTarget; itemId: number | null }
   | { type: 'setNotes'; notes: string }
   | { type: 'load'; build: Build; fromLink: boolean; removed?: Removal[]; moved?: MovedPick[] }
   | { type: 'resetCharacter' }
@@ -269,9 +272,19 @@ export function reducer(state: State, action: Action): State {
       }));
     }
 
+    // Gear is worn by the active character; the target and the item rule live in `gear.ts`.
+    case 'setGear': {
+      const character = state.build.slots[state.build.active - 1];
+      if (!character) return state;
+      const currentGear = character.gear;
+      const nextGear = setGear(character, action.target, action.itemId);
+      if (nextGear === currentGear) return state;
+      return updateActive(state, (current) => ({ ...current, gear: nextGear }));
+    }
+
     // Notes belong to the build, one string for the active character, so switching level or class
   // never clears them. The field cuts to 500 too; this is the rule the app relies on.
-  case 'setNotes':
+    case 'setNotes':
     return {
       ...state,
       build: { ...state.build, notes: Array.from(action.notes).slice(0, 500).join('') },
