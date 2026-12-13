@@ -182,7 +182,7 @@ function App() {
       </div>
       <Footer />
       <Toast
-        message={linkMessage ?? noticeMessage(state.removed, state.moved)}
+        message={linkMessage ?? (state.noticeDone ? null : noticeMessage(state.removed, state.moved))}
         tone={linkMessage !== null ? 'error' : 'info'}
         onDone={() => {
           if (linkMessage !== null) setLinkMessage(null);

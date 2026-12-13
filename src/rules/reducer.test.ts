@@ -12,7 +12,15 @@ const greaterLayOnHandsId = byName(DATA.talents, 'Greater Lay on Hands').id;
 test('initial state shape', () => {
   const state = initialState();
   // No build has been loaded yet, so nothing may be saved over the player's own build.
-  expect(state).toEqual({ build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null, moved: [] });
+  expect(state).toEqual({
+    build: newBuild(),
+    level: 1,
+    removed: [],
+    fromLink: false,
+    loadedWith: null,
+    moved: [],
+    noticeDone: false,
+  });
 });
 
 test('every action acts on the active slot', () => {
@@ -201,13 +209,21 @@ test('picking Lay on Hands at 1 and Greater Lay on Hands at 2 then unpicking Lay
   ]);
 });
 
-test('dismissRemoved empties removed', () => {
+test('dismissRemoved empties removed and marks the notice read', () => {
   const state: State = {
     ...initialState(),
     removed: [{ level: 1, type: 'ability', name: 'Frenzy' }],
   };
 
-  expect(reducer(state, { type: 'dismissRemoved' }).removed).toEqual([]);
+  const next = reducer(state, { type: 'dismissRemoved' });
+  expect(next.removed).toEqual([]);
+  expect(next.noticeDone).toBe(true);
+});
+
+test('an edit that removes nothing leaves a read notice read', () => {
+  const state: State = { ...initialState(), noticeDone: true };
+
+  expect(reducer(state, { type: 'selectLevel', level: 2 }).noticeDone).toBe(true);
 });
 
 test('setClass removes all picks', () => {

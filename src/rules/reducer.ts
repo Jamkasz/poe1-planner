@@ -17,6 +17,12 @@ export interface State {
   loadedWith: Build | null;
   /** The picks a link had to have re-laid out when it opened, or none. */
   moved: MovedPick[];
+  /**
+   * True once the player has read the notice for this opening, so the toast does not return with
+   * the rearranged sentence after the removal sentence is dismissed. The level note and the row
+   * labels use `moved`, which stays, so that lasting part still shows.
+   */
+  noticeDone: boolean;
 }
 
 // Data ids of the two classes whose sub choice (spirit form, deity) changes what is granted.
@@ -40,7 +46,15 @@ export type Action =
   | { type: 'dismissRemoved' };
 
 export function initialState(): State {
-  return { build: newBuild(), level: 1, removed: [], fromLink: false, loadedWith: null, moved: [] };
+  return {
+    build: newBuild(),
+    level: 1,
+    removed: [],
+    fromLink: false,
+    loadedWith: null,
+    moved: [],
+    noticeDone: false,
+  };
 }
 
 function updateActive(state: State, update: (character: Character) => Character): State {
@@ -56,6 +70,8 @@ function updateActive(state: State, update: (character: Character) => Character)
     },
     removed,
     fromLink: false,
+    // A fresh removal is news again; an edit that removed nothing leaves a read notice read.
+    noticeDone: removed.length > 0 ? false : state.noticeDone,
   };
 }
 
@@ -194,7 +210,9 @@ export function reducer(state: State, action: Action): State {
     };
 
   case 'dismissRemoved':
-      return { ...state, removed: [] };
+      // The whole notice was read: keep what it said on the sheet (the level note and the row
+      // labels live in `moved`), but do not show the toast again.
+      return { ...state, removed: [], noticeDone: true };
 
     // A link or an autosaved build arrives whole and starts on level 1. A build from a link is not
     // saved until the player edits it, so opening someone's link never overwrites their own build.
@@ -207,6 +225,7 @@ export function reducer(state: State, action: Action): State {
         fromLink: action.fromLink,
         loadedWith: action.build,
         moved: action.moved ?? [],
+        noticeDone: false,
       };
 
     // Reset clears the choices and keeps only the name, as the dialog promises.
@@ -224,6 +243,9 @@ export function reducer(state: State, action: Action): State {
         },
         removed: [],
         fromLink: false,
+        // The reset makes a new character: no part of a link's notice belongs to it any more.
+        moved: [],
+        noticeDone: false,
       };
     }
 

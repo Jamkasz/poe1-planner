@@ -156,6 +156,23 @@ describe('a link the planner rearranged', () => {
     expect(within(levelPanel).queryByText(NOTE)).toBeNull();
   });
 
+  test('the notice goes once it has been read, and the level marks stay', async () => {
+    setHash(`#b=${await encodeBuild(buildWith(carnageAsPick('Read Hero')))}`);
+
+    render(<App />);
+
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Read Hero'));
+    expect(screen.getByRole('status')).toHaveTextContent('rearrange');
+    // The toast clears itself after its four seconds, and must not come back as the rearranged
+    // sentence alone and then sit there for the rest of the visit.
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull(), { timeout: 6000 });
+    // What the notice told the player stays visible: the level note and the row label.
+    const levelPanel = screen.getByRole('region', { name: 'Levels' });
+    expect(within(levelPanel).getByText(NOTE)).toBeInTheDocument();
+    const granted = screen.getByRole('region', { name: 'Granted at this level' });
+    expect(within(granted).getByText('moved')).toBeInTheDocument();
+  }, 15000);
+
   test('the first edit clears the address and the notice stays only while the link is open', async () => {
     setHash(`#b=${await encodeBuild(buildWith(carnageAsPick('Edited Hero')))}`);
 
