@@ -23,6 +23,11 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  // The control that had focus when the dialog opened. showModal() forgets it when the dialog is
+  // opened from an effect, a moment after the click already moved focus to the body.
+  const opener = useRef<HTMLElement | null>(null);
+  // Cancel ran and focus should go back once the dialog has left the page.
+  const returnFocus = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -31,6 +36,8 @@ export default function ConfirmDialog({
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') {
         try {
+          // jsdom has no showModal, so the tests must see the opener remembered before the call.
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           dialog.showModal();
         } catch {
           // jsdom and other DOM implementations without modal support still need the content
@@ -38,10 +45,20 @@ export default function ConfirmDialog({
           dialog.setAttribute('open', '');
         }
       } else {
+        // No modal support: remember the opener by hand, as showModal would.
+        opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         dialog.setAttribute('open', '');
       }
     }
     cancelRef.current?.focus();
+  }, [open]);
+
+  // After Cancel the dialog is gone; put focus back on the control that opened it. A plain effect
+  // runs only when React has removed the dialog, so nothing closes over it after this.
+  useEffect(() => {
+    if (open || !returnFocus.current) return;
+    returnFocus.current = false;
+    opener.current?.focus();
   }, [open]);
 
   if (!open) return null;
@@ -53,13 +70,21 @@ export default function ConfirmDialog({
       aria-labelledby="confirm-title"
       onCancel={(event) => {
         event.preventDefault();
+        returnFocus.current = true;
         onCancel();
       }}
     >
       <h2 id="confirm-title">{title}</h2>
       <p>{body}</p>
       <div className="confirm-actions">
-        <button ref={cancelRef} type="button" onClick={onCancel}>
+        <button
+          ref={cancelRef}
+          type="button"
+          onClick={() => {
+            returnFocus.current = true;
+            onCancel();
+          }}
+        >
           Cancel
         </button>
         <button type="button" onClick={onConfirm}>

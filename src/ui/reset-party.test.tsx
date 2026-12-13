@@ -58,6 +58,19 @@ describe('Reset party', () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
+  test('Cancel puts focus back on the Reset party button, not on the page body', async () => {
+    const user = await partyWithEder();
+
+    const button = screen.getByRole('button', { name: 'Reset party' });
+    await user.click(button);
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    // The dialog is gone before focus moves, so the page cannot leave it on the body.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
   test('confirming clears the party, switches to Single and shows the toast', async () => {
     const user = await partyWithEder();
 
