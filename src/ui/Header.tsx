@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { encodeBuild } from '../rules/codec';
 import type { Build } from '../rules/build';
 import ConfirmDialog from './ConfirmDialog';
@@ -9,6 +9,8 @@ type HeaderProps = {
   build: Build;
   onReset: () => void;
   onMode: (mode: 'single' | 'party') => void;
+  /** Clears the whole party and returns the app to a fresh single-mode Watcher. */
+  onResetParty: () => void;
 };
 
 type Notice = { message: string; tone: 'info' | 'error' };
@@ -17,10 +19,13 @@ type Notice = { message: string; tone: 'info' | 'error' };
  * The title and the build's two actions. Copy link is the everyday one, so it comes first; reset
  * is the dangerous one, so it asks first.
  */
-export default function Header({ build, onReset, onMode }: HeaderProps) {
+export default function Header({ build, onReset, onMode, onResetParty }: HeaderProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [manualLink, setManualLink] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [askingParty, setAskingParty] = useState(false);
+  // The dialog unmounts on its own confirm, so the button gets focus back by hand afterwards.
+  const partyRef = useRef<HTMLButtonElement>(null);
 
   const copyLink = async () => {
     let link: string;
@@ -68,6 +73,11 @@ export default function Header({ build, onReset, onMode }: HeaderProps) {
           <button type="button" onClick={() => setAsking(true)}>
             Reset character
           </button>
+          {build.mode === 'party' && (
+            <button ref={partyRef} type="button" onClick={() => setAskingParty(true)}>
+              Reset party
+            </button>
+          )}
         </div>
       </header>
 
@@ -85,6 +95,22 @@ export default function Header({ build, onReset, onMode }: HeaderProps) {
           onReset();
         }}
         onCancel={() => setAsking(false)}
+      />
+
+      <ConfirmDialog
+        open={askingParty}
+        title="Reset the whole party?"
+        body="Every character in all six slots will be cleared, and the Watcher will start again. The share link stays the same."
+        confirmLabel="Reset party"
+        onConfirm={() => {
+          setAskingParty(false);
+          onResetParty();
+          setNotice({ message: 'Party reset.', tone: 'info' });
+        }}
+        onCancel={() => {
+          setAskingParty(false);
+          partyRef.current?.focus();
+        }}
       />
     </>
   );

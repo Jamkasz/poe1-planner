@@ -578,6 +578,8 @@ button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink-dim); }
   header .actions { width: 100%; margin-left: 0; flex-wrap: wrap; justify-content: flex-end; }
   header .mode { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   header .mode button { width: 100%; }
+  /* Copy link, Reset character and Reset party share one row and wrap if they must, never a smaller font. */
+  header .actions > button { flex: 0 0 auto; }
   .pslots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .psel { font-size: 13px; }
   .charselect { justify-items: stretch; }

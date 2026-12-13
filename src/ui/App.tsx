@@ -158,6 +158,7 @@ function App() {
         build={state.build}
         onReset={reset}
         onMode={(mode) => dispatch({ type: 'setMode', mode })}
+        onResetParty={() => dispatch({ type: 'resetBuild' })}
       />
       {state.build.mode === 'party' ? (
         <PartyBar state={state} dispatch={dispatch} />
