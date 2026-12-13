@@ -3548,7 +3548,7 @@
    "type": "Gloves",
    "unique": false,
    "effects": [],
-   "location": "Sold by the travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)3,200, when visiting Caed Nua after the Main Keep is built.",
+   "location": "Sold by the travelling merchant Azzuro for Copper pands (cp)3,200, when visiting Caed Nua after the Main Keep is built.",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Gyrges'_Gloves"
   },
   {
@@ -3762,7 +3762,7 @@
    "type": "Cloak",
    "unique": false,
    "effects": [],
-   "location": "Sold by the travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)1,200, when visiting Caed Nua (after Main Keep is built).",
+   "location": "Sold by the travelling merchant Azzuro for Copper pands (cp)1,200, when visiting Caed Nua (after Main Keep is built).",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Hiro's_Mantle"
   },
   {
@@ -3838,7 +3838,7 @@
    "effects": [
     "DR 9"
    ],
-   "location": "Sold by the travelling merchant Azzuro for 20px|link=Currency|Copper pands (cp)|class=currency-cp1-icon3,200, when visiting Caed Nua (after Main Keep is built).",
+   "location": "Sold by the travelling merchant Azzuro for Copper pands (cp)3,200, when visiting Caed Nua (after Main Keep is built).",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Husk_of_the_Great_Western_Stag"
   },
   {
@@ -4345,7 +4345,7 @@
     "Damage 16-23 Crush",
     "Weapon bonus: DR bypass 3"
    ],
-   "location": "Sold by travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)1,200, when visiting Caed Nua (after the Main Keep is built).",
+   "location": "Sold by travelling merchant Azzuro for Copper pands (cp)1,200, when visiting Caed Nua (after the Main Keep is built).",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Mabec's_Morning_Star"
   },
   {
@@ -4405,7 +4405,7 @@
    "type": "Boots",
    "unique": false,
    "effects": [],
-   "location": "Sold by travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)600, when visiting Caed Nua (after Main Keep is built)",
+   "location": "Sold by travelling merchant Azzuro for Copper pands (cp)600, when visiting Caed Nua (after Main Keep is built)",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Malina's_Boots"
   },
   {
@@ -4733,7 +4733,7 @@
     "Damage 14-21 Crush",
     "Weapon bonus: DR bypass 3"
    ],
-   "location": "Durgan's Battery (Mines): Found in the Hall of Remembrance. Durgan's Battery (Great Hall): Sold by Korbal for x15px|text-bottom|link=Currency|Copper pands (cp)9,788 if you did not prev",
+   "location": "Durgan's Battery (Mines): Found in the Hall of Remembrance. Durgan's Battery (Great Hall): Sold by Korbal for Copper pands (cp)9,788 if you did not prev",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Nightshroud"
   },
   {
@@ -5216,7 +5216,7 @@
    "effects": [
     "DR 6"
    ],
-   "location": "Sold by travelling merchant Azzuro for 20px|link=Currency|Copper pands (cp)|class=currency-cp1-icon600, when visiting Caed Nua (after Main Keep is built)",
+   "location": "Sold by travelling merchant Azzuro for Copper pands (cp)600, when visiting Caed Nua (after Main Keep is built)",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Rebel's_Call"
   },
   {
@@ -5271,7 +5271,7 @@
     "Damage 11-16 Slash",
     "Weapon bonus: Increased crit damage"
    ],
-   "location": "Sold by the travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)600, when visiting Caed Nua (after the Main Keep is restored).",
+   "location": "Sold by the travelling merchant Azzuro for Copper pands (cp)600, when visiting Caed Nua (after the Main Keep is restored).",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Rimecutter"
   },
   {
@@ -5740,7 +5740,7 @@
    "effects": [
     "Deflection +24"
    ],
-   "location": "Sold by the travelling merchant Azzuro for x15px|text-bottom|link=Currency|Copper pands (cp)3,200, when visiting Caed Nua (after the Main Keep is built).",
+   "location": "Sold by the travelling merchant Azzuro for Copper pands (cp)3,200, when visiting Caed Nua (after the Main Keep is built).",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Sc%C3%A2th_Gwannek"
   },
   {
@@ -7309,7 +7309,7 @@
     "Damage 11-16 Slash",
     "Weapon bonus: Increased crit damage"
    ],
-   "location": "Durgan's Battery (Foundry): Chest in the secret treasury room. Durgan's Battery (Great Hall): Sold by Korbal for x15px|text-bottom|link=Currency|Copper pands (cp)6,788, if you did not",
+   "location": "Durgan's Battery (Foundry): Chest in the secret treasury room. Durgan's Battery (Great Hall): Sold by Korbal for Copper pands (cp)6,788, if you did not",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wodewys"
   },
   {
@@ -7333,7 +7333,7 @@
    "effects": [
     "DR 11"
    ],
-   "location": "Sold by travelling merchant Azzuro for 20px|link=Currency|Copper pands (cp)|class=currency-cp1-icon1,400, when visiting Caed Nua (after Main Keep is built)",
+   "location": "Sold by travelling merchant Azzuro for Copper pands (cp)1,400, when visiting Caed Nua (after Main Keep is built)",
    "wiki": "https://pillarsofeternity.fandom.com/wiki/Wurmwull"
   },
   {
