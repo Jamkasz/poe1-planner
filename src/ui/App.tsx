@@ -8,9 +8,9 @@ import type { State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
 import CharacterPanel from './CharacterPanel';
 import DetailPanel from './DetailPanel';
+import EquipTab from './EquipTab';
 import Footer from './Footer';
 import Header from './Header';
-import LevelPanel from './LevelPanel';
 import { noticeMessage } from './movedMessage';
 import PartyBar, { CharacterSelect } from './PartyBar';
 import { displayName } from './spiritForm';
@@ -182,14 +182,13 @@ function App() {
       )}
       <div className="cols">
         <CharacterPanel state={state} dispatch={dispatch} onInspect={setItem} />
-        <LevelPanel
+        <EquipTab
           state={state}
           dispatch={dispatch}
           onInspect={setItem}
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
           summaryAtBottom={phoneLayout}
-          ownsNotes
         />
         <div className="col right">
           {/* Summary first, so a growing detail box below it never moves the rows under the pointer. */}

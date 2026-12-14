@@ -6,6 +6,7 @@ import '@fontsource/eb-garamond/700.css';
 import '@fontsource/eb-garamond/400-italic.css';
 import './ui/theme.css';
 import './ui/app.css';
+import './ui/equip.css';
 import App from './ui/App.tsx';
 
 createRoot(document.getElementById('root')!).render(

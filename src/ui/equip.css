@@ -1,0 +1,67 @@
+
+/* Slice 10: the Levels / Equipment tab switch and the equipment screen. The middle column sits on the
+   dark page, not on parchment, so its own words take the page's light ink; the picker is parchment and
+   keeps the dark ink. */
+
+.equipcol { color: var(--page-ink, #e8dcc2); }
+.equipcol .lvltabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid rgba(232, 220, 194, 0.25); }
+.equipcol .lvltabs [role="tab"] {
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(232, 220, 194, 0.6); background: transparent;
+  border: 1px solid transparent; border-bottom: 2px solid transparent; border-radius: 3px 3px 0 0;
+  padding: 6px 12px; cursor: pointer; box-shadow: none; filter: none;
+}
+.equipcol .lvltabs [role="tab"]:hover { color: #f3e9d2; }
+.equipcol .lvltabs [role="tab"]:focus-visible { outline: 2px solid rgba(232, 220, 194, 0.8); outline-offset: 1px; }
+.equipcol .lvltabs [role="tab"][aria-selected="true"] { color: #f7efdc; border-bottom-color: #c9a35a; }
+.equipcol .lvltabs .badge { font-size: 12px; font-weight: 400; color: rgba(232, 220, 194, 0.65); letter-spacing: 0; text-transform: none; }
+
+.equipment h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(232, 220, 194, 0.65); }
+.slots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; }
+.setnav { display: grid; gap: 4px; }
+.slot {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-areas: "ico name" "ico item" "ico effect"; column-gap: 10px; row-gap: 1px; align-items: center;
+  width: 100%; padding: 5px 6px; text-align: left; color: #efe5cc; font: inherit;
+  background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(232, 220, 194, 0.16); border-radius: 3px;
+  box-shadow: none; cursor: pointer;
+}
+.slot:hover { background: rgba(232, 220, 194, 0.1); border-color: rgba(232, 220, 194, 0.45); filter: none; color: #fbf4e3; }
+.slot:focus-visible { outline: 2px solid rgba(232, 220, 194, 0.8); outline-offset: 1px; }
+.slot .ico { grid-area: ico; width: 52px; height: 52px; }
+.slot .sname { grid-area: name; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(232, 220, 194, 0.62); line-height: 1.1; }
+.slot .item { grid-area: item; font-weight: 600; line-height: 1.15; }
+.slot .item.dim { font-weight: 400; color: rgba(232, 220, 194, 0.55); }
+.slot .effect { grid-area: effect; font-size: 13px; line-height: 1.15; color: #e0a89a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .effect:empty { display: none; }
+.slot.is-off { cursor: default; opacity: .6; }
+.slot.is-off:hover { background: rgba(0, 0, 0, 0.18); border-color: rgba(232, 220, 194, 0.16); }
+.slot.is-off .effect { color: rgba(232, 220, 194, 0.7); font-style: italic; }
+.slot.is-target { border-color: #c9a35a; background: rgba(232, 220, 194, 0.12); }
+.slot .ico.has-art { background: linear-gradient(#3a3128, #241d16); border: 1px solid rgba(232, 220, 194, 0.3); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.slot .ico.has-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+dialog.picker { width: min(560px, 92vw); max-height: 82vh; padding: 14px 16px; color: var(--ink); }
+.picker h2 { margin: 0 0 6px; font-size: 18px; }
+.picker h2 span { font-size: 13px; font-weight: 400; color: var(--ink-dim); }
+.picker-reason { margin: 0 0 8px; font-style: italic; color: var(--ink-dim); }
+.picker .field { display: grid; gap: 2px; margin-bottom: 6px; color: var(--ink); }
+.picker .field input { color: var(--ink); background: #fbf6ea; }
+.picker .chk { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 6px; color: var(--ink); }
+.picker-list { list-style: none; margin: 0; padding: 0; max-height: 44vh; overflow: auto; border-top: 1px solid var(--rule); }
+.picker-list .item button { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; width: 100%; padding: 4px 6px; text-align: left; color: var(--ink); font: inherit; background: transparent; border: 1px solid transparent; border-radius: 3px; box-shadow: none; filter: none; cursor: pointer; }
+.picker-list .item button:hover { background: var(--hover-fill); border-color: var(--hover-border); color: var(--ink); }
+.picker-list .nm { font-weight: 600; }
+.picker-list .ty { font-size: 13px; color: var(--ink-dim); }
+.picker-list .fx { display: block; font-size: 13px; color: var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-empty { margin: 8px 0; color: var(--ink-dim); }
+.picker .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+
+.sumgear { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-bottom: 1px dotted var(--rule); padding: 1px 6px 1px 34px; color: var(--ink); }
+.sumgear .gn { color: var(--ink-dim); }
+.sumgear .gv { font: inherit; color: var(--ink); background: transparent; border: 0; box-shadow: none; padding: 0; text-align: right; cursor: pointer; filter: none; }
+.sumgear.dim { color: var(--ink-dim); }
+
+@media (max-width: 720px) {
+  .slots { grid-template-columns: minmax(0, 1fr); }
+}

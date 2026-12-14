@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "import-data": "node scripts/import-wiki.mjs"
+    "import-data": "node scripts/import-wiki.mjs",
+    "import-items": "node scripts/import-items.mjs"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.3.1",
@@ -44,3 +45,4 @@
     "vitest": "^5.1.2"
   }
 }
+
