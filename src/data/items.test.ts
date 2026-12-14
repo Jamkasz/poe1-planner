@@ -56,6 +56,40 @@ describe('item data (Slice 10 hand-off 1)', () => {
     expect(new Set(items().map((item) => item.name.toLowerCase())).size).toBe(items().length);
   });
 
+  test('every body item carries its effect text, unless it is a mundane base item', () => {
+    // The wiki keeps body-item bonuses in Item_poe1.enchantments (item_bonuses and effects are
+    // usually blank), so the importer must read that field too. These 43 items are the plain ones
+    // whose wiki row has no bonus text at all: base helms, hoods, hats, cloaks and the racial
+    // clothing. Any body item outside this list must have at least one effect line.
+    const MUNDANE = new Set([
+      'Acorn Helm', 'Aedyre Clothing', 'Cape', "Captain Fortanero's Hat", 'Cloak of the Obsidian Order',
+      'Cloth Bandana', 'Club of Refined and Prestigious Gentlemen Membership Ring', 'Crested Hat',
+      "Duelist's Hat", 'Dyrwoodan Clothing', 'Floppy Hat', 'Frog Helm', 'Full Helm', 'Great Helm', 'Helm',
+      'Hood', 'Hooded Turban', 'Iron Flail Archer Coif', 'Iron Flail Champion Helm',
+      'Iron Flail Infantry Helm', "Iron Flail Warlock's Helm", 'Ixamitl Clothing', 'Mail Coif',
+      'Nasal Helm', 'Ondrite Paladin Helm', 'Ondrite Tidalfist Mask', 'Open Helm', 'Padded Cap',
+      'Plumed Helm', 'Ram Horn Helm', 'Simple Clothing', 'Skaen Cultist Hood', "Skaen Initiate's Hood",
+      'Small Horn Helm', 'Soft Hat', 'Tarnished Locket', 'Thimble Hat', 'Tricorne Hat', 'Tundra Hood',
+      'Turban', 'Vailian Clothing', 'Winged Helm', 'Woedica Hood',
+    ]);
+    const body = ['head', 'neck', 'hands', 'ring', 'waist', 'feet', 'armor'];
+    for (const item of items().filter((entry) => body.includes(entry.slot))) {
+      if (MUNDANE.has(item.name)) continue;
+      expect(item.effects.length, `${item.name} ships no effect line`).toBeGreaterThan(0);
+    }
+    // And the list cannot rot: a mundane item that later gains wiki text must leave the list.
+    for (const item of items().filter((entry) => MUNDANE.has(entry.name))) {
+      expect(item.effects.length, `${item.name} now has text, remove it from MUNDANE`).toBe(0);
+    }
+  });
+
+  test('enchantment text from the wiki reaches the shipped file', () => {
+    // The exact item that exposed the bug: its bonus lives only in Item_poe1.enchantments.
+    const ring = items().find((item) => item.name === 'Ring of Searing Flames');
+    expect(ring).toBeDefined();
+    expect(ring!.effects.join(' | ')).toMatch(/Minor Spellbind: Combusting Wounds/);
+  });
+
   test('no wiki markup leaked into the text', () => {
     for (const item of items()) {
       expect(item.name, 'name').not.toMatch(WIKI_MARKUP);

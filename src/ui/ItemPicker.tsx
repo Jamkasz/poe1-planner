@@ -98,6 +98,14 @@ export default function ItemPicker({ state, dispatch, target, label, onClose }: 
             placeholder="Name or effect"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            // A search box has its own Escape (clear the text). Here one press should cancel the
+            // picker, the same as Escape anywhere else in the dialog.
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                onClose();
+              }
+            }}
           />
         </div>
         <label className="chk">

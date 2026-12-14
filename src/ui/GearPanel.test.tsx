@@ -93,6 +93,15 @@ describe('the Equipment tab', () => {
     await user.click(within(screen.getByRole('dialog', { name: /head/i })).getByRole('button', { name: /^close$/i }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: /^Head,/i })).toHaveFocus();
+
+    // With text in the search box, one Escape closes the picker instead of only clearing the text.
+    await user.click(screen.getByRole('button', { name: /^Head,/i }));
+    const box = within(screen.getByRole('dialog', { name: /head/i })).getByLabelText('Search');
+    await user.type(box, 'helm');
+    expect(box).toHaveValue('helm');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Head,/i })).toHaveFocus();
   });
 
   test('a blocked off hand does not open a picker', async () => {

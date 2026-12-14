@@ -44,7 +44,7 @@ export const PROVENANCE = {
   slot: 'Item_poe1.equipment_slot (Fingers -> ring); Armor_poe1 -> armor; Shield_poe1 -> shield; Weapon_poe1.handing (One-handed -> weapon1h, else weapon2h)',
   type: 'Item_poe1.item_type, Armor_poe1.armor_type, Shield_poe1.shield_type, Weapon_poe1.weapon_type',
   unique: 'is_unique of the source table (yes/no)',
-  effects: 'weapon: Weapon_poe1.damage + damage_type as the first line, then weapon_bonuses; shield: deflection_mod as Deflection +N, then shield_bonuses; armor: dr_base as DR N, then armor_bonuses; item: items are effects from both item_bonuses and effects (the wiki puts bonus lines in either)',
+  effects: 'weapon: Weapon_poe1.damage + damage_type as the first line, then weapon_bonuses; shield: deflection_mod as Deflection +N, then shield_bonuses; armor: dr_base as DR N, then armor_bonuses; item: items are effects from item_bonuses, effects and enchantments (the wiki keeps bonus lines in any of the three; most body items use enchantments)',
   location: 'Cargo location, wiki markup removed, first 200 characters',
   wiki: 'the item page on the wiki, from its name',
 };
@@ -52,7 +52,7 @@ export const PROVENANCE = {
 const TABLES = {
   item: {
     table: 'Item_poe1',
-    fields: ['name', 'icon', 'equipment_slot', 'item_type', 'is_unique', 'item_bonuses', 'effects', 'location', 'internalname'],
+    fields: ['name', 'icon', 'equipment_slot', 'item_type', 'is_unique', 'item_bonuses', 'effects', 'enchantments', 'location', 'internalname'],
     keep: (row) => SLOT_OF_EQUIPMENT_SLOT[text(row, 'equipment_slot')] !== undefined,
   },
   armor: {
@@ -213,7 +213,7 @@ async function downloadIcon(file, target) {
 }
 
 /** effectLines builds the readable lines, with the wiki's own words and no invented numbers. */
-function effectLines(kind, row) {
+export function effectLines(kind, row) {
   const lines = [];
   const bonus = (raw) => {
     const stripped = plainLocation(raw);
@@ -238,6 +238,7 @@ function effectLines(kind, row) {
   } else {
     bonus(text(row, 'item_bonuses'));
     bonus(text(row, 'effects'));
+    bonus(text(row, 'enchantments'));
   }
   return [...new Set(lines)].slice(0, 8);
 }
