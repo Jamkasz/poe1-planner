@@ -58,6 +58,10 @@ function SlotRow({
   const name = item ? item.name : 'Empty';
   const effect = item ? (item.effects[0] ?? '') : reason;
   const focus = () => onInspect(item ? itemToInspectable(item) : null);
+  // A blocked slot is inert: no picker, no click handler at all, while still readable with a screen reader.
+  const open = () => {
+    if (!dim) onOpen(target);
+  };
 
   return (
     <button
@@ -69,7 +73,7 @@ function SlotRow({
       aria-current={choosing ? true : undefined}
       onFocus={focus}
       onMouseEnter={focus}
-      onClick={() => onOpen(target)}
+      onClick={open}
     >
       <span className={'ico' + (item ? ' has-art' : '')}>
         {item ? <Icon file={iconFile(item)} label="" size={52} /> : <span className="glyph" aria-hidden="true" />}

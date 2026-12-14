@@ -80,26 +80,26 @@ export default function EquipTab({
           Equipment <span className="badge">{sets} sets</span>
         </button>
       </div>
-      <div id="levels" role="tabpanel" aria-labelledby="tab-levels" hidden={tab !== 'levels'}>
-        <LevelPanel
-          state={state}
-          dispatch={dispatch}
-          onInspect={onInspect}
-          abilityToInspectable={abilityToInspectable}
-          talentToInspectable={talentToInspectable}
-          summaryAtBottom={summaryAtBottom}
-          ownsNotes
-        />
-      </div>
-      <div
-        id="equipment"
-        role="tabpanel"
-        aria-labelledby="tab-equipment"
-        tabIndex={0}
-        hidden={tab !== 'equipment'}
-      >
-        {tab === 'equipment' ? <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} /> : null}
-      </div>
+      {/* Only the open panel is built: the Levels panel's own root is a grid, which the hidden
+          attribute cannot override, so unmounting is what really hides it. */}
+      {tab === 'levels' ? (
+        <div id="levels" role="tabpanel" aria-labelledby="tab-levels">
+          <LevelPanel
+            state={state}
+            dispatch={dispatch}
+            onInspect={onInspect}
+            abilityToInspectable={abilityToInspectable}
+            talentToInspectable={talentToInspectable}
+            summaryAtBottom={summaryAtBottom}
+            ownsNotes
+          />
+        </div>
+      ) : null}
+      {tab === 'equipment' ? (
+        <div id="equipment" role="tabpanel" aria-labelledby="tab-equipment" tabIndex={0}>
+          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} />
+        </div>
+      ) : null}
     </div>
   );
 }
