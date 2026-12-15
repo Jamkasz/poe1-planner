@@ -13,7 +13,9 @@ export default function Footer() {
       <a href="https://pillarsofeternity.fandom.com" target="_blank" rel="noreferrer">
         Pillars of Eternity Wiki
       </a>
-      , licensed CC BY-SA. Not affiliated with or endorsed by Obsidian Entertainment.{' '}
+      , licensed CC BY-SA. Site icon is original, made for this fan project with an AI picture
+      model and inspired by adra; the game's own icon is not used. Not affiliated with or endorsed
+      by Obsidian Entertainment.{' '}
       {sourceUrl !== null && (
         <a href={sourceUrl} target="_blank" rel="noreferrer">
           Source

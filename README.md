@@ -65,10 +65,12 @@ npm run import-data
 - **Game data:** taken from the [Pillars of Eternity Wiki](https://pillarsofeternity.fandom.com)
   and licensed under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/).
   Attribution goes to the wiki and its contributors.
-- **Game icons and emblems:** game assets used for identification only, served
+- **Game icons and emblems:** game item icons used for identification only, served
   from `public/icons/`. See [`public/icons/NOTICE.txt`](public/icons/NOTICE.txt);
   the folder can be deleted and the site still works, with plain fallback glyphs
   for icons and a bare slot where an emblem has no art.
+- **Site icon:** original artwork made for this fan project with an AI picture
+  model, inspired by the game's adra crystal. The game's own icon is not used.
 - **Font:** EB Garamond is bundled via [`@fontsource/eb-garamond`](https://fontsource.org/fonts/eb-garamond)
   and licensed under the [SIL Open Font License 1.1](https://openfontlicense.org).
 
