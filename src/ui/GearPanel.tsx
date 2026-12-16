@@ -13,7 +13,7 @@ import ItemPicker from './ItemPicker';
 export type GearPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
 };
 
 /** Where a target sits, as a stable CSS selector, so focus can come back to it after the picker. */

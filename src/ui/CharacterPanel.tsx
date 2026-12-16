@@ -5,7 +5,8 @@ import type { Background, ClassDef, Culture, Race, SkillKey, SubOption } from '.
 import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rules/attrs';
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
-import type { Inspectable } from './App';
+import type { Inspectable, OnInspect } from './App';
+import { attrInspectable, statInspectable } from './statInspect';
 import { attributeBonusLines } from './attrLines';
 import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
@@ -17,7 +18,7 @@ import Stepper from './Stepper';
 type CharacterPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: OnInspect;
 };
 
 function signed(value: number): string {
@@ -79,7 +80,17 @@ function backgroundInspectable(background: Background): Inspectable {
 
 export default function CharacterPanel({ state, dispatch, onInspect }: CharacterPanelProps) {
   const [inspected, setInspected] = useState<Inspectable | null>(null);
+  const inspectSource = useRef<'pointer' | 'focus' | 'click' | 'other'>('focus');
+  const inspectSig = useRef('');
+  const [inspectedKey, setInspectedKey] = useState<
+    | { kind: 'attr'; key: import('../data/types').AttrKey }
+    | { kind: 'stat'; label: string }
+    | { kind: 'other' }
+    | null
+  >(null);
   const [pendingClassId, setPendingClassId] = useState<number | null>(null);
+
+
   // The sub-choice row the picker last showed; its entry stays on screen after the list closes.
   const [shownSubRow, setShownSubRow] = useState<number | null>(null);
   // The class that row belongs to, so a class change cannot reuse an id from the last class.
@@ -96,7 +107,8 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
   const inspect = useCallback(
     (item: Inspectable) => {
       setInspected(item);
-      onInspect(item);
+      setInspectedKey({ kind: 'other' });
+      onInspect(item, 'focus');
     },
     [onInspect],
   );
@@ -128,6 +140,23 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
       ? klass.sub?.options.find((option) => option.id === shownSubRow)
       : undefined;
 
+  const inspectedKind = inspectedKey?.kind ?? null;
+  const inspectedAttrKey = inspectedKey?.kind === 'attr' ? inspectedKey.key : null;
+  const inspectedStatLabel = inspectedKey?.kind === 'stat' ? inspectedKey.label : null;
+  useEffect(() => {
+    if (!character || (inspectedKind !== 'attr' && inspectedKind !== 'stat')) return;
+    const next =
+      inspectedKind === 'attr' && inspectedAttrKey !== null
+        ? attrInspectable(character, inspectedAttrKey)
+        : inspectedKind === 'stat' && inspectedStatLabel !== null
+          ? statInspectable(character, state.level, inspectedStatLabel)
+          : null;
+    if (!next) return;
+    const sig = JSON.stringify([inspectedKind, inspectedAttrKey, inspectedStatLabel, next.name, next.lines, next.description]);
+    if (sig === inspectSig.current) return;
+    inspectSig.current = sig;
+    onInspect(next, inspectSource.current === 'pointer' ? 'pointer' : inspectSource.current === 'click' ? 'click' : 'focus');
+  }, [character, state.level, inspectedKind, inspectedAttrKey, inspectedStatLabel, onInspect]);
   if (!character) return null;
 
   const isCompanion = character.kind === 'companion';
@@ -203,6 +232,13 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
   ];
 
   const stats = derivedStats(character, state.level);
+  const displayedInspect =
+    inspectedKey?.kind === 'attr'
+      ? attrInspectable(character, inspectedKey.key)
+      : inspectedKey?.kind === 'stat'
+        ? statInspectable(character, state.level, inspectedKey.label)
+        : inspected;
+
   const statRows: [string, number][] = [
     ['Endurance', stats.endurance],
     ['Health', stats.health],
@@ -342,24 +378,24 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
         </div>
         )}
 
-        {inspected !== null && (
+        {displayedInspect !== null && (
           // Visual phone preview only. The field's name and description are already spoken by
           // its label and aria-describedby, so repeating them here would read the name twice.
           <div className="phone-detail" aria-hidden="true">
             <div className="head">
-              <Icon file={inspected.icon} label={inspected.name} size={24} />
-              <strong>{inspected.name}</strong>
+              <Icon file={displayedInspect.icon} label={displayedInspect.name} size={24} />
+              <strong>{displayedInspect.name}</strong>
             </div>
-            {inspected.description !== '' && <p className="desc">{inspected.description}</p>}
-            {inspected.lines.length > 0 && (
+            {displayedInspect.description !== '' && <p className="desc">{displayedInspect.description}</p>}
+            {displayedInspect.lines.length > 0 && (
               <ul>
-                {inspected.lines.map((line, index) => (
+                {displayedInspect.lines.map((line, index) => (
                   <li key={index}>{line}</li>
                 ))}
               </ul>
             )}
-            {inspected.wiki !== null && (
-              <a href={inspected.wiki} target="_blank" rel="noreferrer">
+            {displayedInspect.wiki !== null && (
+              <a href={displayedInspect.wiki} target="_blank" rel="noreferrer">
                 Wiki
               </a>
             )}
@@ -377,9 +413,18 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
           const bonus = attrBonus(character, key);
           const total = base + bonus;
           const effects = attrEffectText(key, total);
+          const attrItem = attrInspectable(character, key);
+          const showAttr = (source: 'pointer' | 'focus' | 'click') => { inspectSource.current = source; inspectSig.current = JSON.stringify([{ kind: 'attr', key }, attrItem.name, attrItem.lines, attrItem.description]); onInspect(attrItem, source); setInspected(attrItem); setInspectedKey({ kind: 'attr', key }); };
           return (
-            <div className="attr" data-attr={key} key={key}>
-              <b>{attribute.abbr}</b>
+            <div
+              className="attr"
+              data-attr={key}
+              key={key}
+              onMouseEnter={() => showAttr('pointer')}
+              onFocusCapture={() => showAttr('focus')}
+              onClick={(e) => { const t = e.target; if (t instanceof HTMLElement && t.closest('button')) return; showAttr('click'); }}
+            >
+              <b title={attribute.name}>{attribute.abbr}</b>
               {isCompanion ? (
                 <span className="base">{base}</span>
               ) : (
@@ -409,12 +454,28 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
       <section className="panel" aria-label={`Stats at level ${state.level}`}>
         <h2>Stats at level {state.level}</h2>
         <div className="stats">
-          {statRows.map(([label, value]) => (
-            <div key={label}>
-              <span>{label}</span>
-              <b>{value}</b>
-            </div>
-          ))}
+          {statRows.map(([label, value]) => {
+            const statItem = statInspectable(character, state.level, label);
+            const show = (source: 'pointer' | 'focus' | 'click') => { inspectSource.current = source; inspectSig.current = JSON.stringify([{ kind: 'stat', label }, statItem.name, statItem.lines, statItem.description]); onInspect(statItem, source); setInspected(statItem); setInspectedKey({ kind: 'stat', label }); };
+            return (
+              <div
+                key={label}
+                className="stat-row"
+                data-stat={label.toLowerCase()}
+                tabIndex={0}
+                role="group"
+                aria-label={`${label}: ${value}`}
+                aria-description={statItem.description}
+                onMouseEnter={() => show('pointer')}
+                onFocus={() => show('focus')}
+                onClick={() => show('click')}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show('click'); } }}
+              >
+                <span>{label}</span>
+                <b>{value}</b>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -434,3 +495,5 @@ export default function CharacterPanel({ state, dispatch, onInspect }: Character
     </div>
   );
 }
+
+

@@ -3,11 +3,13 @@ import type { Inspectable } from './App';
 
 type DetailPanelProps = {
   item: Inspectable | null;
+  /** False for pointer-only movement, to avoid screen-reader chatter. */
+  announce?: boolean;
 };
 
-export default function DetailPanel({ item }: DetailPanelProps) {
+export default function DetailPanel({ item, announce = true }: DetailPanelProps) {
   return (
-    <section className="parchment detail" aria-live="polite" aria-label="Details">
+    <section className="parchment detail" aria-live={announce ? 'polite' : 'off'} aria-label="Details">
       {item ? (
         <>
           <div className="head">

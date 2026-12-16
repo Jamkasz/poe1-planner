@@ -17,6 +17,9 @@ import { displayName } from './spiritForm';
 import SummaryPanel from './SummaryPanel';
 import Toast from './Toast';
 
+/** Why the details panel is being updated: pointer moves should not be announced. */
+export type InspectSource = 'pointer' | 'focus' | 'click';
+
 /** The phone breakpoint in app.css: below it the right column is hidden and the summary moves down. */
 const PHONE = '(max-width: 720px)';
 
@@ -51,6 +54,8 @@ export type Inspectable = {
   description: string;
   wiki: string | null;
 };
+
+export type OnInspect = (item: Inspectable | null, source?: InspectSource) => void;
 
 /**
  * The first sheet. A link in the address opens as the empty one that is filled in a moment later,
@@ -92,6 +97,12 @@ function talentInspectable(talent: Talent): Inspectable {
 
 function App() {
   const [item, setItem] = useState<Inspectable | null>(null);
+  const [announceInspect, setAnnounceInspect] = useState(true);
+  const inspect = useCallback((next: Inspectable | null, source: InspectSource = 'focus') => {
+    // Set the mode before the content so pointer-only movement is not announced.
+    setAnnounceInspect(source !== 'pointer');
+    setItem(next);
+  }, []);
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const phoneLayout = usePhoneLayout();
 
@@ -181,11 +192,11 @@ function App() {
         <CharacterSelect state={state} dispatch={dispatch} />
       )}
       <div className="cols">
-        <CharacterPanel state={state} dispatch={dispatch} onInspect={setItem} />
+        <CharacterPanel state={state} dispatch={dispatch} onInspect={inspect} />
         <EquipTab
           state={state}
           dispatch={dispatch}
-          onInspect={setItem}
+          onInspect={inspect}
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
           summaryAtBottom={phoneLayout}
@@ -197,12 +208,12 @@ function App() {
             <SummaryPanel
               state={state}
               dispatch={dispatch}
-              onInspect={setItem}
+              onInspect={inspect}
               abilityToInspectable={abilityInspectable}
               talentToInspectable={talentInspectable}
             />
           )}
-          <DetailPanel item={item} />
+          <DetailPanel item={item} announce={announceInspect} />
         </div>
       </div>
       <Footer />

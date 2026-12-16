@@ -22,7 +22,7 @@ import SummaryPanel from './SummaryPanel';
 type LevelPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   /** True when the summary cannot sit in the right column, so it belongs at the end of this panel. */

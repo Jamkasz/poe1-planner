@@ -21,7 +21,7 @@ type Props = {
   /** Inside the level page on a phone, the heading is one of the panel's own h3 sections. */
   asSection?: boolean;
   /** Hovering a line shows its entry in the detail panel; null restores the placeholder. */
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
 };
