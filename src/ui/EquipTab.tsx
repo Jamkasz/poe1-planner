@@ -10,7 +10,7 @@ import { weaponSetCount } from '../rules/gear';
 export type EquipTabProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   summaryAtBottom: boolean;

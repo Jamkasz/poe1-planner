@@ -281,6 +281,9 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
 .stats div { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); }
+.stat-row { cursor: pointer; border-radius: 2px; }
+.stat-row:hover { background: var(--hover-fill); }
+.stat-row:focus-visible { outline: 2px solid var(--white); outline-offset: 1px; box-shadow: 0 0 0 4px var(--red); }
 .stats b { font-weight: 700; }
 
 h3 {
