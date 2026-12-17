@@ -47,9 +47,9 @@ describe('accessibility', () => {
     render(<App />);
     fireEvent.focus(screen.getByLabelText('Race'));
 
-    // Slice 12 V2: long lore now lives in the labelled drawer instead of an inline phone preview.
-    const drawer = screen.getByRole('complementary', { name: 'Information' });
-    expect(drawer).toHaveTextContent('Human');
+    // Slice 13: long lore opens as a labelled card instead of an inline phone preview.
+    const card = screen.getByRole('region', { name: 'Entry details' });
+    expect(card).toHaveTextContent('Human');
   });
 
   test('every img has alt text', () => {

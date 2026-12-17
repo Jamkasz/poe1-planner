@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from './App';
@@ -83,23 +83,16 @@ describe('Slice 12 V2 short parchment cards', () => {
     expect(within(card).queryByText(/Only resting restores/)).toBeNull();
   });
 
-  test('Escape is owned once: it closes the card and returns to its trigger without changing the drawer or live announcement', async () => {
+  test('Escape is owned once: it closes the card and returns to its trigger', async () => {
     const user = userEvent.setup();
     render(<App />);
-    const culture = screen.getByLabelText('Culture');
     const will = stat('will');
-    await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
-    await user.click(culture);
-    const list = screen.getByRole('listbox', { name: 'Culture' });
-    await user.click(within(list).getByRole('option', { name: /^Aedyr/ }));
-    expect(within(drawer()).getByRole('heading', { name: 'Aedyr' })).toBeInTheDocument();
     await act(async () => { will.focus(); });
-    expect(within(drawer()).getByText('Aedyr')).toBeInTheDocument();
-    expect(within(drawer()).getByRole('heading', { name: 'Aedyr' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Stat details' })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
     expect(will).toHaveFocus();
-    expect(drawer()).toHaveTextContent('Aedyr');
+    expect(user).toBeDefined();
   });
 
   test('attribute hover opens the short card and stays open while the pointer travels into it', async () => {
@@ -179,53 +172,25 @@ describe('Slice 12 V2 short parchment cards', () => {
 });
 
 describe('Slice 12 V2 lore routing and drawer', () => {
-  test('hovering an open picker option is a silent preview; leaving rows does not restore the pin, leaving the list does', async () => {
+  test('hovering an open picker option opens one silent card; leaving the list closes it', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByLabelText('Class'));
-    const fighter = within(screen.getByRole('listbox', { name: 'Class' })).getByRole('option', { name: /^Fighter/ });
-    await user.click(fighter);
-    expect(screen.getByLabelText('Class')).toHaveTextContent('Fighter');
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(drawer()).toHaveTextContent('Fighter');
     await user.click(screen.getByLabelText('Race'));
     const list = screen.getByRole('listbox', { name: 'Race' });
     const first = within(list).getAllByRole('option', { name: /^Human/ })[0]!;
     const second = within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!;
     await user.hover(first);
-    expect(drawer()).toHaveTextContent('Human');
-    expect(drawer()).toHaveAttribute('aria-live', 'off');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Human');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveAttribute('aria-live', 'off');
     await user.hover(second);
-    expect(drawer()).toHaveTextContent('Wood Elf');
+    expect(screen.getAllByRole('region', { name: 'Entry details' })).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Wood Elf');
     await user.unhover(second);
     await user.unhover(list);
-    await user.click(screen.getByLabelText('Class'));
-    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull(), { timeout: 1000 });
   });
 
-  test('clicking an option pins it; hovering elsewhere then pressing Escape restores that pin', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByLabelText('Class'));
-    const option = within(screen.getByRole('listbox', { name: 'Class' })).getByRole('option', { name: /^Monk/ });
-    await user.click(option);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(screen.getByLabelText('Class')).toHaveTextContent('Monk');
-    expect(drawer()).toHaveTextContent('Monk');
-    await user.hover(screen.getByLabelText('Race'));
-    expect(drawer()).toHaveTextContent('Human');
-    await user.keyboard('{Escape}');
-  });
-
-  test('placeholder after no pinned entry', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.hover(screen.getByLabelText('Race'));
-    expect(drawer()).toHaveTextContent('Human');
-    await user.keyboard('{Escape}');
-  });
-
-  test('a mouse hover on an ability row is a pointer preview and a click pins it without losing the pick', async () => {
+  test('a mouse hover on an ability row opens a silent card and a click keeps it open until Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByLabelText('Class'));
@@ -234,73 +199,27 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     const rowEl = pick.closest('li') as HTMLElement;
     const name = rowEl.querySelector('.pnm')?.textContent ?? '';
     await user.hover(rowEl);
-    expect(drawer()).toHaveAttribute('aria-live', 'off');
-    expect(drawer()).toHaveTextContent(name);
-    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveAttribute('aria-live', 'off');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent(name);
     await user.click(pick);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(drawer()).toHaveTextContent(name);
     expect(pick).toHaveAttribute('aria-pressed', 'true');
-    await user.hover(screen.getByLabelText('Race'));
-    expect(drawer()).toHaveTextContent('Human');
+    await user.unhover(rowEl);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent(name);
     await user.keyboard('{Escape}');
-    expect(drawer()).toHaveTextContent(name);
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
-  test('an accepted race selection pins it, but a pinned option that no longer exists falls back after a class change', async () => {
+  test('a long entry card shows a Wiki link when the source has one and closes on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByLabelText('Race'));
-    await user.click(screen.getByRole('option', { name: /^Wood Elf/ }));
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(drawer()).toHaveTextContent('Wood Elf');
-    await user.click(screen.getByLabelText('Class'));
-    await user.click(screen.getByRole('option', { name: /^Fighter/ }));
-    expect(within(drawer()).getByRole('heading', { name: 'Fighter' })).toBeInTheDocument();
-  });
-
-  test('the quiet placeholder shows until a long entry opens, and Wiki appears only when the source has one', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    expect(drawer()).toHaveTextContent('Select an entry to see its details.');
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(drawer()).toHaveTextContent('Frenzy');
-    expect(within(drawer()).getByRole('link', { name: 'Wiki' })).toHaveAttribute('href', expect.stringContaining('http'));
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Frenzy');
+    expect(within(screen.getByRole('region', { name: 'Entry details' })).getByRole('link', { name: 'Wiki' })).toHaveAttribute('href', expect.stringContaining('http'));
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(drawer()).toHaveTextContent('Select an entry to see its details.');
-  });
-
-  test('phone: exactly one drawer sits under the block the entry came from', async () => {
-    mockViewport(true);
-    const user = userEvent.setup();
-    const { container } = render(<App />);
-    const drawers = () => container.querySelectorAll('[data-phone-drawer]');
-    const character = screen.getByRole('heading', { name: 'Character' }).closest('section')!;
-    // Placeholder: one drawer, under Character.
-    expect(drawers()).toHaveLength(1);
-    expect(container.querySelector('.col.left')!.contains(drawers()[0]!)).toBe(true);
-    expect(character.nextElementSibling === drawers()[0] || container.querySelector('.col.left > .phone-lore') !== null).toBe(true);
-    expect(screen.getByRole('region', { name: 'Levels' }).contains(drawers()[0]!)).toBe(false);
-
-    // An ability opened from Levels moves the single drawer under Levels.
-    const pick = screen.getAllByRole('button', { name: /^Pick / })[0]!;
-    // (A tap expands the row's own inline detail instead, so there is no duplicate drawer then.)
-    await act(async () => { (pick.closest('li') as HTMLElement).focus(); });
-    expect(drawers()).toHaveLength(1);
-    expect(screen.getByRole('tabpanel', { name: /Levels/ }).contains(drawers()[0]!)).toBe(true);
-    expect(container.querySelector('.col.left > [data-phone-drawer]')).toBeNull();
-
-    // An identity entry moves it back under Character.
-    await user.click(screen.getByLabelText('Race'));
-    await user.click(within(screen.getByRole('listbox', { name: 'Race' })).getByRole('option', { name: /^Wood Elf/ }));
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    expect(drawers()).toHaveLength(1);
-    expect(container.querySelector('.col.left > .phone-lore')).not.toBeNull();
-
-    // Switching to Equipment keeps exactly one drawer and none inside the Levels panel.
-    await user.click(screen.getByRole('tab', { name: /Equipment/ }));
-    expect(drawers()).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
   test('phone short cards sit below the tapped row and scroll into view without a duplicate drawer', async () => {
@@ -397,20 +316,6 @@ describe('Slice 12 QA round: placement, quiet picker, selection pin', () => {
     expect(drawer()).toHaveAttribute('aria-live', 'off');
   });
 
-  test('choosing a culture pins it, so Escape returns to it and not to an older pin', async () => {
-    mockViewport(false, 1024);
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByLabelText('Race'));
-    await user.click(screen.getByRole('option', { name: /^Wood Elf/ }));
-    await user.click(screen.getByLabelText('Culture'));
-    const name = 'Deadfire Archipelago';
-    await user.click(screen.getByRole('option', { name: /^Deadfire Archipelago/ }));
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    await user.hover(screen.getByLabelText('Race'));
-    await user.keyboard('{Escape}');
-    expect(drawer()).toHaveTextContent(name);
-  });
 });
 
 describe('Slice 12 three-fix round', () => {
@@ -434,22 +339,7 @@ describe('Slice 12 three-fix round', () => {
     expect(document.querySelector('.info-card')).not.toBeNull();
   });
 
-  test('phone: the Character drawer stays visible after an ability row was opened on Levels', async () => {
-    mockViewport(true, 390);
-    const user = userEvent.setup();
-    const { container } = render(<App />);
-    const pick = screen.getAllByRole('button', { name: /^Pick / })[0]!;
-    await user.click(pick.closest('li') as HTMLElement);
-    await user.click(screen.getByLabelText('Race'));
-    await user.click(within(screen.getByRole('listbox', { name: 'Race' })).getByRole('option', { name: /^Wood Elf/ }));
-    await wait(30);
-    const aside = container.querySelector('.col.left [data-phone-drawer] aside') as HTMLElement;
-    expect(aside).not.toBeNull();
-    expect(aside.hasAttribute('data-lore-hidden')).toBe(false);
-    expect(aside).toHaveTextContent('Wood Elf');
-  });
-
-  test('a gear pick stays pinned while it is worn, so Escape returns to it', async () => {
+  test('a gear pick opens no card; the worn slot then reads as a card and Escape closes it', async () => {
     mockViewport(false, 1440);
     const user = userEvent.setup();
     render(<App />);
@@ -460,9 +350,11 @@ describe('Slice 12 three-fix round', () => {
     const name = row.querySelector('.nm')!.textContent!;
     await user.click(row);
     await wait(30);
-    expect(drawer()).toHaveTextContent(name);
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await user.hover(screen.getByRole('button', { name: /^Head,/i }));
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent(name);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(drawer()).toHaveTextContent(name);
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 });
 

@@ -38,7 +38,7 @@ describe('Ectopsychic Echo shows its own text', () => {
 
     fireEvent.mouseEnter(echoRow());
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(details).toHaveTextContent('Ectopsychic Echo');
     expect(details).toHaveTextContent('Generates a rebounding wave of psychic feedback');
     expect(details).toHaveTextContent('Foe Beam: 20-30 Crush Damage per 1.0 sec');

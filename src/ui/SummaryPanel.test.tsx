@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data';
@@ -298,6 +298,7 @@ describe('SummaryPanel icons', () => {
 
 // In this environment a React update triggered from a plain DOM event is not applied until the
 // next tick, so these tests wait one tick after such an event before reading the screen.
+const noCard = () => waitFor(() => expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull(), { timeout: 1000 });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 
@@ -307,25 +308,25 @@ describe('SummaryPanel hover', () => {
     await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
     await user.click(stripButton(8));
     await user.hover(row(9));
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
 
     const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
-    fireEvent.mouseOver(line('Ability: Frenzy'));
+    await user.hover(line('Ability: Frenzy'));
     await settle();
     expect(within(details()).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
 
     // Off the lines to a gap between rows: no entry.
     await user.hover(summary().querySelector('.sumlist')!);
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
 
     // The line span is rebuilt by each re-render, so it is found again rather than kept.
-    fireEvent.mouseOver(line('Ability: Frenzy'));
+    await user.hover(line('Ability: Frenzy'));
     await settle();
     expect(within(details()).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
 
     // Leaving the summary entirely, by a click inside the page, clears it too.
     await user.click(stripButton(9));
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
   });
 
   test('the summary heading is no entry', async () => {
@@ -334,14 +335,14 @@ describe('SummaryPanel hover', () => {
     await user.click(stripButton(8));
     await user.hover(row(9));
 
-    fireEvent.mouseOver(
+    await user.hover(
       lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Ability: Frenzy')!,
     );
     await settle();
     expect(within(details()).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
 
     await user.hover(summary().querySelector('h2')!);
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
   });
 
   test('a skill line previews nothing, even inside its row', async () => {
@@ -353,7 +354,7 @@ describe('SummaryPanel hover', () => {
     await user.hover(row(9));
     // A row with only a skill line: hovering it shows nothing.
     await user.hover(row(2));
-    expect(within(details()).queryByRole('heading', { name: 'Athletics' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })?.textContent ?? '').not.toContain('Athletics');
   });
 
   test('hovering a second line on the same row replaces the first', async () => {
@@ -363,12 +364,12 @@ describe('SummaryPanel hover', () => {
     await user.hover(row(9));
 
     const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
-    fireEvent.mouseOver(line('Ability: Frenzy'));
+    await user.hover(line('Ability: Frenzy'));
     await settle();
     expect(within(details()).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
 
     // Each preview re-renders the row, so the next line is looked up again, never held across it.
-    fireEvent.mouseOver(line('Granted: Carnage'));
+    await user.hover(line('Granted: Carnage'));
     await settle();
     expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
     expect(within(details()).queryByRole('heading', { name: 'Frenzy' })).not.toBeInTheDocument();
@@ -385,15 +386,15 @@ describe('SummaryPanel hover', () => {
       await user.click(stripButton(2));
       await user.click(screen.getByRole('button', { name: 'Increase Athletics' }));
 
-      fireEvent.mouseOver(
+      await user.hover(
         lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Ability: Frenzy')!,
       );
       await settle();
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
 
-      fireEvent.mouseOver(lineSpans(2).find((span) => span.querySelector('.txt')?.textContent === 'Athletics +1')!);
+      await user.hover(lineSpans(2).find((span) => span.querySelector('.txt')?.textContent === 'Athletics +1')!);
       await settle();
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
     } finally {
       restore();
     }
@@ -430,7 +431,7 @@ describe('SummaryPanel hover', () => {
       const copies = [...screen.queryAllByRole('region', { name: 'Build summary', hidden: true })];
       const desktopCopy = copies.find((region) => region.classList.contains('panel'));
 
-      fireEvent.mouseOver(invocation);
+      await user.hover(invocation);
       await settle();
       fireEvent.mouseDown(invocation);
       fireEvent.mouseUp(invocation);
@@ -439,7 +440,7 @@ describe('SummaryPanel hover', () => {
 
       expect(stripButton(1)).toHaveAttribute('aria-pressed', 'true');
       // The pointer the tap planted leaves no entry behind.
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
       // The phone copy is the only one at this width, so no second copy hides behind it.
       expect(copies).toHaveLength(1);
       expect(desktopCopy).toBeUndefined();
@@ -460,7 +461,7 @@ describe('SummaryPanel hover', () => {
       await user.hover(row(9));
       // jsdom has no scrolling; the phone row's jump is stubbed.
       (document.querySelector('.panel[aria-label="Levels"]') as HTMLElement).scrollIntoView = () => {};
-      fireEvent.mouseOver(row(1));
+      await user.hover(row(1));
       await settle();
       fireEvent.click(row(1));
       await settle();
@@ -469,7 +470,7 @@ describe('SummaryPanel hover', () => {
       expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
       const levels = screen.getByRole('region', { name: 'Levels' });
       expect(within(levels).getByRole('region', { name: 'Build summary', hidden: true })).toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
     } finally {
       restore();
     }
@@ -482,7 +483,7 @@ describe('SummaryPanel hover', () => {
     try {
       const user = setup();
       await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
-      fireEvent.mouseOver(lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!);
+      await user.hover(lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!);
       await settle();
       expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
 
@@ -506,15 +507,15 @@ describe('SummaryPanel hover', () => {
       const user = setup();
       await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
       await user.click(stripButton(8));
-      fireEvent.mouseOver(
+      await user.hover(
         lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
       );
       await settle();
       expect(within(details()).getByRole('heading', { name: 'Carnage' })).toBeInTheDocument();
 
-      fireEvent.mouseOver(summary().querySelector('.sumlist')!);
+      await user.hover(summary().querySelector('.sumlist')!);
       await settle();
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
     } finally {
       restore();
     }
@@ -543,7 +544,7 @@ describe('SummaryPanel hover', () => {
       const user = setup();
       await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
       await user.click(stripButton(8));
-      fireEvent.mouseOver(
+      await user.hover(
         lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
       );
       await settle();
@@ -555,7 +556,7 @@ describe('SummaryPanel hover', () => {
       await settle();
 
       expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
-      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await noCard();
     } finally {
       Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
     }
@@ -570,7 +571,7 @@ describe('SummaryPanel hover', () => {
     row(1).focus();
 
     expect(row(1)).toHaveFocus();
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
     // The lines are plain spans: no focus stop, and no control inside the row's button.
     expect(row(1).querySelectorAll('.lines button, .lines [tabindex]')).toHaveLength(0);
   });
@@ -614,9 +615,9 @@ describe('SummaryPanel Granted and racial lines', () => {
     const user = setup();
     // Level 9 has no line of its own, so hovering its row starts the summary on no entry.
     await user.hover(row(9));
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
 
-    fireEvent.mouseOver(
+    await user.hover(
       lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
     );
     await settle();
@@ -627,11 +628,11 @@ describe('SummaryPanel Granted and racial lines', () => {
     const user = setup();
     // Level 9 has no line of its own, so hovering its row starts the summary on no entry.
     await user.hover(row(9));
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
 
     const human = DATA.races.find((race) => race.name === 'Human')!;
     const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
-    fireEvent.mouseOver(line(`Racial: ${human.abilityName}`));
+    await user.hover(line(`Racial: ${human.abilityName}`));
     await settle();
 
     const box = details();
@@ -645,7 +646,7 @@ describe('SummaryPanel Granted and racial lines', () => {
 
     // Off the lines to a gap between rows: no entry.
     await user.hover(summary().querySelector('.sumlist')!);
-    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    await noCard();
   });
 
   test('a Druid at level 3 lists one Granted line per tier spell the page shows', async () => {
@@ -667,22 +668,5 @@ describe('SummaryPanel Granted and racial lines', () => {
     expect(granted).toEqual(shown);
     // A form is never a line of its own.
     expect(granted.some((name) => /Spiritshift/i.test(name!))).toBe(false);
-  });
-});
-
-describe('SummaryPanel order', () => {
-  test('at desktop width the reading drawer and the summary share the right column without overlap', () => {
-    const restore = fakeMatchMedia(false);
-    try {
-      setup();
-
-      const right = summary().parentElement!;
-      expect(right).toBe(details().parentElement);
-      // Slice 12: the drawer has its own place above the summary, never on top of it.
-      expect(right.firstElementChild).toBe(details());
-      expect(right.lastElementChild).toBe(summary());
-    } finally {
-      restore();
-    }
   });
 });
