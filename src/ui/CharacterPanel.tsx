@@ -19,7 +19,6 @@ type CharacterPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
   onRefreshLore: LoreRequest;
   onShortBlur: (event: import('react').FocusEvent<HTMLElement>) => void;
   onShortChanged: OnShortChange;
@@ -82,7 +81,7 @@ function backgroundInspectable(background: Background): Inspectable {
   };
 }
 
-export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave, onRefreshLore, onShortBlur, onShortChanged }: CharacterPanelProps) {
+export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLore, onShortBlur, onShortChanged }: CharacterPanelProps) {
   const [pendingClassId, setPendingClassId] = useState<number | null>(null);
 
   // Keep the reading drawer on the just-selected identity entry after a real selection.
@@ -132,7 +131,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
     // First render and slot switches only record the selection; a change in one field shows that field.
     if (before === null || before.key !== now.key) return;
     // A real selection pins its entry, so Escape later returns to it.
-    const pinned = (item: Inspectable, entryId: string) => onInspect({ item, kind: 'long', source: 'focus', entryId, pin: true });
+    const pinned = (item: Inspectable, entryId: string) => onInspect({ item, kind: 'long', source: 'focus', entryId });
     if (klass && before.klass !== now.klass) pinned(classInspectable(klass), `class:${klass.id}`);
     else if (race && before.race !== now.race) pinned(raceInspectable(race), `race:${race.id}`);
     else if (culture && before.culture !== now.culture) pinned(cultureInspectable(culture), `culture:${culture.id}`);
@@ -309,7 +308,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
             groups={racePopGroups}
             value={character.raceId}
             onPick={(raceId) => dispatch({ type: 'setRace', raceId })}
-            onHover={onInspect} onLoreLeave={onLoreLeave}
+            onHover={onInspect}
           />
           <span id="character-race-bonus" className="sr-only">
             {race
@@ -324,7 +323,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
             groups={culturePopGroups}
             value={character.cultureId}
             onPick={(cultureId) => dispatch({ type: 'setCulture', cultureId })}
-            onHover={onInspect} onLoreLeave={onLoreLeave}
+            onHover={onInspect}
           />
           <span id="character-culture-bonus" className="sr-only">
             {culture
@@ -339,7 +338,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
             groups={backgroundPopGroups}
             value={backgroundValue}
             onPick={(backgroundId) => dispatch({ type: 'setBackground', backgroundId })}
-            onHover={onInspect} onLoreLeave={onLoreLeave}
+            onHover={onInspect}
           />
           <span id="character-background-bonus" className="sr-only">
             {background ? `Skill bonus: ${skillLines(background.skillBonus).join(', ')}.` : ''}
@@ -354,7 +353,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
             onPick={(classId) => dispatch({ type: 'setClass', classId })}
             needsConfirm={(classId) => classId !== character.classId && hasAnyPick}
             onConfirmNeeded={(classId) => setPendingClassId(classId)}
-            onHover={onInspect} onLoreLeave={onLoreLeave}
+            onHover={onInspect}
           />
           <span id="character-class-bonus" className="sr-only">
             {klass
@@ -376,10 +375,10 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
                   // The row this field shows keeps its entry on screen, so a reader can study
                   // the lore before pressing Enter on it.
                   const option = shownSubOption && shownSubOption.id === id ? shownSubOption : null;
-                  if (option) onInspect({ item: subEntry(option), kind: 'long', source, entryId: `sub:${klass?.id}:${option.id}`, pin: source === 'click' });
+                  if (option) onInspect({ item: subEntry(option), kind: 'long', source, entryId: `sub:${klass?.id}:${option.id}` });
                 }}
                 onPick={(subId) => dispatch({ type: 'setSub', subId })}
-                onHover={onInspect} onLoreLeave={onLoreLeave}
+                onHover={onInspect}
               />
               <span id="character-sub-bonus" className="sr-only">
                 {klass.sub.options.find((option) => option.id === character.subId)?.name ?? ''}

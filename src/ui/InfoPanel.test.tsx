@@ -48,10 +48,6 @@ function attr(key: string) {
   return document.querySelector(`[data-attr="${key}"]`) as HTMLElement;
 }
 
-function drawer() {
-  return screen.getByRole('complementary', { name: 'Information' });
-}
-
 describe('Slice 12 V2 short parchment cards', () => {
   test('every stat opens its own short card with the approved values and leaves the long-lore drawer alone', async () => {
     const user = userEvent.setup();
@@ -69,7 +65,6 @@ describe('Slice 12 V2 short parchment cards', () => {
       await user.click(stat(label));
       const card = screen.getByRole('region', { name: 'Stat details' });
       expect(within(card).getByText(value)).toBeInTheDocument();
-      expect(within(drawer()).queryByText(value)).toBeNull();
     }
   });
 
@@ -201,8 +196,7 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     await user.hover(rowEl);
     expect(screen.getByRole('region', { name: 'Entry details' })).toHaveAttribute('aria-live', 'off');
     expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent(name);
-    await user.click(pick);
-    expect(pick).toHaveAttribute('aria-pressed', 'true');
+    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
     await user.unhover(rowEl);
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
     expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent(name);
@@ -227,7 +221,7 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     const scrollBy = vi.fn();
     window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
     const user = userEvent.setup();
-    const { container } = render(<App />);
+    render(<App />);
     const accuracy = stat('accuracy');
     accuracy.getBoundingClientRect = () =>
       ({ x: 12, y: 520, width: 366, height: 32, top: 520, bottom: 552, left: 12, right: 378, toJSON: () => ({}) }) as DOMRect;
@@ -235,25 +229,6 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     const card = screen.getByRole('region', { name: 'Stat details' });
     await act(async () => { await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))); });
     expect(Number.parseFloat(card.style.top)).toBeGreaterThanOrEqual(560 - 1);
-    expect(container.querySelectorAll('.phone-lore').length).toBeGreaterThanOrEqual(1);
-  });
-
-  test('desktop places exactly one drawer in the right column ahead of the Build summary', () => {
-    mockViewport(false, 1440);
-    render(<App />);
-    const info = drawer();
-    const right = info.parentElement!;
-    const summary = within(right).getByRole('region', { name: 'Build summary' });
-    expect(info.nextElementSibling).toBe(summary);
-    expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
-    expect(document.querySelector('[data-phone-drawer]')).toBeNull();
-  });
-
-  test('narrow desktop keeps one drawer in its own flow slot above the summary, not beside it', () => {
-    mockViewport(false, 900);
-    render(<App />);
-    expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
-    expect(document.querySelector('[data-phone-drawer]')).toBeNull();
   });
 
   test('stat rows expose name and value as one tab stop with a description', () => {
@@ -313,7 +288,6 @@ describe('Slice 12 QA round: placement, quiet picker, selection pin', () => {
     await user.hover(within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!);
     const status = document.querySelector('.popwrap [role="status"]');
     expect(status?.textContent ?? '').toBe('');
-    expect(drawer()).toHaveAttribute('aria-live', 'off');
   });
 
 });

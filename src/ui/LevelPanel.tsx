@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import type { Dispatch, ReactNode } from 'react';
+import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { Ability, Talent } from '../data/types';
 import { availableAbilities, availablePhrases, availableTalents, grantedAtLevel } from '../rules/picks';
@@ -25,7 +24,6 @@ type LevelPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
   onRefreshLore?: LoreRequest;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
@@ -37,8 +35,6 @@ type LevelPanelProps = {
    */
   ownsNotes?: boolean;
   /** Phone only: the single long-lore drawer follows this active block. */
-  phoneDrawer?: ReactNode;
-  onPickerOpenChange?: (open: boolean) => void;
 };
 
 function signed(value: number): string {
@@ -58,15 +54,8 @@ export default function LevelPanel({
   talentToInspectable,
   summaryAtBottom = false,
   ownsNotes = false,
-  phoneDrawer,
-  onPickerOpenChange,
 }: LevelPanelProps) {
   const character = state.build.slots[state.build.active - 1];
-  const [openPicker, setOpenPicker] = useState('');
-  const setPicker = (id: string) => {
-    setOpenPicker(id);
-    onPickerOpenChange?.(id !== '');
-  };
   if (!character) return null;
 
   // The build has one note. The caller marks the one page that speaks for the active character
@@ -127,7 +116,7 @@ export default function LevelPanel({
     // A phone hover is only the mouse event before a tap; it must not move the layout.
     if (source === 'pointer' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 720px)').matches) return;
     const detail = details.get(keyOf(kind, id));
-    if (detail) onInspect({ item: detail, kind: 'long', source, entryId: keyOf(kind, id), pin: source === 'click' });
+    if (detail) onInspect({ item: detail, kind: 'long', source, entryId: keyOf(kind, id) });
   };
 
   // The checker above asks the drawer to drop entries that are no longer available on this character.
@@ -161,7 +150,7 @@ export default function LevelPanel({
             type="button"
             aria-label="Previous level"
             disabled={level <= 1}
-            onClick={() => { setPicker(''); dispatch({ type: 'selectLevel', level: level - 1 }); }}
+            onClick={() => { dispatch({ type: 'selectLevel', level: level - 1 }); }}
           >
             &lt;
           </button>
@@ -171,7 +160,7 @@ export default function LevelPanel({
               type="button"
               className={value === level ? 'on' : undefined}
               aria-pressed={value === level}
-              onClick={() => { setPicker(''); dispatch({ type: 'selectLevel', level: value }); }}
+              onClick={() => { dispatch({ type: 'selectLevel', level: value }); }}
             >
               {value}
               {missingPicks(value) && <span className="dot" aria-hidden="true" />}
@@ -181,7 +170,7 @@ export default function LevelPanel({
             type="button"
             aria-label="Next level"
             disabled={level >= 16}
-            onClick={() => { setPicker(''); dispatch({ type: 'selectLevel', level: level + 1 }); }}
+            onClick={() => { dispatch({ type: 'selectLevel', level: level + 1 }); }}
           >
             &gt;
           </button>
@@ -216,7 +205,6 @@ export default function LevelPanel({
               movedIds={movedAtLevel('ability')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'ability', id })}
               onInspect={inspect('ability')}
-              onToggleOpenChange={(id, open) => setPicker(open ? `ability:${id}` : '')}
             />
           </section>
         )}
@@ -232,7 +220,6 @@ export default function LevelPanel({
               movedIds={movedAtLevel('phrase')}
               onToggle={(id) => dispatch({ type: 'togglePick', pick: 'phrase', id })}
               onInspect={inspect('ability')}
-              onToggleOpenChange={(id, open) => setPicker(open ? `phrase:${id}` : '')}
             />
           </section>
         )}
@@ -253,7 +240,6 @@ export default function LevelPanel({
                   movedIds={movedAtLevel('talent')}
                   onToggle={(id) => dispatch({ type: 'togglePick', pick: 'talent', id })}
                   onInspect={inspect('talent')}
-                  onToggleOpenChange={(id, open) => setPicker(open ? `talent:${id}` : '')}
                 />
               </div>
             ))}
@@ -289,8 +275,6 @@ export default function LevelPanel({
             );
           })}
         </div>
-
-        {openPicker === '' ? phoneDrawer : null}
 
         {showNotes && (
           <div className="notes">

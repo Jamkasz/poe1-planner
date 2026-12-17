@@ -16,7 +16,6 @@ export type PickerProps = {
   label: string;
   onClose: () => void;
   onInspect?: OnInspect;
-  onLoreLeave?: () => void;
 };
 
 /**
@@ -38,7 +37,7 @@ function filterItems(items: Item[], query: string, uniqueOnly: boolean): Item[] 
  * A native dialog that lists what one slot may take. Opening it moves focus to the search box; Escape
  * and Close return it to the slot that opened it, which the parent puts back.
  */
-export default function ItemPicker({ state, dispatch, target, label, onClose, onInspect, onLoreLeave }: PickerProps) {
+export default function ItemPicker({ state, dispatch, target, label, onClose, onInspect }: PickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -123,10 +122,9 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
             <li key={item.id} className="item">
               <button
                 type="button"
-                onMouseEnter={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'pointer', entryId, pin: false }); }}
-                onMouseLeave={() => onLoreLeave?.()}
-                onFocus={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'focus', entryId, pin: false }); }}
-                onClick={() => { onInspect?.({ item: insp, kind: 'long', source: 'click', entryId, pin: true }); choose(item.id); }}
+                onMouseEnter={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'pointer', entryId }); }}
+                onFocus={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'focus', entryId }); }}
+                onClick={() => { onInspect?.({ item: insp, kind: 'long', source: 'click', entryId }); choose(item.id); }}
                 aria-label={item.name + ', ' + item.type}
               >
                 <span className="ico ico-24">

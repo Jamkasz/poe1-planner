@@ -25,10 +25,6 @@ async function linkWith(build: Parameters<typeof encodeBuild>[0]): Promise<strin
   return encodeBuild(build);
 }
 
-function details() {
-  return screen.getByRole('complementary', { name: 'Information' });
-}
-
 // The autosave effect runs on every build change, so each test starts from an empty store.
 function emptyStore(): Map<string, string> {
   return new Map();
@@ -264,7 +260,6 @@ describe('reset', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Reset' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(details()).toBeInTheDocument();
     expect(pointsText()).toBe('Attributes Points: 15');
     expect(screen.queryByRole('status')).toBeNull();
   });

@@ -19,8 +19,6 @@ type PickListProps = {
   movedIds?: number[];
   onToggle: (id: number) => void;
   onInspect: (id: number | null, source: InspectSource) => void;
-  /** Lets the phone view hide its separate drawer while this row's inline detail is expanded. */
-  onToggleOpenChange?: (id: number, open: boolean) => void;
 };
 
 export default function PickList({
@@ -31,7 +29,6 @@ export default function PickList({
   movedIds = [],
   onToggle,
   onInspect,
-  onToggleOpenChange,
 }: PickListProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
@@ -54,7 +51,6 @@ export default function PickList({
                 const next = expanded ? null : item.id;
                 setExpandedId(next);
                 onInspect(item.id, 'click');
-                onToggleOpenChange?.(item.id, next !== null);
               }}
             >
               <span className="pico">

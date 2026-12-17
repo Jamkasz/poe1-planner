@@ -90,7 +90,7 @@ button:disabled { opacity: 1; color: #b4b1a6; background: linear-gradient(var(--
 /* Group 6: places that had no colour rule */
 .char-label { color: var(--light); }
 input::placeholder, textarea::placeholder { color: #5f523d; opacity: 1; }
-.lore-wiki a, .parchment a { color: var(--red); }
+.parchment a { color: var(--red); }
 
 .info-card-long { width: 360px; max-height: min(320px, 60vh); overflow-y: auto; }
 .info-card-head { display: flex; align-items: center; gap: 8px; }

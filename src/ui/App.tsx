@@ -8,7 +8,7 @@ import { initialState, reducer } from '../rules/reducer';
 import type { Action, State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
 import CharacterPanel from './CharacterPanel';
-import { LoreDrawer, ShortCard } from './InfoPanel';
+import { ShortCard } from './InfoPanel';
 import type { LoreRequest, OnInspect, OnShortChange } from './InfoPanel';
 import EquipTab from './EquipTab';
 import Footer from './Footer';
@@ -90,30 +90,11 @@ function talentInspectable(talent: Talent): Inspectable {
   };
 }
 
-// Which block each long entry came from; keyed by the entry object, so it never needs cleanup.
-const loreScopes = new WeakMap<Inspectable, string>();
-
-const LORE_PLACEHOLDER = 'Select an entry to see its details.';
-
 function App() {
   const [shortItem, setShortItem] = useState<Inspectable | null>(null);
   const [shortAnchor, setShortAnchor] = useState<HTMLElement | null>(null);
   const [shortOpen, setShortOpen] = useState(false);
   const [shortSource, setShortSource] = useState<InspectSource>('pointer');
-  const [loreState, setLoreState] = useState<{ visible: Inspectable | null; pinned: Inspectable | null }>({ visible: null, pinned: null });
-  const pinnedRef = useRef<Inspectable | null>(null);
-  const loreRef = useRef<Inspectable | null>(null);
-  const loreItem = loreState.visible;
-  const setLoreItem = useCallback((next: Inspectable | null) => {
-    loreRef.current = next;
-    setLoreState((prev) => ({ visible: next ?? null, pinned: prev.pinned ?? null }));
-  }, []);
-  const setLorePinned = useCallback((next: Inspectable | null) => {
-    pinnedRef.current = next;
-    setLoreState((prev) => ({ visible: prev.visible, pinned: next }));
-  }, []);
-  const [loreAnnounce, setLoreAnnounce] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const phoneLayout = usePhoneLayout();
   const shortTimer = useRef<number | null>(null);
@@ -153,6 +134,21 @@ function App() {
     }, 150);
   }, [clearShortTimer, closeShort]);
   useEffect(() => () => clearShortTimer(), [clearShortTimer]);
+  // Switching between desktop and phone layouts replaces the rows, so an open card is dropped.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- closing the card on a layout switch is the point of this effect
+  useEffect(() => { closeShort(); }, [phoneLayout, closeShort]);
+  // A long card closes shortly after the pointer leaves its row, unless a click made it sticky.
+  useEffect(() => {
+    if (!shortOpen || !shortLong || !shortAnchor) return;
+    const anchor = shortAnchor;
+    const leave = () => {
+      if (shortStickyRef.current) return;
+      shortHoverRow.current = false;
+      scheduleCloseShort();
+    };
+    anchor.addEventListener('mouseleave', leave);
+    return () => anchor.removeEventListener('mouseleave', leave);
+  }, [shortOpen, shortLong, shortAnchor, scheduleCloseShort]);
   useEffect(() => {
     const note = (event: Event) => { if (event.target instanceof Element) lastTarget.current = event.target; };
     const events = ['pointerover', 'mouseover', 'focusin', 'pointerdown'] as const;
@@ -187,15 +183,7 @@ function App() {
       setShortOpen(true);
       return;
     }
-    if (request.item === null) {
-      if (request.clear) {
-        pinnedRef.current = null;
-        setLorePinned(null);
-        setLoreItem(null);
-        setLoreAnnounce('');
-      }
-      return;
-    }
+    if (request.item === null) return;
     const item = request.item;
     if (!item || !Array.isArray(item.lines)) return;
     // Long entries open the parchment card beside their row, not the drawer.
@@ -217,45 +205,15 @@ function App() {
     setShortAnchor(hit);
     setShortSource(request.source);
     setShortOpen(true);
-  }, [clearShortTimer, scheduleCloseShort, closeShort, phoneLayout, setLoreItem, setLorePinned]);
+  }, [clearShortTimer, scheduleCloseShort, closeShort, phoneLayout]);
 
-  const restorePinnedLore = useCallback(() => {
-    if (loreRef.current !== null) setLoreItem(pinnedRef.current);
-    if (shortLongRef.current && !shortStickyRef.current) {
-      shortHoverRow.current = false;
-      scheduleCloseShort();
-    }
-  }, [setLoreItem, scheduleCloseShort]);
-
+  // Each panel reports the entries it owns; the open card closes when its entry is gone.
   const refreshLore = useCallback<LoreRequest>((entryId) => {
-    if (shortLongRef.current && shortIdRef.current !== null) {
-      const open = shortIdRef.current;
-      const own = entryId === null || (!entryId.startsWith('offer:') && (open.startsWith('gear:') ? entryId.startsWith('gear:') : /^(race|culture|class|background|sub):/.test(open) && !entryId.startsWith('gear:') && !entryId.startsWith('char:')));
-      if (own && (entryId === null || !entryId.split('|').some((part) => part === open || open.endsWith(':' + part.slice(part.lastIndexOf(':') + 1))))) closeShort();
-    }
-    if (entryId === null) {
-      pinnedRef.current = null;
-      setLorePinned(null);
-      setLoreItem(null);
-      return;
-    }
-    if (entryId.startsWith('offer:')) return;
-    // Each panel only judges the entries it owns, so a gear change never clears an identity pick.
-    const scope = entryId.startsWith('gear:') ? 'gear' : entryId.startsWith('char:') ? 'summary' : 'identity';
-    const present = entryId.split('|').map((part) => part.slice(part.lastIndexOf(':') + 1));
-    const keep = (entry: Inspectable | null) => {
-      if (entry === null) return true;
-      if ((loreScopes.get(entry) ?? 'offer') !== scope) return true;
-      return (scope === 'identity' || scope === 'gear') && present.includes(entry.name);
-    };
-    const current = loreRef.current;
-    if (!keep(current)) setLoreItem(null);
-    const pinned = pinnedRef.current;
-    if (!keep(pinned)) {
-      pinnedRef.current = null;
-      setLorePinned(null);
-    }
-  }, [closeShort, setLoreItem, setLorePinned]);
+    if (!shortLongRef.current || shortIdRef.current === null) return;
+    const open = shortIdRef.current;
+    const own = entryId === null || (!entryId.startsWith('offer:') && (open.startsWith('gear:') ? entryId.startsWith('gear:') : /^(race|culture|class|background|sub):/.test(open) && !entryId.startsWith('gear:') && !entryId.startsWith('char:')));
+    if (own && (entryId === null || !entryId.split('|').some((part) => part === open || open.endsWith(':' + part.slice(part.lastIndexOf(':') + 1))))) closeShort();
+  }, [closeShort]);
 
   const onShortChanged = useCallback<OnShortChange>((entryId, item) => {
     if (entryId !== shortIdRef.current) return;
@@ -269,7 +227,7 @@ function App() {
     closeShort();
   }, [closeShort]);
 
-  // One Escape owner: a visible card wins, otherwise a preview returns to its pin or placeholder.
+  // One Escape owner: a visible card closes and returns focus to its row; with no card, Escape does nothing.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -279,8 +237,6 @@ function App() {
         anchor?.focus?.({ preventScroll: true });
         return;
       }
-      setLoreItem(pinnedRef.current);
-      setLoreAnnounce('');
     };
     const onDown = (event: PointerEvent) => {
       if (!shortOpen) return;
@@ -294,7 +250,7 @@ function App() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [shortOpen, closeShort, setLoreItem]);
+  }, [shortOpen, closeShort]);
 
   useEffect(() => {
     if (!openedFromLink) return;
@@ -330,20 +286,12 @@ function App() {
   }, [openedFromLink, state.loadedWith, state.fromLink]);
 
   const reset = () => {
-    pinnedRef.current = null;
-    setLorePinned(null);
-    setLoreItem(null);
-    setLoreAnnounce('');
     closeShort();
     dispatch({ type: 'resetCharacter' });
   };
   const randomizeActive = () => {
     if (!activeCharacter) throw new Error('no character');
     const filled = randomize(activeCharacter, Math.random);
-    pinnedRef.current = null;
-    setLorePinned(null);
-    setLoreItem(null);
-    setLoreAnnounce('');
     closeShort();
     dispatch({ type: 'replaceCharacter', character: filled });
   };
@@ -351,38 +299,10 @@ function App() {
   const changeState = useCallback<Dispatch<Action>>((action) => {
     lastChange.current = Date.now();
     if (action.type === 'setMode' || action.type === 'resetBuild' || action.type === 'load' || action.type === 'selectSlot') {
-      pinnedRef.current = null;
-      setLorePinned(null);
-      setLoreItem(null);
-      setLoreAnnounce('');
-      setPickerOpen(false);
       closeShort();
     }
     dispatch(action);
-  }, [closeShort, setLoreItem, setLorePinned]);
-
-  const loreVisible = loreItem;
-  // The one phone drawer sits under the block the entry came from: identity under Character,
-  // gear under Equipment, abilities, talents and summary lines under Levels.
-  const loreScope = loreVisible ? loreScopes.get(loreVisible) ?? 'offer' : 'identity';
-  const loreHost: 'character' | 'levels' | 'equipment' =
-    loreScope === 'identity' ? 'character' : loreScope === 'gear' ? 'equipment' : 'levels';
-  const phoneDrawer = (host: 'character' | 'levels' | 'equipment') =>
-    phoneLayout && host === loreHost ? (
-      <div className="phone-lore" data-phone-drawer>
-        <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} hideFrame live={loreAnnounce ? 'polite' : 'off'} hidden={pickerOpen && host !== 'character'} />
-      </div>
-    ) : null;
-  // A tab switch drops an entry whose block is no longer on screen.
-  const onTabChange = () => {
-    setPickerOpen(false);
-    if (loreHost !== 'character') {
-      pinnedRef.current = null;
-      setLorePinned(null);
-      setLoreItem(null);
-      setLoreAnnounce('');
-    }
-  };
+  }, [closeShort]);
 
   return (
     <div className="app">
@@ -402,30 +322,26 @@ function App() {
       )}
       <div className="cols">
         <div className="col left">
-          <CharacterPanel state={state} dispatch={changeState} onInspect={inspect} onLoreLeave={restorePinnedLore} onRefreshLore={refreshLore} onShortBlur={onShortBlur} onShortChanged={onShortChanged} />
-          {phoneDrawer('character')}
+          <CharacterPanel state={state} dispatch={changeState} onInspect={inspect} onRefreshLore={refreshLore} onShortBlur={onShortBlur} onShortChanged={onShortChanged} />
         </div>
         <EquipTab
           state={state}
           dispatch={changeState}
           onInspect={inspect}
-          onLoreLeave={restorePinnedLore}
+         
           onRefreshLore={refreshLore}
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
           summaryAtBottom={phoneLayout}
-          phoneDrawer={phoneDrawer}
-          onTabChange={onTabChange}
-          onPickerOpenChange={setPickerOpen}
+          onTabChange={closeShort}
         />
         {!phoneLayout && (
           <div className="col right">
-            <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} live={loreAnnounce ? 'polite' : 'off'} />
             <SummaryPanel
               state={state}
               dispatch={changeState}
               onInspect={inspect}
-              onLoreLeave={restorePinnedLore}
+             
               onRefreshLore={refreshLore}
               abilityToInspectable={abilityInspectable}
               talentToInspectable={talentInspectable}
@@ -449,7 +365,6 @@ function App() {
         }}
         onBlur={onShortBlur}
       />
-      <div className="sr-only" aria-live="polite" aria-atomic="true">{loreAnnounce}</div>
       <Footer />
       <Toast
         message={linkMessage ?? (state.noticeDone ? null : noticeMessage(state.removed, state.moved))}

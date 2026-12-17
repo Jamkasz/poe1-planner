@@ -23,7 +23,6 @@ type Props = {
   asSection?: boolean;
   /** Hovering a line shows its entry in the detail panel; null restores the placeholder. */
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
   onRefreshLore?: LoreRequest;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
@@ -119,21 +118,7 @@ function levelLines(character: Character, level: number, sources: DetailSources)
  * All 16 levels, each a button that jumps to that level. It lives in the right column above the detail
  * panel above 720 px, and inside the level page below that, where the right column is hidden.
  */
-export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, onLoreLeave, onRefreshLore, ...props }: Props) {
-  // A pointer entering a row's frame (its number, or the gap around its lines) lands on no entry. A
-  // line sets this flag for the move it is part of, and the frame's clear then stays its hand: the
-  // line's preview survives, whatever order the two handlers run in. A line with no entry (a skill,
-  // the racial passive) sets no flag, so the clear stands. The hook sits above the early returns so
-  // the component keeps the same hooks on every render.
-  const lineOwnsEnter = useRef(false);
-  const liveLeave = useRef(onLoreLeave);
-  useEffect(() => {
-    liveLeave.current = onLoreLeave;
-  });
-  // This is genuinely an unmount hook: a pin changing on another control must not run the old
-  // leave handler and overwrite the entry the user has just clicked.
-  useEffect(() => () => liveLeave.current?.(), []);
-
+export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, onRefreshLore, ...props }: Props) {
   const character = state.build.slots[state.build.active - 1];
   const allLines = character ? Array.from({ length: MAX_LEVEL }, (_, index) => levelLines(character, index + 1, props)) : [];
   const summaryOwner = character
@@ -149,26 +134,13 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
   }, [summaryCheck, onRefreshLore]);
   const showLine = (detail: Inspectable, entryId: string, source: InspectSource = 'focus') => {
     if (asSection) return;
-    lineOwnsEnter.current = true;
-    onInspect({ item: detail, kind: 'long', source, entryId: `summary:${entryId}`, pin: source === 'click' });
+    onInspect({ item: detail, kind: 'long', source, entryId: `summary:${entryId}` });
   };
 
   if (!character) return null;
   // A page still holding an older character must not add a second summary to the screen.
   if (state.build.slots.findIndex((item) => item === character) !== state.build.active - 1) return null;
 
-  const clearInRow = () => {
-    if (lineOwnsEnter.current) {
-      lineOwnsEnter.current = false;
-      return;
-    }
-    liveLeave.current?.();
-  };
-  /** A pointer leaving the summary, by any route including a click elsewhere, clears it at once. */
-  const clearNow = () => {
-    lineOwnsEnter.current = false;
-    liveLeave.current?.();
-  };
   const rows = allLines.map((lines, index) => {
     const level = index + 1;
     // The name is spelled out. A CSS grid adds a phantom comma to the computed name of plain
@@ -207,12 +179,10 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
                 <span
                   key={lineIndex}
                   className="ln"
-                  onMouseOver={(event) => {
+                  onMouseOver={() => {
                     if (!asSection && line.detail && line.entryId) {
-                      lineOwnsEnter.current = true;
-                      onInspect({ item: line.detail, kind: 'long', source: 'pointer', entryId: `summary:${line.entryId}`, pin: false });
+                      onInspect({ item: line.detail, kind: 'long', source: 'pointer', entryId: `summary:${line.entryId}` });
                     }
-                    void event;
                   }}
                 >
                   {line.icon !== '' && <Icon file={line.icon} label={line.text} size={24} />}
@@ -230,7 +200,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
     // The gap between rows and the space below the list are no entry either. The summary itself
     // clears on every way out of it, not only on a pointer leaving, so a click elsewhere inside
     // the page also puts the detail box back to its placeholder.
-    <ul className="sumlist" onMouseOver={clearInRow} onMouseLeave={clearNow}>
+    <ul className="sumlist">
       {rows}
     </ul>
   );
@@ -239,7 +209,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
 
   if (asSection) {
     return (
-      <section className="picksec" aria-label="Build summary" onMouseLeave={clearNow}>
+      <section className="picksec" aria-label="Build summary">
         <h3>Build summary</h3>
         {list}
         {gearBlock}
@@ -248,7 +218,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
   }
 
   return (
-    <section className="panel" aria-label="Build summary" onMouseLeave={clearNow}>
+    <section className="panel" aria-label="Build summary">
       <h2>Build summary</h2>
       {list}
       {gearBlock}

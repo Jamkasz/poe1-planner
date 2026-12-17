@@ -23,10 +23,8 @@ export type InspectRequest =
       kind: 'long';
       source: InspectSource;
       entryId: string;
-      /** True when the user clicked/tapped a long-lore entry (pins it). */
-      pin?: boolean;
     }
-  | { item: null; kind: 'long'; clear?: boolean };
+  | { item: null; kind: 'long' };
 
 export type OnInspect = (request: InspectRequest) => void;
 
@@ -162,56 +160,5 @@ export function ShortCard({ item, anchor, open, source = 'pointer', long = false
         </div>
       )}
     </div>
-  );
-}
-
-export function LoreDrawer({
-  item,
-  placeholder,
-  hideFrame = false,
-  live = 'off',
-  hidden = false,
-}: {
-  item: Inspectable | null;
-  placeholder: string;
-  hideFrame?: boolean;
-  live?: 'off' | 'polite';
-  hidden?: boolean;
-}) {
-  return (
-    <aside
-      className={hideFrame ? 'lore-drawer lore-drawer-inline' : 'lore-drawer'}
-      aria-label="Information"
-      aria-live={live}
-      data-lore-hidden={hidden ? 'true' : undefined}
-      hidden={hidden}
-      style={hidden ? { display: 'none' } : undefined}
-    >
-      {item ? (
-        <>
-          <div className="lore-head">
-            {item.icon ? <Icon file={item.icon} label={item.name} size={40} /> : <span className="lore-ico-empty" aria-hidden="true" />}
-            <h3>{item.name}</h3>
-          </div>
-          {item.description !== '' && <p className="lore-desc">{item.description}</p>}
-          {item.lines.length > 0 && (
-            <ul className="lore-lines">
-              {item.lines.map((line, index) => (
-                <li key={index}>{line}</li>
-              ))}
-            </ul>
-          )}
-          {item.wiki !== null && (
-            <div className="lore-wiki">
-              <a href={item.wiki} target="_blank" rel="noreferrer">
-                Wiki
-              </a>
-            </div>
-          )}
-        </>
-      ) : (
-        <p className="lore-placeholder">{placeholder}</p>
-      )}
-    </aside>
   );
 }

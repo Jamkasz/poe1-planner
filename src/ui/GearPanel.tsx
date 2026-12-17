@@ -14,9 +14,7 @@ export type GearPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
   onRefreshLore?: LoreRequest;
-  onPickerOpenChange?: (open: boolean) => void;
 };
 
 /** Where a target sits, as a stable CSS selector, so focus can come back to it after the picker. */
@@ -48,7 +46,6 @@ function SlotRow({
   choosing,
   onOpen,
   onInspect,
-  onLoreLeave,
 }: {
   label: string;
   item: Item | undefined;
@@ -57,14 +54,13 @@ function SlotRow({
   choosing: boolean;
   onOpen: (target: GearTarget) => void;
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
 }) {
   const dim = reason !== '';
   const name = item ? item.name : 'Empty';
   const effect = item ? (item.effects[0] ?? '') : reason;
   const focus = (source: 'focus' | 'pointer' | 'click') => {
     if (!item) return;
-    onInspect({ item: itemToInspectable(item), kind: 'long', source, entryId: `gear:${item.id}`, pin: source === 'click' });
+    onInspect({ item: itemToInspectable(item), kind: 'long', source, entryId: `gear:${item.id}` });
   };
   const open = () => {
     if (dim) return;
@@ -82,7 +78,6 @@ function SlotRow({
       aria-current={choosing ? true : undefined}
       onFocus={() => { if (!dim) focus('focus'); }}
       onMouseEnter={() => { if (!dim) focus('pointer'); }}
-      onMouseLeave={() => { if (!dim) onLoreLeave?.(); }}
       onClick={open}
     >
       <span className={'ico' + (item ? ' has-art' : '')}>
@@ -99,7 +94,7 @@ function SlotRow({
  * The Equipment tab: the eight worn slots, then one row pair for every weapon set the character may
  * use. The item picker opens below the slots, the same place on every width.
  */
-export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onRefreshLore, onPickerOpenChange }: GearPanelProps) {
+export default function GearPanel({ state, dispatch, onInspect, onRefreshLore }: GearPanelProps) {
   const character = state.build.slots[state.build.active - 1] ?? null;
   const [choosing, setChoosing] = useState<GearTarget | null>(null);
   const opener = useRef<string | null>(null);
@@ -142,11 +137,9 @@ export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onR
   const open = (target: GearTarget) => {
     opener.current = targetKey(target);
     setChoosing(target);
-    onPickerOpenChange?.(true);
   };
   const closePicker = () => {
     setChoosing(null);
-    onPickerOpenChange?.(false);
   };
 
   const choosingLabel =
@@ -174,7 +167,7 @@ export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onR
               choosing={choosing === slot}
               onOpen={open}
               onInspect={onInspect}
-              onLoreLeave={onLoreLeave}
+             
             />
           );
         })}
@@ -191,7 +184,7 @@ export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onR
             choosing={typeof choosing === 'object' && choosing !== null && choosing.set === index && choosing.hand === 'main'}
             onOpen={open}
             onInspect={onInspect}
-            onLoreLeave={onLoreLeave}
+           
           />
           <SlotRow
             label="Off hand"
@@ -201,13 +194,13 @@ export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onR
             choosing={typeof choosing === 'object' && choosing !== null && choosing.set === index && choosing.hand === 'off'}
             onOpen={open}
             onInspect={onInspect}
-            onLoreLeave={onLoreLeave}
+           
           />
         </div>
       ))}
 
       {choosing !== null ? (
-        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={closePicker} onInspect={onInspect} onLoreLeave={onLoreLeave} />
+        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={closePicker} onInspect={onInspect} />
       ) : null}
     </div>
   );

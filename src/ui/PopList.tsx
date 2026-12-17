@@ -32,7 +32,6 @@ type PopListProps = {
   setShownRow?: (id: number | null) => void;
   /** Called after a row is revealed, so the caller can keep that row's entry on screen. */
   onShow?: (id: number, source: 'focus' | 'click') => void;
-  onLoreLeave?: () => void;
 };
 
 const MAX_LIST_HEIGHT = 480;
@@ -58,7 +57,7 @@ function isPhoneWidth(): boolean {
   );
 }
 
-export default function PopList({ id, label, groups, value, onPick, onHover, onLoreLeave, needsConfirm, onConfirmNeeded, shownRow = null, setShownRow: setShownSubRow, onShow }: PopListProps) {
+export default function PopList({ id, label, groups, value, onPick, onHover, needsConfirm, onConfirmNeeded, shownRow = null, setShownRow: setShownSubRow, onShow }: PopListProps) {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   // False when the list was opened on a row that is not the chosen one: the first press on that
@@ -83,7 +82,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
   const shown = items.find((item) => item.id === shownRow) ?? active;
 
   const activate = useCallback(
-    (item: PopItem | undefined, source: InspectSource, pin = false) => {
+    (item: PopItem | undefined, source: InspectSource) => {
       if (!item) return;
       setQuietRow(source === 'pointer');
       if (item.id !== activeId) {
@@ -91,7 +90,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
         setShownSubRow?.(item.id);
       }
       const inspectId = item.entryId ?? `${label}:${item.id}`;
-      onHover({ item: item.inspectable, kind: 'long', source, entryId: inspectId, pin: pin || source === 'click' });
+      onHover({ item: item.inspectable, kind: 'long', source, entryId: inspectId });
     },
     [activeId, onHover, setShownSubRow, label],
   );
@@ -100,7 +99,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     (itemId: number, source: 'pointer' | 'focus' | 'click') => {
       const item = items.find((entry) => entry.id === itemId) ?? items[0];
       if (!item) return;
-      activate(item, source, true);
+      activate(item, source);
       setOpen(true);
     },
     [activate, items],
@@ -187,7 +186,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     );
     if (match < 0) return;
     if (!open) setOpen(true);
-    activate(items[match], 'focus', true);
+    activate(items[match], 'focus');
   };
 
   const handleClosedKey = (event: ReactKeyboardEvent) => {
@@ -215,7 +214,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     if (items.length === 0) return;
     const current = activeIndex >= 0 ? activeIndex : Math.max(0, items.findIndex((item) => item.id === value));
     const next = Math.min(items.length - 1, Math.max(0, current + step));
-    activate(items[next], 'focus', true);
+    activate(items[next], 'focus');
   };
 
   const handleOpenKey = (event: ReactKeyboardEvent) => {
@@ -240,12 +239,12 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     }
     if (event.key === 'Home') {
       event.preventDefault();
-      activate(items[0], 'focus', true);
+      activate(items[0], 'focus');
       return;
     }
     if (event.key === 'End') {
       event.preventDefault();
-      activate(items[items.length - 1], 'focus', true);
+      activate(items[items.length - 1], 'focus');
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -258,7 +257,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
             kind: 'long',
             source: 'focus',
             entryId: active.entryId ?? `${label}:${active.id}`,
-            pin: false,
+
           });
           onShow?.(active.id, 'click');
           return;
@@ -314,7 +313,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
               kind: 'long',
               source: event.detail === 0 ? 'focus' : pointerSource.current,
               entryId: initial.entryId ?? `${label}:${initial.id}`,
-              pin: false,
+
             });
           }
           setCurrentCommitted(initial !== undefined && initial.id === value);
@@ -327,7 +326,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
               kind: 'long',
               source: 'focus',
               entryId: selected.entryId ?? `${label}:${selected.id}`,
-              pin: false,
+
             });
           }
         }}
@@ -340,11 +339,10 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
               kind: 'long',
               source: 'pointer',
               entryId: selected.entryId ?? `${label}:${selected.id}`,
-              pin: false,
+
             });
           }
         }}
-        onMouseLeave={() => { if (!open) onLoreLeave?.(); }}
       >
         {selected ? (
           <>
@@ -373,7 +371,6 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
           role="listbox"
           aria-label={label}
           style={maxHeight !== null ? { maxHeight: `${maxHeight}px` } : undefined}
-          onMouseLeave={() => { onLoreLeave?.(); }}
         >
           {groups.map((group, groupIndex) => {
             const rows = group.items.map((item) => {
@@ -399,13 +396,13 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
                       onClick={(event) => {
                         // A real pointer press pins the selected row even when its mouse source was synthesized late.
                         if (activeId === item.id && event.detail > 0) {
-                          activate(item, 'click', true);
+                          activate(item, 'click');
                           commit(item);
                           return;
                         }
                         // A tap inspects the row before committing, and pinning is explicit.
                         if (isPhoneWidth() && item.id !== activeId) {
-                          activate(item, 'click', true);
+                          activate(item, 'click');
                           onShow?.(item.id, 'click');
                           return;
                         }
@@ -418,7 +415,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
                             kind: 'long',
                             source,
                             entryId: item.entryId ?? `${label}:${item.id}`,
-                            pin: source === 'click',
+
                           });
                           onShow?.(item.id, source);
                           return;

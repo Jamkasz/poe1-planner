@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import type { Dispatch } from 'react';
-import type { ReactNode } from 'react';
 import type { Ability, Talent } from '../data/types';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
@@ -13,15 +12,12 @@ export type EquipTabProps = {
   state: State;
   dispatch: Dispatch<Action>;
   onInspect: OnInspect;
-  onLoreLeave?: () => void;
   onRefreshLore: LoreRequest;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   summaryAtBottom: boolean;
   /** One phone drawer placed in flow after the active tab's panel. */
-  phoneDrawer: (host: 'levels' | 'equipment') => ReactNode;
   onTabChange?: () => void;
-  onPickerOpenChange?: (open: boolean) => void;
 };
 
 type Tab = 'levels' | 'equipment';
@@ -34,14 +30,11 @@ export default function EquipTab({
   state,
   dispatch,
   onInspect,
-  onLoreLeave,
   onRefreshLore,
   abilityToInspectable,
   talentToInspectable,
   summaryAtBottom,
-  phoneDrawer,
   onTabChange,
-  onPickerOpenChange,
 }: EquipTabProps) {
   const [tab, setTabState] = useState<Tab>('levels');
   const setTab = (next: Tab) => {
@@ -105,21 +98,18 @@ export default function EquipTab({
             state={state}
             dispatch={dispatch}
             onInspect={onInspect}
-            onLoreLeave={onLoreLeave}
+           
             onRefreshLore={onRefreshLore}
             abilityToInspectable={abilityToInspectable}
             talentToInspectable={talentToInspectable}
             summaryAtBottom={summaryAtBottom}
             ownsNotes
-            phoneDrawer={phoneDrawer('levels')}
-            onPickerOpenChange={onPickerOpenChange}
           />
         </div>
       ) : null}
       {tab === 'equipment' ? (
         <div id="equipment" role="tabpanel" aria-labelledby="tab-equipment" tabIndex={0}>
-          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} onLoreLeave={onLoreLeave} onRefreshLore={onRefreshLore} onPickerOpenChange={onPickerOpenChange} />
-          {phoneDrawer('equipment')}
+          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} onRefreshLore={onRefreshLore} />
         </div>
       ) : null}
     </div>

@@ -37,7 +37,6 @@ describe('Slice 13 long card', () => {
     expect(c!.style.left).toBe('416px');
     expect(c!.style.width).toBe('360px');
     expect(c!.style.maxHeight).toBe('320px');
-    expect(screen.getByRole('complementary', { name: 'Information' })).not.toHaveTextContent('Fighter');
   });
 
   test('a row near the right edge puts the card on its left, and Escape closes it', async () => {
