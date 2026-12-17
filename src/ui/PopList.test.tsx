@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import App from './App';
@@ -46,7 +46,9 @@ describe('PopList', () => {
     await user.keyboard('{Enter}');
 
     expect(trigger).toHaveTextContent(playableRaces[1].name);
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
+    act(() => { trigger.blur(); trigger.focus(); });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByRole('heading', { name: playableRaces[1].name })).toBeInTheDocument();
   });
 
@@ -95,7 +97,7 @@ describe('PopList', () => {
     const trigger = screen.getByLabelText('Race');
     fireEvent.focus(trigger);
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByRole('heading', { name: playableRaces[0].name })).toBeInTheDocument();
     expect(details).not.toHaveTextContent(/Hover or focus an entry/);
   });
@@ -106,7 +108,7 @@ describe('PopList', () => {
     fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
 
     const aedyr = DATA.cultures.find((culture) => culture.name === 'Aedyr');
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByRole('heading', { name: aedyr!.name })).toBeInTheDocument();
   });
 

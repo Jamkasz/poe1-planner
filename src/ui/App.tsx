@@ -93,13 +93,6 @@ function talentInspectable(talent: Talent): Inspectable {
 // Which block each long entry came from; keyed by the entry object, so it never needs cleanup.
 const loreScopes = new WeakMap<Inspectable, string>();
 
-function loreScopeOf(entryId: string | undefined): string {
-  if (!entryId) return 'offer';
-  if (entryId.startsWith('gear:')) return 'gear';
-  if (entryId.startsWith('summary:')) return 'summary';
-  return /^(race|culture|class|background|sub):/.test(entryId) ? 'identity' : 'offer';
-}
-
 const LORE_PLACEHOLDER = 'Select an entry to see its details.';
 
 function App() {
@@ -132,6 +125,7 @@ function App() {
   const shortLongRef = useRef(false);
   const shortStickyRef = useRef(false);
   const lastTarget = useRef<Element | null>(null);
+  const lastChange = useRef(0);
 
   const clearShortTimer = useCallback(() => {
     if (shortTimer.current !== null) {
@@ -161,7 +155,7 @@ function App() {
   useEffect(() => () => clearShortTimer(), [clearShortTimer]);
   useEffect(() => {
     const note = (event: Event) => { if (event.target instanceof Element) lastTarget.current = event.target; };
-    const events = ['pointerover', 'focusin', 'pointerdown'] as const;
+    const events = ['pointerover', 'mouseover', 'focusin', 'pointerdown'] as const;
     for (const name of events) document.addEventListener(name, note, true);
     return () => { for (const name of events) document.removeEventListener(name, note, true); };
   }, []);
@@ -205,9 +199,11 @@ function App() {
     const item = request.item;
     if (!item || !Array.isArray(item.lines)) return;
     // Long entries open the parchment card beside their row, not the drawer.
-    const hit = lastTarget.current ? lastTarget.current.closest<HTMLElement>('[role="option"], li, button, [role="button"]') : null;
+    const hit = lastTarget.current ? lastTarget.current.closest<HTMLElement>('[role="option"], [role="combobox"], li, button, [role="button"]') : null;
     if (!hit || !hit.isConnected) return;
     const inPicker = hit.closest('[role="listbox"]') !== null;
+    // Focus handed back to a field after a pick is not a request to read it.
+    if (request.source === 'focus' && Date.now() - lastChange.current < 300) return;
     if (inPicker && request.source === 'click') { closeShort(); return; }
     if (phoneLayout && (request.source === 'pointer' || inPicker)) return;
     clearShortTimer();
@@ -353,6 +349,7 @@ function App() {
   };
 
   const changeState = useCallback<Dispatch<Action>>((action) => {
+    lastChange.current = Date.now();
     if (action.type === 'setMode' || action.type === 'resetBuild' || action.type === 'load' || action.type === 'selectSlot') {
       pinnedRef.current = null;
       setLorePinned(null);

@@ -229,16 +229,7 @@ describe('SummaryPanel', () => {
 // --- Slice 6 addition: icons, line hover, order, Granted and racial lines ---
 
 function details() {
-  return screen.getByRole('complementary', { name: 'Information' });
-}
-
-function placeholder() {
-  // Slice 12: the persistent stone drawer keeps the last long-lore entry by default;
-  // only the quiet placeholder is shown before any entry is opened or after Escape with no pin.
-  const d = details();
-  const text = d.textContent ?? '';
-  if (text.includes('Select an entry to see its details.')) return within(d).getByText('Select an entry to see its details.');
-  return within(d).getByRole('heading');
+  return screen.getByRole('region', { name: 'Entry details' });
 }
 
 /** The visible line spans of a row, in order, with any icon they carry. */
@@ -311,12 +302,12 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 
 describe('SummaryPanel hover', () => {
-  test('hovering a line shows that entry and moving off restores the placeholder', async () => {
+  test('hovering a line shows that entry and moving off closes the card', async () => {
     const user = setup();
     await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
     await user.click(stripButton(8));
     await user.hover(row(9));
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
     const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
     fireEvent.mouseOver(line('Ability: Frenzy'));
@@ -325,7 +316,7 @@ describe('SummaryPanel hover', () => {
 
     // Off the lines to a gap between rows: no entry.
     await user.hover(summary().querySelector('.sumlist')!);
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
     // The line span is rebuilt by each re-render, so it is found again rather than kept.
     fireEvent.mouseOver(line('Ability: Frenzy'));
@@ -334,7 +325,7 @@ describe('SummaryPanel hover', () => {
 
     // Leaving the summary entirely, by a click inside the page, clears it too.
     await user.click(stripButton(9));
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
   test('the summary heading is no entry', async () => {
@@ -350,7 +341,7 @@ describe('SummaryPanel hover', () => {
     expect(within(details()).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
 
     await user.hover(summary().querySelector('h2')!);
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
   test('a skill line previews nothing, even inside its row', async () => {
@@ -398,11 +389,11 @@ describe('SummaryPanel hover', () => {
         lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Ability: Frenzy')!,
       );
       await settle();
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
       fireEvent.mouseOver(lineSpans(2).find((span) => span.querySelector('.txt')?.textContent === 'Athletics +1')!);
       await settle();
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     } finally {
       restore();
     }
@@ -448,7 +439,7 @@ describe('SummaryPanel hover', () => {
 
       expect(stripButton(1)).toHaveAttribute('aria-pressed', 'true');
       // The pointer the tap planted leaves no entry behind.
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
       // The phone copy is the only one at this width, so no second copy hides behind it.
       expect(copies).toHaveLength(1);
       expect(desktopCopy).toBeUndefined();
@@ -478,7 +469,7 @@ describe('SummaryPanel hover', () => {
       expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
       const levels = screen.getByRole('region', { name: 'Levels' });
       expect(within(levels).getByRole('region', { name: 'Build summary', hidden: true })).toBeInTheDocument();
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     } finally {
       restore();
     }
@@ -508,7 +499,7 @@ describe('SummaryPanel hover', () => {
     }
   });
 
-  test('moving the pointer onto a line previews it and moving off restores the placeholder', async () => {
+  test('moving the pointer onto a line previews it and moving off closes the card', async () => {
     // A move, as a mouse sends while it travels (no button held): the line takes the preview.
     const restore = fakeMatchMedia(false);
     try {
@@ -523,7 +514,7 @@ describe('SummaryPanel hover', () => {
 
       fireEvent.mouseOver(summary().querySelector('.sumlist')!);
       await settle();
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     } finally {
       restore();
     }
@@ -564,7 +555,7 @@ describe('SummaryPanel hover', () => {
       await settle();
 
       expect(screen.getAllByRole('region', { name: 'Build summary', hidden: true })).toHaveLength(1);
-      expect(placeholder()).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     } finally {
       Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
     }
@@ -579,7 +570,7 @@ describe('SummaryPanel hover', () => {
     row(1).focus();
 
     expect(row(1)).toHaveFocus();
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
     // The lines are plain spans: no focus stop, and no control inside the row's button.
     expect(row(1).querySelectorAll('.lines button, .lines [tabindex]')).toHaveLength(0);
   });
@@ -623,7 +614,7 @@ describe('SummaryPanel Granted and racial lines', () => {
     const user = setup();
     // Level 9 has no line of its own, so hovering its row starts the summary on no entry.
     await user.hover(row(9));
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
     fireEvent.mouseOver(
       lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === 'Granted: Carnage')!,
@@ -636,7 +627,7 @@ describe('SummaryPanel Granted and racial lines', () => {
     const user = setup();
     // Level 9 has no line of its own, so hovering its row starts the summary on no entry.
     await user.hover(row(9));
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
     const human = DATA.races.find((race) => race.name === 'Human')!;
     const line = (text: string) => lineSpans(1).find((span) => span.querySelector('.txt')?.textContent === text)!;
@@ -654,7 +645,7 @@ describe('SummaryPanel Granted and racial lines', () => {
 
     // Off the lines to a gap between rows: no entry.
     await user.hover(summary().querySelector('.sumlist')!);
-    expect(placeholder()).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
   test('a Druid at level 3 lists one Granted line per tier spell the page shows', async () => {

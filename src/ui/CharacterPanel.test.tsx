@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import App from './App';
@@ -9,6 +9,14 @@ function setup() {
   const user = userEvent.setup();
   render(<App />);
   return user;
+}
+
+/** Focus the field again after the pick settled, as a user returning to it, and return its card. */
+async function readField(label: string) {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
+  const field = screen.getByLabelText(label);
+  act(() => { field.blur(); field.focus(); });
+  return screen.getByRole('region', { name: 'Entry details' });
 }
 
 describe('CharacterPanel', () => {
@@ -120,8 +128,8 @@ describe('CharacterPanel', () => {
 
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(priest!.name) }));
-    // The class row is the current one, so its lore is in the details until a deity is pointed at.
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    // The pick opens no card; each deity row opens its own card as it is pointed at.
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
 
     expect(screen.getByRole('combobox', { name: /^Deity/ })).toHaveTextContent(/^Deity$/);
     const picker = document.getElementById('character-sub') as HTMLElement;
@@ -134,14 +142,14 @@ describe('CharacterPanel', () => {
     }
 
     await user.hover(screen.getByRole('option', { name: /^Berath/ }));
-    expect(details).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
-    expect(details).toHaveTextContent('Wiki');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Wiki');
 
     await user.hover(screen.getByRole('option', { name: /^Magran/ }));
-    expect(details).toHaveTextContent('goddess of war, fire and trials');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('goddess of war, fire and trials');
 
     await user.hover(screen.getByRole('option', { name: /^Wael/ }));
-    expect(details).toHaveTextContent('patron of dreams, secrets, mysteries');
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('patron of dreams, secrets, mysteries');
 
     // Picking a deity shows it in the field and its symbol beside it.
     await user.click(screen.getByRole('option', { name: /^Skaen/ }));
@@ -167,7 +175,7 @@ describe('CharacterPanel', () => {
       expect(row.querySelector('[data-empty]')).not.toBeNull();
     }
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     const expected: [string, string, string][] = [
       ['Bleak Walkers', 'Remember Rakhan Field: +25% Corrode damage', 'The Black Path'],
       ['Darcozzi Paladini', 'Fires of Darcozzi Palace: +5 Damage Reduction (DR) vs Freeze', 'Inspiring Liberation'],
@@ -195,7 +203,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByRole('option', { name: /^Berath/ }));
     await user.click(picker);
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(details).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
     expect(details).toHaveTextContent('Wiki');
   });
@@ -249,7 +257,7 @@ describe('CharacterPanel', () => {
 
     await user.hover(screen.getByRole('option', { name: /Bear/ }));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(details).toHaveTextContent("natural connection to the bear");
     expect(details).toHaveTextContent('Grants Bear Terrifying Roar: Foe AoE: Frightened for 10.0 sec at level 1');
     expect(details).toHaveTextContent('Wiki');
@@ -281,7 +289,7 @@ describe('CharacterPanel', () => {
 
     await user.click(screen.getByLabelText('Race'));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByText('Fighting Spirit')).toBeInTheDocument();
   });
 
@@ -290,7 +298,7 @@ describe('CharacterPanel', () => {
 
     await user.click(screen.getByLabelText('Culture'));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByText('Aedyr')).toBeInTheDocument();
     expect(within(details).getByText('+1 Resolve')).toBeInTheDocument();
     expect(within(details).getByText(/largest and most powerful force/)).toBeInTheDocument();
@@ -306,7 +314,7 @@ describe('CharacterPanel', () => {
 
     await user.click(trigger);
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByText(background!.description)).toBeInTheDocument();
   });
 
@@ -320,11 +328,11 @@ describe('CharacterPanel', () => {
 
     await user.click(trigger);
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByText(klass!.description)).toBeInTheDocument();
   });
 
-  test('changing the Race field leaves the detail panel on the new race', async () => {
+  test('changing the Race field opens no card by itself, and the next focus reads the new race', async () => {
     const user = setup();
     const target = DATA.races.filter((item) => item.playable)[1];
     expect(target).toBeDefined();
@@ -332,11 +340,12 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Race'));
     await user.click(screen.getByRole('option', { name: new RegExp(target.name) }));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    const details = await readField('Race');
     expect(within(details).getByRole('heading', { name: target.name })).toBeInTheDocument();
   });
 
-  test('changing the Culture field leaves the detail panel on the new culture', async () => {
+  test('changing the Culture field opens no card by itself, and the next focus reads the new culture', async () => {
     const user = setup();
     const target = DATA.cultures.find((item) => item.name === 'The Living Lands');
     expect(target).toBeDefined();
@@ -344,11 +353,12 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Culture'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    const details = await readField('Culture');
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
   });
 
-  test('changing the Background field leaves the detail panel on the new background', async () => {
+  test('changing the Background field opens no card by itself, and the next focus reads the new background', async () => {
     const user = setup();
     const target = DATA.backgrounds.find((item) => item.name === 'Hunter');
     expect(target).toBeDefined();
@@ -356,12 +366,13 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Background'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    const details = await readField('Background');
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
 
-  test('changing the Class field leaves the detail panel on the new class', async () => {
+  test('changing the Class field opens no card by itself, and the next focus reads the new class', async () => {
     const user = setup();
     const target = DATA.classes.find((item) => item.key === 'monk');
     expect(target).toBeDefined();
@@ -369,7 +380,8 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    const details = await readField('Class');
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
@@ -471,7 +483,7 @@ describe('CharacterPanel', () => {
 
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(trigger).toHaveTextContent('Human');
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = await readField('Race');
     expect(within(details).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
   });
 
@@ -490,8 +502,8 @@ describe('CharacterPanel', () => {
       expect(list.querySelectorAll('.opt-ico img')).toHaveLength(rows.length);
       expect(list.querySelector('.ico-empty')).toBeNull();
 
-      const details = screen.getByRole('complementary', { name: 'Information' });
-      expect(details.querySelector('.lore-head img')).not.toBeNull();
+      const details = screen.getByRole('region', { name: 'Entry details' });
+      expect(details.querySelector('.info-card-head img')).not.toBeNull();
       expect(details.querySelector('.ico-empty')).toBeNull();
 
       await user.keyboard('{Escape}');

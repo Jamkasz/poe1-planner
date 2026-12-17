@@ -400,7 +400,7 @@ describe('Ability and talent picks', () => {
 
     fireEvent.focus(row);
 
-    const details = screen.getByRole('complementary', { name: 'Information' });
+    const details = screen.getByRole('region', { name: 'Entry details' });
     expect(within(details).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
     expect(within(details).getByText(description)).toBeInTheDocument();
   });
