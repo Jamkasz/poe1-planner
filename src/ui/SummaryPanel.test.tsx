@@ -677,15 +677,16 @@ describe('SummaryPanel Granted and racial lines', () => {
 });
 
 describe('SummaryPanel order', () => {
-  test('at desktop width the summary comes before the detail panel in the right column', () => {
+  test('at desktop width the reading drawer and the summary share the right column without overlap', () => {
     const restore = fakeMatchMedia(false);
     try {
       setup();
 
       const right = summary().parentElement!;
       expect(right).toBe(details().parentElement);
-      expect(right.firstElementChild).toBe(summary());
-      expect(right.lastElementChild).toBe(details());
+      // Slice 12: the drawer has its own place above the summary, never on top of it.
+      expect(right.firstElementChild).toBe(details());
+      expect(right.lastElementChild).toBe(summary());
     } finally {
       restore();
     }

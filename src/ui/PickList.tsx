@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import type { Inspectable } from './App';
+import type { Inspectable, InspectSource } from './App';
 import Icon from './Icon';
 
 export type PickItem = {
@@ -18,7 +18,9 @@ type PickListProps = {
   /** The rows whose pick the planner re-laid out when a link opened; each gets a plain "moved" label. */
   movedIds?: number[];
   onToggle: (id: number) => void;
-  onInspect: (id: number | null) => void;
+  onInspect: (id: number | null, source: InspectSource) => void;
+  /** Lets the phone view hide its separate drawer while this row's inline detail is expanded. */
+  onToggleOpenChange?: (id: number, open: boolean) => void;
 };
 
 export default function PickList({
@@ -29,6 +31,7 @@ export default function PickList({
   movedIds = [],
   onToggle,
   onInspect,
+  onToggleOpenChange,
 }: PickListProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
@@ -45,11 +48,13 @@ export default function PickList({
               tabIndex={0}
               aria-expanded={expanded}
               aria-label={movedIds?.includes(item.id) ? `Pick ${item.name}` : undefined}
-              onMouseEnter={() => onInspect(item.id)}
-              onFocus={() => onInspect(item.id)}
+              onMouseEnter={() => onInspect(item.id, 'pointer')}
+              onFocus={() => onInspect(item.id, 'focus')}
               onClick={() => {
-                setExpandedId(expanded ? null : item.id);
-                onInspect(item.id);
+                const next = expanded ? null : item.id;
+                setExpandedId(next);
+                onInspect(item.id, 'click');
+                onToggleOpenChange?.(item.id, next !== null);
               }}
             >
               <span className="pico">

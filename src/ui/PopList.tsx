@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import type { Inspectable } from './App';
+import type { Inspectable, InspectSource } from './App';
 import type { OnInspect } from './InfoPanel';
 import Icon from './Icon';
 import { rowEffect } from './rowEffect';
@@ -8,6 +8,8 @@ import { rowEffect } from './rowEffect';
 export type PopItem = {
   id: number;
   inspectable: Inspectable;
+  /** Stable identity in the current data, so a replaced selection can clear stale lore. */
+  entryId?: string;
 };
 
 export type PopGroup = {
@@ -29,7 +31,7 @@ type PopListProps = {
   shownRow?: number | null;
   setShownRow?: (id: number | null) => void;
   /** Called after a row is revealed, so the caller can keep that row's entry on screen. */
-  onShow?: (id: number) => void;
+  onShow?: (id: number, source: 'focus' | 'click') => void;
   onLoreLeave?: () => void;
 };
 
@@ -68,6 +70,9 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typeahead = useRef({ text: '', at: 0 });
+  const intentionalKeys = useRef(false);
+  const pointerSource = useRef<'click' | 'focus'>('click');
+  const pointerClick = useRef(false);
 
   const items = groups.flatMap((group) => group.items);
   const selected = items.find((item) => item.id === value);
@@ -76,22 +81,23 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
   const shown = items.find((item) => item.id === shownRow) ?? active;
 
   const activate = useCallback(
-    (item: PopItem | undefined, source: 'pointer' | 'focus' | 'click' = 'focus') => {
+    (item: PopItem | undefined, source: InspectSource, pin = false) => {
       if (!item) return;
       if (item.id !== activeId) {
         setActiveId(item.id);
         setShownSubRow?.(item.id);
       }
-      onHover({ item: item.inspectable, kind: 'long', source, pin: source !== 'pointer' });
+      const inspectId = item.entryId ?? `${label}:${item.id}`;
+      onHover({ item: item.inspectable, kind: 'long', source, entryId: inspectId, pin: pin || source === 'click' });
     },
-    [activeId, onHover, setShownSubRow],
+    [activeId, onHover, setShownSubRow, label],
   );
 
   const openAt = useCallback(
-    (itemId: number) => {
+    (itemId: number, source: 'pointer' | 'focus' | 'click') => {
       const item = items.find((entry) => entry.id === itemId) ?? items[0];
       if (!item) return;
-      activate(item, 'focus');
+      activate(item, source, true);
       setOpen(true);
     },
     [activate, items],
@@ -178,7 +184,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     );
     if (match < 0) return;
     if (!open) setOpen(true);
-    activate(items[match]);
+    activate(items[match], 'focus', true);
   };
 
   const handleClosedKey = (event: ReactKeyboardEvent) => {
@@ -195,7 +201,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
 
     if (index !== null) {
       event.preventDefault();
-      openAt(items[index].id);
+      openAt(items[index].id, 'focus');
     } else if (isPrintable(event)) {
       event.preventDefault();
       typeAhead(event.key);
@@ -206,7 +212,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     if (items.length === 0) return;
     const current = activeIndex >= 0 ? activeIndex : Math.max(0, items.findIndex((item) => item.id === value));
     const next = Math.min(items.length - 1, Math.max(0, current + step));
-    activate(items[next]);
+    activate(items[next], 'focus', true);
   };
 
   const handleOpenKey = (event: ReactKeyboardEvent) => {
@@ -231,12 +237,12 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
     }
     if (event.key === 'Home') {
       event.preventDefault();
-      activate(items[0]);
+      activate(items[0], 'focus', true);
       return;
     }
     if (event.key === 'End') {
       event.preventDefault();
-      activate(items[items.length - 1]);
+      activate(items[items.length - 1], 'focus', true);
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -244,8 +250,14 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
       if (active) {
         // Same rule as a click: opening on a row that is not chosen reveals it first.
         if (active.id === value && !currentCommitted) {
-          onHover({ item: active.inspectable, kind: 'long', source: 'focus', pin: false });
-          onShow?.(active.id);
+          onHover({
+            item: active.inspectable,
+            kind: 'long',
+            source: 'focus',
+            entryId: active.entryId ?? `${label}:${active.id}`,
+            pin: false,
+          });
+          onShow?.(active.id, 'click');
           return;
         }
         commit(active);
@@ -263,9 +275,12 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
       className={open ? 'popwrap open' : 'popwrap'}
       ref={wrapRef}
       onKeyDown={(event) => {
+        const intentional = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(event.key) || isPrintable(event);
+        intentionalKeys.current = intentional;
         if (open) handleOpenKey(event);
         else handleClosedKey(event);
       }}
+      onKeyUp={() => { intentionalKeys.current = false; }}
     >
       <button
         type="button"
@@ -280,7 +295,8 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
         aria-activedescendant={
           open && activeId !== null ? `${id}-option-${activeId}` : undefined
         }
-        onClick={() => {
+        onPointerDown={(event) => { pointerSource.current = event.pointerType === 'touch' ? 'focus' : 'click'; }}
+        onClick={(event) => {
           if (open) {
             setOpen(false);
             return;
@@ -289,19 +305,43 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
           if (initial) setActiveId(initial.id);
           // The list shows the row it starts on, and the details panel should keep that row.
           setShownSubRow?.(initial ? initial.id : null);
-          if (initial) onHover({ item: initial.inspectable, kind: 'long', source: 'focus', pin: false });
+          if (initial) {
+            onHover({
+              item: initial.inspectable,
+              kind: 'long',
+              source: event.detail === 0 ? 'focus' : pointerSource.current,
+              entryId: initial.entryId ?? `${label}:${initial.id}`,
+              pin: false,
+            });
+          }
           setCurrentCommitted(initial !== undefined && initial.id === value);
           setOpen(true);
         }}
         onFocus={() => {
-          if (!open && selected) onHover({ item: selected.inspectable, kind: 'long', source: 'focus', pin: false });
+          if (!open && selected) {
+            onHover({
+              item: selected.inspectable,
+              kind: 'long',
+              source: 'focus',
+              entryId: selected.entryId ?? `${label}:${selected.id}`,
+              pin: false,
+            });
+          }
         }}
         // A closed field only shows its current entry, so pointing at it previews that entry.
-        // Leaving it restores pinned content.
+        // Leaving the field restores the pin; moving between open rows does not.
         onPointerEnter={(event) => {
-          if (!open && selected && event.pointerType === 'mouse') onHover({ item: selected.inspectable, kind: 'long', source: 'pointer' });
+          if (event.pointerType === 'mouse' && !open && selected) {
+            onHover({
+              item: selected.inspectable,
+              kind: 'long',
+              source: 'pointer',
+              entryId: selected.entryId ?? `${label}:${selected.id}`,
+              pin: false,
+            });
+          }
         }}
-        onPointerLeave={() => { if (!open) onLoreLeave?.(); }}
+        onMouseLeave={() => { if (!open) onLoreLeave?.(); }}
       >
         {selected ? (
           <>
@@ -330,6 +370,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
           role="listbox"
           aria-label={label}
           style={maxHeight !== null ? { maxHeight: `${maxHeight}px` } : undefined}
+          onMouseLeave={() => { onLoreLeave?.(); }}
         >
           {groups.map((group, groupIndex) => {
             const rows = group.items.map((item) => {
@@ -348,21 +389,34 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
                         .join(' ')}
                       role="option"
                       aria-selected={current}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === 'mouse') activate(item);
-                      }}
-                      onMouseEnter={() => activate(item, 'pointer')}
-                      onMouseLeave={() => onLoreLeave?.()}
-                      onClick={() => {
+                      onPointerDown={(event) => { pointerSource.current = event.pointerType === 'touch' ? 'focus' : 'click'; }}
+                      onMouseEnter={() => { if (!pointerClick.current) activate(item, 'pointer'); }}
+                      onMouseDown={() => { pointerClick.current = true; setTimeout(() => { pointerClick.current = false; }, 0); }}
+                      onClick={(event) => {
+                        // A real pointer press pins the selected row even when its mouse source was synthesized late.
+                        if (activeId === item.id && event.detail > 0) {
+                          activate(item, 'click', true);
+                          commit(item);
+                          return;
+                        }
+                        // A tap inspects the row before committing, and pinning is explicit.
                         if (isPhoneWidth() && item.id !== activeId) {
-                          activate(item);
+                          activate(item, 'click', true);
+                          onShow?.(item.id, 'click');
                           return;
                         }
                         // Pressing the row the list opened on shows its full entry without
                         // committing it, so a keyboard user can read the lore before choosing.
                         if (item.id === value && !currentCommitted) {
-                          onHover({ item: item.inspectable, kind: 'long', source: 'focus', pin: false });
-                          onShow?.(item.id);
+                          const source = event.detail === 0 ? 'focus' : pointerSource.current;
+                          onHover({
+                            item: item.inspectable,
+                            kind: 'long',
+                            source,
+                            entryId: item.entryId ?? `${label}:${item.id}`,
+                            pin: source === 'click',
+                          });
+                          onShow?.(item.id, source);
                           return;
                         }
                         commit(item);

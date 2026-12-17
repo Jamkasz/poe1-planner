@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { Background, ClassDef, Culture, Race, SkillKey, SubOption } from '../data/types';
@@ -6,7 +6,7 @@ import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rul
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
-import type { OnInspect } from './InfoPanel';
+import type { LoreRequest, OnInspect, OnShortChange } from './InfoPanel';
 import { attrInspectable, statInspectable } from './statInspect';
 import { attributeBonusLines } from './attrLines';
 import ConfirmDialog from './ConfirmDialog';
@@ -20,6 +20,9 @@ type CharacterPanelProps = {
   dispatch: Dispatch<Action>;
   onInspect: OnInspect;
   onLoreLeave?: () => void;
+  onRefreshLore: LoreRequest;
+  onShortBlur: (event: import('react').FocusEvent<HTMLElement>) => void;
+  onShortChanged: OnShortChange;
 };
 
 function signed(value: number): string {
@@ -79,72 +82,91 @@ function backgroundInspectable(background: Background): Inspectable {
   };
 }
 
-export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave }: CharacterPanelProps) {
+export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave, onRefreshLore, onShortBlur, onShortChanged }: CharacterPanelProps) {
   const [pendingClassId, setPendingClassId] = useState<number | null>(null);
-  const [shortKey, setShortKey] = useState<{ kind: 'attr' | 'stat'; key: string } | null>(null);
 
+  // Keep the reading drawer on the just-selected identity entry after a real selection.
+  const selection = useRef('');
+  const selectionNow = `${state.build.active}:${state.build.slots[state.build.active - 1]?.raceId}:${state.build.slots[state.build.active - 1]?.cultureId}:${state.build.slots[state.build.active - 1]?.backgroundId}:${state.build.slots[state.build.active - 1]?.classId}`;
+  useEffect(() => {
+    if (selection.current === selectionNow) return;
+    selection.current = selectionNow;
+  }, [selectionNow]);
 
   // The sub-choice row the picker last showed; its entry stays on screen after the list closes.
-  const [shownSubRow, setShownSubRow] = useState<number | null>(null);
-  // The class that row belongs to, so a class change cannot reuse an id from the last class.
-  const [rememberedSubClass, setRememberedSubClass] = useState<number | undefined>(undefined);
+  const [shownSub, setShownSub] = useState<{ id: number; classId: number } | null>(null);
   const rememberSubRow = useCallback(
     (id: number | null) => {
-      setShownSubRow(id);
-      setRememberedSubClass(state.build.slots[state.build.active - 1]?.classId);
+      setShownSub(id === null ? null : { id, classId: state.build.slots[state.build.active - 1]?.classId ?? -1 });
     },
     [state.build],
   );
   const character = state.build.slots[state.build.active - 1];
 
 
-  const lastShortSig = useRef('');
-  const lastShortKey = useRef<{ kind: string; key: string } | null>(null);
-  useEffect(() => {
-    if (!shortKey || !character) return;
-    const fresh =
-      shortKey.kind === 'attr'
-        ? attrInspectable(character, shortKey.key as import('../data/types').AttrKey)
-        : statInspectable(character, state.level, shortKey.key);
-    const sig = JSON.stringify([fresh.name, fresh.description, fresh.lines]);
-    const sameKey = lastShortKey.current?.kind === shortKey.kind && lastShortKey.current?.key === shortKey.key;
-    lastShortKey.current = shortKey;
-    if (!sameKey) {
-      lastShortSig.current = sig;
-      return;
-    }
-    if (sig === lastShortSig.current) return;
-    lastShortSig.current = sig;
-    onInspect({ item: fresh, kind: 'short', source: 'focus', anchor: null });
-  }, [shortKey, character, state.level, onInspect]);
-
   const race = DATA.races.find((item) => item.id === character?.raceId);
   const culture = DATA.cultures.find((item) => item.id === character?.cultureId);
   const background = DATA.backgrounds.find((item) => item.id === character?.backgroundId);
   const klass = DATA.classes.find((item) => item.id === character?.classId);
+  const subOption = klass?.sub?.options.find((option) => option.id === character?.subId);
+  const identityOwner = `${state.build.mode}:${state.build.active}:${character?.kind ?? 'none'}:${character?.companionId ?? 'custom'}:${character?.name ?? ''}`;
+  const loreIds = [
+    race ? race.name : null,
+    culture ? culture.name : null,
+    background ? background.name : null,
+    klass ? klass.name : null,
+    subOption ? subOption.name : null,
+  ].filter((id): id is string => id !== null).join('|');
 
-  const previousSelection = useRef<string | null>(null);
-
+  // Identity controls also change the selected entity. If the open/pinned reading entry is
+  // replaced by that change, fall back rather than leaving the old character's or class's lore.
   useEffect(() => {
-    const key = [race?.id, culture?.id, background?.id, klass?.id].join('|');
-    const previousKey = previousSelection.current;
-    if (previousKey === key) return;
-    previousSelection.current = key;
-    if (previousKey === null) return;
-
-    const previous = previousKey.split('|').map(Number);
-    if (race && previous[0] !== race.id) onInspect({ item: raceInspectable(race), kind: 'long', source: 'pointer' });
-    else if (culture && previous[1] !== culture.id) onInspect({ item: cultureInspectable(culture), kind: 'long', source: 'pointer' });
-    else if (background && previous[2] !== background.id) onInspect({ item: backgroundInspectable(background), kind: 'long', source: 'pointer' });
-    else if (klass && previous[3] !== klass.id) onInspect({ item: classInspectable(klass), kind: 'long', source: 'pointer' });
-  }, [race, culture, background, klass, onInspect]);
+    onRefreshLore(`${identityOwner}|${loreIds}`);
+  }, [identityOwner, loreIds, onRefreshLore]);
+  // Selecting an identity replaces the reading content with that newly selected entry.
+  const selectedIdentity = useRef<{ key: string; race?: string; culture?: string; background?: string; klass?: string } | null>(null);
+  useEffect(() => {
+    const now = { key: `${state.build.active}`, race: race?.name, culture: culture?.name, background: background?.name, klass: klass?.name };
+    const before = selectedIdentity.current;
+    selectedIdentity.current = now;
+    // First render and slot switches only record the selection; a change in one field shows that field.
+    if (before === null || before.key !== now.key) return;
+    if (klass && before.klass !== now.klass) onInspect({ item: classInspectable(klass), kind: 'long', source: 'focus', entryId: `class:${klass.id}`, pin: false });
+    else if (race && before.race !== now.race) onInspect({ item: raceInspectable(race), kind: 'long', source: 'focus', entryId: `race:${race.id}`, pin: false });
+  }, [state.build.active, race, culture, background, klass, onInspect]);
 
   // A new class has its own sub-choices, so any row remembered from the last class is dropped.
-  const shownSub =
-    klass && klass.id === rememberedSubClass
-      ? klass.sub?.options.find((option) => option.id === shownSubRow)
+  const shownSubOption =
+    klass && shownSub?.classId === klass.id
+      ? klass.sub?.options.find((option) => option.id === shownSub.id)
       : undefined;
 
+
+  const shortValues = useMemo(
+    () =>
+      character
+        ? [
+            ...DATA.attributes.map((attribute) => ({
+              id: `attr:${attribute.key}`,
+              value: attrInspectable(character, attribute.key),
+            })),
+            ...(['Endurance', 'Health', 'Accuracy', 'Deflection', 'Fortitude', 'Reflex', 'Will'] as const).map((label) => ({
+              id: `stat:${label.toLowerCase()}`,
+              value: statInspectable(character, state.level, label),
+            })),
+          ]
+        : [],
+    [character, state.level],
+  );
+  const shortSig = shortValues
+    .map(({ id, value }) => `${id}|${value.name}|${value.description}|${value.lines.join('~')}`)
+    .join('\n');
+  const lastShortSig = useRef('');
+  useEffect(() => {
+    if (lastShortSig.current === shortSig) return;
+    lastShortSig.current = shortSig;
+    for (const { id, value } of shortValues) onShortChanged(id, value);
+  }, [shortSig, shortValues, onShortChanged]);
 
   if (!character) return null;
 
@@ -164,20 +186,20 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
 
   const racePopGroups: PopGroup[] = [...raceGroups.entries()].map(([groupLabel, list]) => ({
     label: groupLabel,
-    items: list.map((item) => ({ id: item.id, inspectable: raceInspectable(item) })),
+    items: list.map((item) => ({ id: item.id, inspectable: raceInspectable(item), entryId: `race:${item.id}` })),
   }));
 
   const culturePopGroups: PopGroup[] = [
     {
       items: DATA.cultures
         .filter((item) => item.playable)
-        .map((item) => ({ id: item.id, inspectable: cultureInspectable(item) })),
+        .map((item) => ({ id: item.id, inspectable: cultureInspectable(item), entryId: `culture:${item.id}` })),
     },
   ];
 
   const classPopGroups: PopGroup[] = [
     {
-      items: DATA.classes.map((item) => ({ id: item.id, inspectable: classInspectable(item) })),
+      items: DATA.classes.map((item) => ({ id: item.id, inspectable: classInspectable(item), entryId: `class:${item.id}` })),
     },
   ];
 
@@ -195,6 +217,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
       items: backgrounds.map((item) => ({
         id: item.id,
         inspectable: backgroundInspectable(item),
+        entryId: `background:${item.id}`,
       })),
     },
   ];
@@ -216,7 +239,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
     {
       items: (klass?.sub?.options ?? [])
         .filter((option) => option.playable)
-        .map((option) => ({ id: option.id, inspectable: subEntry(option) })),
+        .map((option) => ({ id: option.id, inspectable: subEntry(option), entryId: `sub:${klass?.id}:${option.id}` })),
     },
   ];
 
@@ -343,13 +366,13 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
                 label={klass.sub.label}
                 groups={subPopGroups}
                 value={character.subId}
-                shownRow={shownSubRow}
+                shownRow={shownSub?.classId === klass.id ? shownSub.id : null}
                 setShownRow={rememberSubRow}
-                onShow={(id) => {
+                onShow={(id, source) => {
                   // The row this field shows keeps its entry on screen, so a reader can study
                   // the lore before pressing Enter on it.
-                  const option = shownSub && shownSub.id === id ? shownSub : null;
-                  if (option) onInspect({ item: subEntry(option), kind: 'long', source: 'focus', pin: false });
+                  const option = shownSubOption && shownSubOption.id === id ? shownSubOption : null;
+                  if (option) onInspect({ item: subEntry(option), kind: 'long', source, entryId: `sub:${klass?.id}:${option.id}`, pin: source === 'click' });
                 }}
                 onPick={(subId) => dispatch({ type: 'setSub', subId })}
                 onHover={onInspect} onLoreLeave={onLoreLeave}
@@ -376,19 +399,21 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
           const total = base + bonus;
           const effects = attrEffectText(key, total);
           const attrItem = attrInspectable(character, key);
+          const attrId = `attr:${key}`;
           const showAttr = (source: 'pointer' | 'focus' | 'click', anchor: HTMLElement | null) => {
-            setShortKey({ kind: 'attr', key });
-            onInspect({ item: attrItem, kind: 'short', source, anchor });
+            onInspect({ item: attrItem, kind: 'short', source, entryId: attrId, anchor });
           };
           return (
             <div
               className="attr attr-inspect"
               data-attr={key}
               key={key}
-              onMouseEnter={(e) => showAttr('pointer', e.currentTarget as HTMLElement)}
-              onMouseLeave={() => onInspect({ item: null, kind: 'short', source: 'pointer', anchor: null })}
-              onFocusCapture={(e) => showAttr('focus', e.currentTarget as HTMLElement)}
-              onClick={(e) => showAttr('click', e.currentTarget as HTMLElement)}
+              onMouseEnter={(e) => showAttr('pointer', e.currentTarget)}
+              onMouseLeave={(e) => onInspect({ item: attrItem, kind: 'short', source: 'pointer', entryId: attrId, anchor: e.currentTarget as HTMLElement, leaving: true })}
+              onFocusCapture={(e) => showAttr('focus', e.currentTarget)}
+              onBlur={onShortBlur}
+              onClick={(e) => showAttr('click', e.currentTarget)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showAttr('click', e.currentTarget); } }}
             >
               <b title={attribute.name}>{attribute.abbr}</b>
               {isCompanion ? (
@@ -422,9 +447,9 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
         <div className="stats">
           {statRows.map(([label, value]) => {
             const statItem = statInspectable(character, state.level, label);
+            const statId = `stat:${label.toLowerCase()}`;
             const show = (source: 'pointer' | 'focus' | 'click', anchor: HTMLElement | null) => {
-              setShortKey({ kind: 'stat', key: label });
-              onInspect({ item: statItem, kind: 'short', source, anchor });
+              onInspect({ item: statItem, kind: 'short', source, entryId: statId, anchor });
             };
             return (
               <div
@@ -435,11 +460,12 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
                 role="group"
                 aria-label={`${label}: ${value}`}
                 aria-description={statItem.description}
-                onMouseEnter={(e) => show('pointer', e.currentTarget as HTMLElement)}
-                onMouseLeave={() => onInspect({ item: null, kind: 'short', source: 'pointer', anchor: null })}
-                onFocus={(e) => show('focus', e.currentTarget as HTMLElement)}
-                onClick={(e) => show('click', e.currentTarget as HTMLElement)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show('click', e.currentTarget as HTMLElement); } }}
+                onMouseEnter={(e) => show('pointer', e.currentTarget)}
+                onMouseLeave={(e) => onInspect({ item: statItem, kind: 'short', source: 'pointer', entryId: statId, anchor: e.currentTarget, leaving: true })}
+                onFocus={(e) => show('focus', e.currentTarget)}
+                onBlur={onShortBlur}
+                onClick={(e) => show('click', e.currentTarget)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show('click', e.currentTarget); } }}
               >
                 <span>{label}</span>
                 <b>{value}</b>

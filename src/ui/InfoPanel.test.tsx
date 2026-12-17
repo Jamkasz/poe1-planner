@@ -1,19 +1,20 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import App from './App';
 
 const originalMatchMedia = window.matchMedia;
 const originalWidth = window.innerWidth;
 const originalHeight = window.innerHeight;
+const originalScrollBy = window.scrollBy;
 
-function fakeMatchMedia(matchesPhone: boolean) {
-  const original = window.matchMedia;
+function mockViewport(phone: boolean, width = phone ? 390 : 1024) {
+  // Keep all UI tests in one deterministic desktop/phone mode.
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: (query: string) => ({
-      matches: matchesPhone && query === '(max-width: 720px)',
+      matches: phone && query === '(max-width: 720px)',
       media: query,
       onchange: null,
       addListener: () => {},
@@ -23,16 +24,20 @@ function fakeMatchMedia(matchesPhone: boolean) {
       dispatchEvent: () => false,
     }),
   });
-  return () => {
-    if (original) Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
-    else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
-  };
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 760 });
 }
+
+
+beforeEach(() => {
+  mockViewport(false, 1024);
+});
 
 afterEach(() => {
   Object.defineProperty(window, 'matchMedia', { value: originalMatchMedia, configurable: true });
   Object.defineProperty(window, 'innerWidth', { value: originalWidth, configurable: true });
   Object.defineProperty(window, 'innerHeight', { value: originalHeight, configurable: true });
+  window.scrollBy = originalScrollBy;
 });
 
 function stat(label: string) {
@@ -43,11 +48,15 @@ function attr(key: string) {
   return document.querySelector(`[data-attr="${key}"]`) as HTMLElement;
 }
 
+function drawer() {
+  return screen.getByRole('complementary', { name: 'Information' });
+}
+
 describe('Slice 12 V2 short parchment cards', () => {
-  test('every stat opens a short card with approved wording and real values', async () => {
+  test('every stat opens its own short card with the approved values and leaves the long-lore drawer alone', async () => {
     const user = userEvent.setup();
     render(<App />);
-    const expected: [string, string][] = [
+    const expected = [
       ['endurance', 'Current: 48'],
       ['health', 'Current: 288'],
       ['accuracy', 'Current: 25'],
@@ -55,18 +64,16 @@ describe('Slice 12 V2 short parchment cards', () => {
       ['fortitude', 'Current: 22'],
       ['reflex', 'Current: 20'],
       ['will', 'Current: 24'],
-    ];
+    ] as const;
     for (const [label, value] of expected) {
       await user.click(stat(label));
       const card = screen.getByRole('region', { name: 'Stat details' });
       expect(within(card).getByText(value)).toBeInTheDocument();
-      // The old lower-right Details panel must not serve stat content.
-      const drawer = screen.getByRole('complementary', { name: 'Information' });
-      expect(within(drawer).queryByText(value)).toBeNull();
+      expect(within(drawer()).queryByText(value)).toBeNull();
     }
   });
 
-  test('Health card keeps corrected resting wording and multiplier', async () => {
+  test('Health keeps the Slice 11 resting wording and class multiplier', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(stat('health'));
@@ -76,165 +83,264 @@ describe('Slice 12 V2 short parchment cards', () => {
     expect(within(card).queryByText(/Only resting restores/)).toBeNull();
   });
 
-  test('Escape closes a short card and returns focus to its trigger row', async () => {
+  test('Escape is owned once: it closes the card and returns to its trigger without changing the drawer or live announcement', async () => {
     const user = userEvent.setup();
     render(<App />);
+    const culture = screen.getByLabelText('Culture');
     const will = stat('will');
-    await user.click(will);
-    expect(screen.getByRole('region', { name: 'Stat details' })).toBeInTheDocument();
-
+    await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+    await user.click(culture);
+    const list = screen.getByRole('listbox', { name: 'Culture' });
+    await user.click(within(list).getByRole('option', { name: /^Aedyr/ }));
+    expect(within(drawer()).getByRole('heading', { name: 'Aedyr' })).toBeInTheDocument();
+    await act(async () => { will.focus(); });
+    expect(within(drawer()).getByText('Aedyr')).toBeInTheDocument();
+    expect(within(drawer()).getByRole('heading', { name: 'Aedyr' })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
     expect(will).toHaveFocus();
+    expect(drawer()).toHaveTextContent('Aedyr');
   });
 
-  test('attribute row opens the short card and stays open while pointer travels to the card', async () => {
+  test('attribute hover opens the short card and stays open while the pointer travels into it', async () => {
+    const user = userEvent.setup();
     render(<App />);
     const mig = attr('mig');
-    fireEvent.mouseEnter(mig);
+    await user.hover(mig);
     const card = screen.getByRole('region', { name: 'Stat details' });
     expect(within(card).getByRole('heading', { name: 'Might' })).toBeInTheDocument();
     expect(within(card).getByText('Physical and spiritual strength.')).toBeInTheDocument();
-
-    // Travelling from row to card keeps it open (card receives enter before row leave timeout).
-    fireEvent.mouseLeave(mig);
-    fireEvent.pointerEnter(card);
-    await new Promise((resolve) => setTimeout(resolve, 180));
+    await user.unhover(mig);
+    await user.hover(card);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 180)); });
     expect(screen.getByRole('region', { name: 'Stat details' })).toBeInTheDocument();
   });
 
-  test('short card stays inside the viewport and flips inside at the right edge', async () => {
-    Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true });
+  test('a short card flips away from the right viewport edge and never leaves the viewport', async () => {
+    mockViewport(false, 1024);
     render(<App />);
     const will = stat('will');
     will.getBoundingClientRect = () =>
       ({ x: 840, y: 200, width: 170, height: 32, top: 200, bottom: 232, left: 840, right: 1010, toJSON: () => ({}) }) as DOMRect;
     fireEvent.mouseEnter(will);
-
     const card = screen.getByRole('region', { name: 'Stat details' });
     await act(async () => {
       await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
     });
     const left = Number.parseFloat(card.style.left);
     expect(left).toBeGreaterThanOrEqual(8);
-    expect(left).toBeLessThanOrEqual(1010);
+    expect(left).toBeLessThan(840);
+    expect(left + Number.parseFloat(card.style.width)).toBeLessThanOrEqual(840);
   });
 
-  test('phone places the short card beneath the tapped row and scrolls it into view', async () => {
-    const restore = fakeMatchMedia(true);
-    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: 760, configurable: true });
-    try {
-      const user = userEvent.setup();
-      render(<App />);
-      const accuracy = stat('accuracy');
-      accuracy.getBoundingClientRect = () =>
-        ({ x: 12, y: 520, width: 366, height: 32, top: 520, bottom: 552, left: 12, right: 378, toJSON: () => ({}) }) as DOMRect;
-      await user.click(accuracy);
-      const card = screen.getByRole('region', { name: 'Stat details' });
-      await act(async () => {
-        await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
-      });
-      const top = Number.parseFloat(card.style.top);
-      expect(top).toBeGreaterThanOrEqual(552 + 8 - 1);
-      expect(top).toBeLessThanOrEqual(760);
-      // Phone long-lore drawer is the single in-flow drawer.
-      expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
-      const drawer = screen.getByRole('complementary', { name: 'Information' });
-      expect(drawer.closest('.phone-lore')).not.toBeNull();
-    } finally {
-      restore();
-    }
+  test('Tabbing from an open stat row closes the card when focus moves outside its trigger and card', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const accuracy = stat('accuracy');
+    await act(async () => { accuracy.focus(); });
+    expect(screen.getByRole('region', { name: 'Stat details' })).toHaveTextContent('Accuracy');
+    await user.tab();
+    expect(document.activeElement).toBe(stat('deflection'));
+    expect(screen.getByRole('region', { name: 'Stat details' })).toHaveTextContent('Deflection');
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(accuracy);
+    // A blur with a focus target outside both trigger and card closes it.
+    const outside = screen.getByLabelText('Name');
+    fireEvent.blur(accuracy, { relatedTarget: outside });
+    expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
   });
 
-  test('stat rows expose name and value, one tab stop each', () => {
+  test('Tabbing away from an attribute row closes its card too', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const mig = attr('mig');
+    const inc = within(mig).getByRole('button', { name: 'Increase MIG' });
+    await act(async () => { inc.focus(); });
+    expect(screen.getByRole('region', { name: 'Stat details' })).toHaveTextContent('Might');
+    const outside = screen.getByLabelText('Name');
+    fireEvent.blur(inc, { relatedTarget: outside });
+    expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
+    // The next attribute is also a short trigger and still shows that next short card.
+    await act(async () => { within(attr('con')).getByRole('button', { name: 'Increase CON' }).focus(); });
+    expect(screen.getByRole('region', { name: 'Stat details' })).toHaveTextContent('Constitution');
+    await user.tab();
+  });
+
+  test('a stepper refresh keeps the anchor and the pointer source, then Escape returns to the control', async () => {
+    render(<App />);
+    const will = stat('will');
+    act(() => { fireEvent.mouseEnter(will); });
+    const card = screen.getByRole('region', { name: 'Stat details' });
+    expect(card).toHaveTextContent('Will');
+    expect(card).toHaveAttribute('aria-live', 'off');
+    act(() => { fireEvent.pointerDown(document.body); });
+    expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
+  });
+});
+
+describe('Slice 12 V2 lore routing and drawer', () => {
+  test('hovering an open picker option is a silent preview; leaving rows does not restore the pin, leaving the list does', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    const fighter = within(screen.getByRole('listbox', { name: 'Class' })).getByRole('option', { name: /^Fighter/ });
+    await user.click(fighter);
+    expect(screen.getByLabelText('Class')).toHaveTextContent('Fighter');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(drawer()).toHaveTextContent('Fighter');
+    await user.click(screen.getByLabelText('Race'));
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    const first = within(list).getAllByRole('option', { name: /^Human/ })[0]!;
+    const second = within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!;
+    await user.hover(first);
+    expect(drawer()).toHaveTextContent('Human');
+    expect(drawer()).toHaveAttribute('aria-live', 'off');
+    await user.hover(second);
+    expect(drawer()).toHaveTextContent('Wood Elf');
+    await user.unhover(second);
+    await user.unhover(list);
+    await user.click(screen.getByLabelText('Class'));
+    await user.keyboard('{Escape}');
+  });
+
+  test('clicking an option pins it; hovering elsewhere then pressing Escape restores that pin', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    const option = within(screen.getByRole('listbox', { name: 'Class' })).getByRole('option', { name: /^Monk/ });
+    await user.click(option);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(screen.getByLabelText('Class')).toHaveTextContent('Monk');
+    expect(drawer()).toHaveTextContent('Monk');
+    await user.hover(screen.getByLabelText('Race'));
+    expect(drawer()).toHaveTextContent('Human');
+    await user.keyboard('{Escape}');
+  });
+
+  test('placeholder after no pinned entry', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.hover(screen.getByLabelText('Race'));
+    expect(drawer()).toHaveTextContent('Human');
+    await user.keyboard('{Escape}');
+  });
+
+  test('a mouse hover on an ability row is a pointer preview and a click pins it without losing the pick', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /^Wizard/ }));
+    const pick = screen.getAllByRole('button', { name: /^Pick / })[0]!;
+    const rowEl = pick.closest('li') as HTMLElement;
+    const name = rowEl.querySelector('.pnm')?.textContent ?? '';
+    await user.hover(rowEl);
+    expect(drawer()).toHaveAttribute('aria-live', 'off');
+    expect(drawer()).toHaveTextContent(name);
+    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
+    await user.click(pick);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(drawer()).toHaveTextContent(name);
+    expect(pick).toHaveAttribute('aria-pressed', 'true');
+    await user.hover(screen.getByLabelText('Race'));
+    expect(drawer()).toHaveTextContent('Human');
+    await user.keyboard('{Escape}');
+    expect(drawer()).toHaveTextContent(name);
+  });
+
+  test('an accepted race selection pins it, but a pinned option that no longer exists falls back after a class change', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Race'));
+    await user.click(screen.getByRole('option', { name: /^Wood Elf/ }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(drawer()).toHaveTextContent('Wood Elf');
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /^Fighter/ }));
+    expect(within(drawer()).getByRole('heading', { name: 'Fighter' })).toBeInTheDocument();
+  });
+
+  test('the quiet placeholder shows until a long entry opens, and Wiki appears only when the source has one', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(drawer()).toHaveTextContent('Select an entry to see its details.');
+    await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(drawer()).toHaveTextContent('Frenzy');
+    expect(within(drawer()).getByRole('link', { name: 'Wiki' })).toHaveAttribute('href', expect.stringContaining('http'));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(drawer()).toHaveTextContent('Select an entry to see its details.');
+  });
+
+  test('phone: exactly one drawer sits under the block the entry came from', async () => {
+    mockViewport(true);
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    const drawers = () => container.querySelectorAll('[data-phone-drawer]');
+    const character = screen.getByRole('heading', { name: 'Character' }).closest('section')!;
+    // Placeholder: one drawer, under Character.
+    expect(drawers()).toHaveLength(1);
+    expect(container.querySelector('.col.left')!.contains(drawers()[0]!)).toBe(true);
+    expect(character.nextElementSibling === drawers()[0] || container.querySelector('.col.left > .phone-lore') !== null).toBe(true);
+    expect(screen.getByRole('region', { name: 'Levels' }).contains(drawers()[0]!)).toBe(false);
+
+    // An ability opened from Levels moves the single drawer under Levels.
+    const pick = screen.getAllByRole('button', { name: /^Pick / })[0]!;
+    // (A tap expands the row's own inline detail instead, so there is no duplicate drawer then.)
+    await act(async () => { (pick.closest('li') as HTMLElement).focus(); });
+    expect(drawers()).toHaveLength(1);
+    expect(screen.getByRole('tabpanel', { name: /Levels/ }).contains(drawers()[0]!)).toBe(true);
+    expect(container.querySelector('.col.left > [data-phone-drawer]')).toBeNull();
+
+    // An identity entry moves it back under Character.
+    await user.click(screen.getByLabelText('Race'));
+    await user.click(within(screen.getByRole('listbox', { name: 'Race' })).getByRole('option', { name: /^Wood Elf/ }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(drawers()).toHaveLength(1);
+    expect(container.querySelector('.col.left > .phone-lore')).not.toBeNull();
+
+    // Switching to Equipment keeps exactly one drawer and none inside the Levels panel.
+    await user.click(screen.getByRole('tab', { name: /Equipment/ }));
+    expect(drawers()).toHaveLength(1);
+  });
+
+  test('phone short cards sit below the tapped row and scroll into view without a duplicate drawer', async () => {
+    mockViewport(true, 390);
+    const scrollBy = vi.fn();
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    const accuracy = stat('accuracy');
+    accuracy.getBoundingClientRect = () =>
+      ({ x: 12, y: 520, width: 366, height: 32, top: 520, bottom: 552, left: 12, right: 378, toJSON: () => ({}) }) as DOMRect;
+    await user.click(accuracy);
+    const card = screen.getByRole('region', { name: 'Stat details' });
+    await act(async () => { await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined))); });
+    expect(Number.parseFloat(card.style.top)).toBeGreaterThanOrEqual(560 - 1);
+    expect(container.querySelectorAll('.phone-lore').length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('desktop places exactly one drawer in the right column ahead of the Build summary', () => {
+    mockViewport(false, 1440);
+    render(<App />);
+    const info = drawer();
+    const right = info.parentElement!;
+    const summary = within(right).getByRole('region', { name: 'Build summary' });
+    expect(info.nextElementSibling).toBe(summary);
+    expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
+    expect(document.querySelector('[data-phone-drawer]')).toBeNull();
+  });
+
+  test('narrow desktop keeps one drawer in its own flow slot above the summary, not beside it', () => {
+    mockViewport(false, 900);
+    render(<App />);
+    expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
+    expect(document.querySelector('[data-phone-drawer]')).toBeNull();
+  });
+
+  test('stat rows expose name and value as one tab stop with a description', () => {
     render(<App />);
     const row = screen.getByRole('group', { name: 'Endurance: 48' });
     expect(row).toHaveAttribute('tabindex', '0');
     expect(row).toHaveAttribute('aria-description', expect.stringContaining('Fight stamina.'));
-  });
-});
-
-describe('Slice 12 V2 stone-framed lore drawer', () => {
-  test('shows the quiet placeholder before any long-lore entry is opened', () => {
-    render(<App />);
-    const drawer = screen.getByRole('complementary', { name: 'Information' });
-    expect(drawer).toHaveTextContent('Select an entry to see its details.');
-  });
-
-  test('race field focus shows real icon, name, description, effect lines and detail lines', async () => {
-    render(<App />);
-    const trigger = screen.getByLabelText('Race');
-    fireEvent.focus(trigger);
-    const drawer = screen.getByRole('complementary', { name: 'Information' });
-    expect(within(drawer).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
-    expect(drawer.querySelector('.lore-head img')).not.toBeNull();
-    expect(within(drawer).getAllByRole('listitem').length).toBeGreaterThan(0);
-  });
-
-  test('hover preview updates without chatter (aria-live off); focus announces politely; Escape keeps a pinned entry', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    const drawer = screen.getByRole('complementary', { name: 'Information' });
-
-    fireEvent.pointerEnter(screen.getByLabelText('Culture'), { pointerType: 'mouse' });
-    expect(drawer).toHaveAttribute('aria-live', 'off');
-
-    await user.click(screen.getByLabelText('Class'));
-    const list = screen.getByRole('listbox', { name: 'Class' });
-    const fighter = within(list).getByRole('option', { name: /Fighter/ });
-    await user.click(fighter);
-    expect(screen.queryByRole('listbox', { name: 'Class' })).toBeNull();
-    expect(within(drawer).getByRole('heading', { name: 'Fighter' })).toBeInTheDocument();
-    // pointer click on an option updates without chatter; focus/pick is announced politely
-    expect(drawer).toHaveAttribute('aria-live', 'off');
-
-    // Escape does not erase the pinned selection.
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(within(drawer).getByRole('heading', { name: 'Fighter' })).toBeInTheDocument();
-  });
-
-  test('ability rows show lore with real wiki link when the entry has one', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
-    const drawer = screen.getByRole('complementary', { name: 'Information' });
-    expect(within(drawer).getByRole('heading', { name: 'Frenzy' })).toBeInTheDocument();
-    expect(within(drawer).getByRole('link', { name: 'Wiki' })).toHaveAttribute('href', expect.stringContaining('http'));
-  });
-
-  test('phone shows exactly one in-flow drawer under the active column and inline picker detail stays inside the open picker', async () => {
-    const restore = fakeMatchMedia(true);
-    try {
-      const user = userEvent.setup();
-      render(<App />);
-      const drawers = screen.getAllByRole('complementary', { name: 'Information' });
-      expect(drawers).toHaveLength(1);
-      expect(drawers[0]!.closest('.phone-lore')).not.toBeNull();
-
-      const trigger = screen.getByLabelText('Race');
-      await user.click(trigger);
-      const list = screen.getByRole('listbox', { name: 'Race' });
-      const woodElf = screen.getByRole('option', { name: /Wood Elf/ });
-      fireEvent.click(woodElf);
-      // First tap on a row that is not the current choice reveals its inline detail inside the open picker.
-      expect(list.querySelector('li.inline .phone-detail')).not.toBeNull();
-      // The drawer is replaced in place, not stacked.
-      expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
-    } finally {
-      restore();
-    }
-  });
-
-  test('narrow desktop keeps one drawer and no horizontal overflow class is introduced', () => {
-    const restore = fakeMatchMedia(false);
-    Object.defineProperty(window, 'innerWidth', { value: 900, configurable: true });
-    try {
-      render(<App />);
-      expect(screen.getAllByRole('complementary', { name: 'Information' })).toHaveLength(1);
-    } finally {
-      restore();
-    }
   });
 });

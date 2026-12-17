@@ -43,6 +43,7 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [uniqueOnly, setUniqueOnly] = useState(false);
+  const [activeId, setActiveId] = useState<number | null>(null);
   const character = state.build.slots[state.build.active - 1] ?? null;
 
   useEffect(() => {
@@ -117,14 +118,15 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
         <ul className="picker-list">
           {items.map((item) => {
             const insp = { icon: iconFile(item), name: item.name, lines: [item.type, ...item.effects], description: item.location ? 'Found: ' + item.location : '', wiki: item.wiki || null };
+            const entryId = `gear:${item.id}`;
             return (
             <li key={item.id} className="item">
               <button
                 type="button"
-                onMouseEnter={() => onInspect?.({ item: insp, kind: 'long', source: 'pointer' })}
+                onMouseEnter={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'pointer', entryId, pin: false }); }}
                 onMouseLeave={() => onLoreLeave?.()}
-                onFocus={() => onInspect?.({ item: insp, kind: 'long', source: 'focus', pin: false })}
-                onClick={() => { onInspect?.({ item: insp, kind: 'long', source: 'click', pin: true }); choose(item.id); }}
+                onFocus={() => { setActiveId(item.id); onInspect?.({ item: insp, kind: 'long', source: 'focus', entryId, pin: false }); }}
+                onClick={() => { onInspect?.({ item: insp, kind: 'long', source: 'click', entryId, pin: true }); choose(item.id); }}
                 aria-label={item.name + ', ' + item.type}
               >
                 <span className="ico ico-24">
@@ -135,6 +137,13 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
                   <span className="fx">{item.effects[0] ?? ''}</span>
                 </span>
               </button>
+              {activeId === item.id ? (
+                <div className="phone-detail">
+                  {insp.description !== '' && <p className="desc">{insp.description}</p>}
+                  <ul>{insp.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+                  {insp.wiki !== null && <a href={insp.wiki} target="_blank" rel="noreferrer">Wiki</a>}
+                </div>
+              ) : null}
             </li>
           ); })}
         

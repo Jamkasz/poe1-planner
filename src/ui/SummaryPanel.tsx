@@ -7,8 +7,8 @@ import type { Character } from '../rules/build';
 import { MAX_LEVEL } from '../rules/build';
 import { grantedAtLevel } from '../rules/picks';
 import type { Action, State } from '../rules/reducer';
-import type { Inspectable } from './App';
-import type { OnInspect } from './InfoPanel';
+import type { Inspectable, InspectSource } from './App';
+import type { LoreRequest, OnInspect } from './InfoPanel';
 import { SLOT_LABELS, itemToInspectable } from './gearView';
 import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
 import type { Item } from '../data';
@@ -24,6 +24,7 @@ type Props = {
   /** Hovering a line shows its entry in the detail panel; null restores the placeholder. */
   onInspect: OnInspect;
   onLoreLeave?: () => void;
+  onRefreshLore?: LoreRequest;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
 };
@@ -32,6 +33,7 @@ type Props = {
   text: string;
   icon: string;
   detail: Inspectable | null;
+  entryId?: string;
 };
 
 /**
@@ -54,6 +56,7 @@ function levelLines(character: Character, level: number, sources: DetailSources)
       text: `${label}: ${displayName(ability)}`,
       icon: ability.icon,
       detail: sources.abilityToInspectable(ability),
+      entryId: `ability:${ability.id}`,
     });
   };
 
@@ -83,6 +86,7 @@ function levelLines(character: Character, level: number, sources: DetailSources)
         description: race.abilityText,
         wiki: null,
       },
+      entryId: `race:${race.id}`,
     });
   }
   for (const id of entry?.talents ?? []) {
@@ -92,6 +96,7 @@ function levelLines(character: Character, level: number, sources: DetailSources)
         text: `Talent: ${talent.name}`,
         icon: talent.icon,
         detail: sources.talentToInspectable(talent),
+        entryId: `talent:${talent.id}`,
       });
     }
   }
@@ -114,20 +119,40 @@ function levelLines(character: Character, level: number, sources: DetailSources)
  * All 16 levels, each a button that jumps to that level. It lives in the right column above the detail
  * panel above 720 px, and inside the level page below that, where the right column is hidden.
  */
-export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, onLoreLeave, ...props }: Props) {
+export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, onLoreLeave, onRefreshLore, ...props }: Props) {
   // A pointer entering a row's frame (its number, or the gap around its lines) lands on no entry. A
   // line sets this flag for the move it is part of, and the frame's clear then stays its hand: the
   // line's preview survives, whatever order the two handlers run in. A line with no entry (a skill,
   // the racial passive) sets no flag, so the clear stands. The hook sits above the early returns so
   // the component keeps the same hooks on every render.
   const lineOwnsEnter = useRef(false);
-  // A summary taken off the screen (a resize to the phone copy, or a page closed) leaves nothing
-  // behind: onInspect is the App's own setter, so the empty place below hardly changes when it does.
-  // The phone copy takes no hover handlers at all; this cleanup keeps that safe, because a copy that
-  // arrives as the screen narrows mounts against a fresh ref rather than the pointer's half-made move.
-  useEffect(() => () => onLoreLeave?.(), [onInspect, onLoreLeave]);
+  const liveLeave = useRef(onLoreLeave);
+  useEffect(() => {
+    liveLeave.current = onLoreLeave;
+  });
+  // This is genuinely an unmount hook: a pin changing on another control must not run the old
+  // leave handler and overwrite the entry the user has just clicked.
+  useEffect(() => () => liveLeave.current?.(), []);
 
   const character = state.build.slots[state.build.active - 1];
+  const allLines = character ? Array.from({ length: MAX_LEVEL }, (_, index) => levelLines(character, index + 1, props)) : [];
+  const summaryOwner = character
+    ? `char:${state.build.mode}:${state.build.active}:${character.kind}:${character.companionId ?? 'custom'}:${character.name}:${state.build.notes}`
+    : '';
+  const summaryIds = allLines.map((lines) => lines.map((line) => line.entryId ?? null).filter(Boolean)).flat().join('|');
+  const loreCheck = useRef('');
+  const summaryCheck = `${summaryOwner}|${summaryIds}`;
+  useEffect(() => {
+    if (loreCheck.current === summaryCheck) return;
+    loreCheck.current = summaryCheck;
+    onRefreshLore?.(summaryCheck);
+  }, [summaryCheck, onRefreshLore]);
+  const showLine = (detail: Inspectable, entryId: string, source: InspectSource = 'focus') => {
+    if (asSection) return;
+    lineOwnsEnter.current = true;
+    onInspect({ item: detail, kind: 'long', source, entryId: `summary:${entryId}`, pin: source === 'click' });
+  };
+
   if (!character) return null;
   // A page still holding an older character must not add a second summary to the screen.
   if (state.build.slots.findIndex((item) => item === character) !== state.build.active - 1) return null;
@@ -137,21 +162,15 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
       lineOwnsEnter.current = false;
       return;
     }
-    onLoreLeave?.();
-  };
-  const showLine = (detail: Inspectable, source: 'pointer' | 'focus' | 'click' = 'focus') => {
-    if (asSection) return;
-    lineOwnsEnter.current = true;
-    onInspect({ item: detail, kind: 'long', source, pin: false });
+    liveLeave.current?.();
   };
   /** A pointer leaving the summary, by any route including a click elsewhere, clears it at once. */
   const clearNow = () => {
     lineOwnsEnter.current = false;
-    onLoreLeave?.();
+    liveLeave.current?.();
   };
-  const rows = Array.from({ length: MAX_LEVEL }, (_, index) => {
+  const rows = allLines.map((lines, index) => {
     const level = index + 1;
-    const lines = levelLines(character, level, props);
     // The name is spelled out. A CSS grid adds a phantom comma to the computed name of plain
     // text inside a button, so the visible text is hidden from a screen reader and the full
     // "Level 3, Spell: ..." name is given explicitly.
@@ -188,9 +207,13 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
                 <span
                   key={lineIndex}
                   className="ln"
-                  onMouseOver={
-                    !asSection && line.detail ? () => showLine(line.detail as Inspectable, 'pointer') : undefined
-                  }
+                  onMouseOver={(event) => {
+                    if (!asSection && line.detail && line.entryId) {
+                      lineOwnsEnter.current = true;
+                      onInspect({ item: line.detail, kind: 'long', source: 'pointer', entryId: `summary:${line.entryId}`, pin: false });
+                    }
+                    void event;
+                  }}
                 >
                   {line.icon !== '' && <Icon file={line.icon} label={line.text} size={24} />}
                   <span className="txt">{line.text}</span>
@@ -234,7 +257,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
 }
 
 /** What the character wears, one line per filled row: the worn slots, then each usable weapon set. */
-function EquipmentSummary({ character, onInspect }: { character: Character; onInspect: (item: Inspectable, source?: 'pointer' | 'focus' | 'click') => void }) {
+function EquipmentSummary({ character, onInspect }: { character: Character; onInspect: (item: Inspectable, entryId: string, source: InspectSource) => void }) {
   const rows: { label: string; item: Item }[] = [];
   for (const slot of BODY_SLOTS) {
     const item = DATA.items.find((entry) => entry.id === character.gear.body[slot]);
@@ -262,7 +285,13 @@ function EquipmentSummary({ character, onInspect }: { character: Character; onIn
       {rows.map((row) => (
         <div key={row.label} className="sumgear">
           <span className="gn">{row.label}</span>
-          <button type="button" className="gv" onMouseEnter={() => onInspect(itemToInspectable(row.item), 'pointer')} onFocus={() => onInspect(itemToInspectable(row.item), 'focus')} onClick={() => onInspect(itemToInspectable(row.item), 'click')}>
+          <button
+            type="button"
+            className="gv"
+            onMouseEnter={() => onInspect(itemToInspectable(row.item), `summary:gear:${row.item.id}`, 'pointer')}
+            onFocus={() => onInspect(itemToInspectable(row.item), `summary:gear:${row.item.id}`, 'focus')}
+            onClick={() => onInspect(itemToInspectable(row.item), `summary:gear:${row.item.id}`, 'click')}
+          >
             {row.item.name}
           </button>
         </div>

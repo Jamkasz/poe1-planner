@@ -77,9 +77,9 @@ describe('stat and attribute hover/focus explanations', () => {
     expect(within(panel).getByText('From Intellect: +0 (Intellect 10)')).toBeInTheDocument();
     expect(within(panel).getByText('From Resolve: +4 (Resolve 12)')).toBeInTheDocument();
 
-    fireEvent.blur(will);
-    expect(within(panel).getByRole('heading', { name: 'Will' })).toBeInTheDocument();
-    expect(within(panel).getByText('Current: 24')).toBeInTheDocument();
+    // Slice 12: focus leaving the row and card closes the short card.
+    fireEvent.blur(will, { relatedTarget: document.body });
+    expect(screen.queryByRole('region', { name: 'Stat details' })).toBeNull();
   });
 
   test('attribute row shows meaning, effect, and total on hover and on stepper focus', async () => {
@@ -96,10 +96,9 @@ describe('stat and attribute hover/focus explanations', () => {
 
     const inc = screen.getByRole('button', { name: 'Increase MIG' });
     await user.click(inc);
-    expect(within(panel).getByRole('heading', { name: 'Might' })).toBeInTheDocument();
-    expect(within(panel).getByText('Total 12 (base 11, bonus +1)')).toBeInTheDocument();
-    await user.click(inc); // click again to simulate? no; check focus
-    expect(card()).toHaveAttribute('aria-live', 'polite');
+    // The stepper keeps its row's card and refreshes the numbers in it.
+    expect(within(card()).getByRole('heading', { name: 'Might' })).toBeInTheDocument();
+    expect(within(card()).getByText('Total 12 (base 11, bonus +1)')).toBeInTheDocument();
   });
 
   test('stat rows expose one tab stop and update when level changes', async () => {
