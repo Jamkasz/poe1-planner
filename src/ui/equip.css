@@ -65,3 +65,29 @@ dialog.picker { width: min(560px, 92vw); max-height: 82vh; padding: 14px 16px; c
 @media (max-width: 720px) {
   .slots { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Colour fixes (task #129, spec handoff slice-colour-128). Colour values only. Kept last so it wins the cascade. */
+
+/* Group 1: the middle column inherits cream text meant for the dark Equipment view.
+   Panels (Levels) go back to parchment ink; the Equipment slots keep cream because they are not inside .panel. */
+.equipcol .panel { color: var(--ink); }
+
+/* Group 2: dim light-grey used on parchment / lighter stone */
+.notes .count { color: var(--ink-dim); }
+.panel > h2 span { color: var(--light); }
+
+/* Group 3: disabled buttons: darker stone and softer text instead of fading the whole button */
+button:disabled { opacity: 1; color: #b4b1a6; background: linear-gradient(var(--stone), var(--stone-lo)); }
+
+/* Group 4: Equipment slot translucent tints, a little brighter */
+.slot .sname { color: rgba(232, 220, 194, 0.85); }
+.slot .item.dim { color: rgba(232, 220, 194, 0.78); }
+
+/* Group 5: selected / hovered picker row keeps its fill, text gets darker */
+.pop .opt.active .now, .pop .opt:hover .now { color: var(--ink); }
+.pop .opt.active .fx2, .pop .opt:hover .fx2 { color: #5e140c; }
+
+/* Group 6: places that had no colour rule */
+.char-label { color: var(--light); }
+input::placeholder, textarea::placeholder { color: #5f523d; opacity: 1; }
+.lore-wiki a, .parchment a { color: var(--red); }
