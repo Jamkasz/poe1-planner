@@ -124,6 +124,8 @@ export default function LevelPanel({
 
   const inspect = (kind: 'ability' | 'talent') => (id: number | null, source: InspectSource) => {
     if (id === null) return;
+    // A phone hover is only the mouse event before a tap; it must not move the layout.
+    if (source === 'pointer' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 720px)').matches) return;
     const detail = details.get(keyOf(kind, id));
     if (detail) onInspect({ item: detail, kind: 'long', source, entryId: keyOf(kind, id), pin: source === 'click' });
   };

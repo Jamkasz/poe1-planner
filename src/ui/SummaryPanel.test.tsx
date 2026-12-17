@@ -416,7 +416,10 @@ describe('SummaryPanel hover', () => {
     const restore = fakeMatchMedia(true);
     try {
       const user = setup();
-      await chooseClass(user, /Chanter/);
+      // On a phone the first tap previews the option and the second commits it.
+      await user.click(screen.getByLabelText('Class'));
+      await user.click(screen.getByRole('option', { name: /Chanter/ }));
+      await user.click(screen.getByRole('option', { name: /Chanter/ }));
       // A chanter picks two invocations at level 1, and they are the page's own Phrases list.
       const phrasesSection = within(screen.getByRole('region', { name: 'Levels' }))
         .getAllByRole('button', { name: /^Pick / })

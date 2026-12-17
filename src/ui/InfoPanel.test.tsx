@@ -465,3 +465,23 @@ describe('Slice 12 three-fix round', () => {
     expect(drawer()).toHaveTextContent(name);
   });
 });
+
+describe('Slice 12 phone hover does not move the picker', () => {
+  test('phone: hovering a picker option opens no inline detail and leaves the drawer alone', async () => {
+    mockViewport(true, 390);
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByLabelText('Culture'));
+    const list = screen.getByRole('listbox', { name: 'Culture' });
+    const before = container.querySelector('.col.left [data-phone-drawer]')?.textContent;
+    const option = within(list).getAllByRole('option').find((o) => o.getAttribute('aria-selected') !== 'true')!;
+    fireEvent.mouseEnter(option);
+    expect(list.querySelector('li.inline')).toBeNull();
+    expect(container.querySelector('.col.left [data-phone-drawer]')?.textContent).toBe(before);
+    // The first tap previews that option in place; the second commits it.
+    await user.click(option);
+    expect(list.querySelector('li.inline')).not.toBeNull();
+    await user.click(option);
+    expect(screen.queryByRole('listbox', { name: 'Culture' })).toBeNull();
+  });
+});

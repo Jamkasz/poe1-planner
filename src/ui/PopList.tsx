@@ -393,7 +393,8 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
                       role="option"
                       aria-selected={current}
                       onPointerDown={(event) => { pointerSource.current = event.pointerType === 'touch' ? 'focus' : 'click'; }}
-                      onMouseEnter={() => { if (!pointerClick.current) activate(item, 'pointer'); }}
+                      // On a phone a hover (the mouse event a tap sends first) must not open a preview: it would move the list.
+                      onMouseEnter={() => { if (!pointerClick.current && !isPhoneWidth()) activate(item, 'pointer'); }}
                       onMouseDown={() => { pointerClick.current = true; setTimeout(() => { pointerClick.current = false; }, 0); }}
                       onClick={(event) => {
                         // A real pointer press pins the selected row even when its mouse source was synthesized late.
