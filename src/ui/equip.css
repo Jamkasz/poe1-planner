@@ -97,3 +97,21 @@ input::placeholder, textarea::placeholder { color: #5f523d; opacity: 1; }
 .info-card-head h3 { margin: 0; }
 .info-card-wiki { margin-top: 8px; }
 @media (max-width: 720px) { .info-card-long { width: auto; max-height: min(50vh, 420px); } }
+
+/* Colour round 2 (task #161): spots A-G, colour values only */
+/* A, C: single-mode Character select, party slot selects and the "Watcher" box in slot 1.
+   Text goes from ink to near-black so it reads on the grey the translucent field shows over the dark page. */
+.charselect .charfield, .pslot .psel, .pslot .pwatcher { color: #14100a; }
+
+/* B: "Empty" party slot, dark ink on dark stone becomes the normal light text colour. */
+.pslot-card.is-empty .pname.dim { color: var(--light); }
+
+/* D: "Level 1 Barbarian" on the pressed (silver) party card. */
+button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink); }
+
+/* E, F: Build summary, level number and the "-" of an empty level on a hovered or selected row. */
+.sumrow:hover .num, .sumrow:hover .dim, .sumrow[aria-pressed='true'] .dim { color: var(--ink); }
+
+/* G: Build summary, red effect lines on a hovered or selected row (same darker red as the picker rows in round 1). */
+.sumrow:hover .red, .sumrow:hover .bonus,
+.sumrow[aria-pressed='true'] .red, .sumrow[aria-pressed='true'] .bonus { color: #5e140c; }
