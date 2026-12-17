@@ -230,6 +230,19 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     }
   });
 
+  test('on phone a tap focuses a gear picker option and opens no card', async () => {
+    mockViewport(true);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('tab', { name: /equipment/i }));
+    await user.click(screen.getByRole('button', { name: /^Head,/i }));
+    const dialog = screen.getByRole('dialog', { name: /head/i });
+    const option = dialog.querySelector('li.item button') as HTMLElement;
+    await act(async () => { option.focus(); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+  });
+
   test('a clicked card stays open after the pointer enters and leaves it', async () => {
     const user = userEvent.setup();
     render(<App />);

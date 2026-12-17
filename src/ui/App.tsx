@@ -193,7 +193,7 @@ function App() {
     // Long entries open the parchment card beside their row, not the drawer.
     const hit = lastTarget.current ? lastTarget.current.closest<HTMLElement>('[role="option"], [role="combobox"], li, button, [role="button"]') : null;
     if (!hit || !hit.isConnected) return;
-    const inPicker = hit.closest('[role="listbox"], [role="dialog"]') !== null;
+    const inPicker = hit.closest('[role="listbox"], [role="dialog"], dialog') !== null;
     // Focus handed back to a field after a pick is not a request to read it.
     if (request.source === 'focus' && Date.now() - lastChange.current < 300) return;
     if (inPicker && request.source === 'click') { closeShort(); return; }
