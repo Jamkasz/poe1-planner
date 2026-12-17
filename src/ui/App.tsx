@@ -128,6 +128,10 @@ function App() {
   const shortHoverRow = useRef(false);
   const lastShortAnchor = useRef<HTMLElement | null>(null);
   const shortIdRef = useRef<string | null>(null);
+  const [shortLong, setShortLong] = useState(false);
+  const shortLongRef = useRef(false);
+  const shortStickyRef = useRef(false);
+  const lastTarget = useRef<Element | null>(null);
 
   const clearShortTimer = useCallback(() => {
     if (shortTimer.current !== null) {
@@ -141,6 +145,9 @@ function App() {
     shortHoverRow.current = false;
     lastShortAnchor.current = null;
     shortIdRef.current = null;
+    shortLongRef.current = false;
+    shortStickyRef.current = false;
+    setShortLong(false);
     setShortOpen(false);
     setShortItem(null);
     setShortAnchor(null);
@@ -152,6 +159,12 @@ function App() {
     }, 150);
   }, [clearShortTimer, closeShort]);
   useEffect(() => () => clearShortTimer(), [clearShortTimer]);
+  useEffect(() => {
+    const note = (event: Event) => { if (event.target instanceof Element) lastTarget.current = event.target; };
+    const events = ['pointerover', 'focusin', 'pointerdown'] as const;
+    for (const name of events) document.addEventListener(name, note, true);
+    return () => { for (const name of events) document.removeEventListener(name, note, true); };
+  }, []);
 
   const [opening] = useState(readStartup);
   const [state, dispatch] = useReducer(reducer, opening.state);
@@ -191,25 +204,39 @@ function App() {
     }
     const item = request.item;
     if (!item || !Array.isArray(item.lines)) return;
-    loreScopes.set(item, loreScopeOf(request.entryId));
-    if (request.pin) {
-      pinnedRef.current = item;
-      setLorePinned(item);
-      setLoreItem(item);
-      loreRef.current = item;
-    } else {
-      setLoreItem(item);
-      loreRef.current = item;
-    }
-    const shouldAnnounce = request.source !== 'pointer';
-    setLoreAnnounce(shouldAnnounce ? `${item.name}. ${item.description || item.lines[0] || ''}` : '');
-  }, [clearShortTimer, scheduleCloseShort, setLoreItem, setLorePinned]);
+    // Long entries open the parchment card beside their row, not the drawer.
+    const hit = lastTarget.current ? lastTarget.current.closest<HTMLElement>('[role="option"], li, button, [role="button"]') : null;
+    if (!hit || !hit.isConnected) return;
+    const inPicker = hit.closest('[role="listbox"]') !== null;
+    if (inPicker && request.source === 'click') { closeShort(); return; }
+    if (phoneLayout && (request.source === 'pointer' || inPicker)) return;
+    clearShortTimer();
+    shortHoverRow.current = request.source === 'pointer';
+    lastShortAnchor.current = hit;
+    shortIdRef.current = request.entryId;
+    shortLongRef.current = true;
+    shortStickyRef.current = request.source === 'click' && !inPicker;
+    setShortLong(true);
+    setShortItem(item);
+    setShortAnchor(hit);
+    setShortSource(request.source);
+    setShortOpen(true);
+  }, [clearShortTimer, scheduleCloseShort, closeShort, phoneLayout, setLoreItem, setLorePinned]);
 
   const restorePinnedLore = useCallback(() => {
     if (loreRef.current !== null) setLoreItem(pinnedRef.current);
-  }, [setLoreItem]);
+    if (shortLongRef.current && !shortStickyRef.current) {
+      shortHoverRow.current = false;
+      scheduleCloseShort();
+    }
+  }, [setLoreItem, scheduleCloseShort]);
 
   const refreshLore = useCallback<LoreRequest>((entryId) => {
+    if (shortLongRef.current && shortIdRef.current !== null) {
+      const open = shortIdRef.current;
+      const own = entryId === null || (!entryId.startsWith('offer:') && (open.startsWith('gear:') ? entryId.startsWith('gear:') : /^(race|culture|class|background|sub):/.test(open) && !entryId.startsWith('gear:') && !entryId.startsWith('char:')));
+      if (own && (entryId === null || !entryId.split('|').some((part) => part === open || open.endsWith(':' + part.slice(part.lastIndexOf(':') + 1))))) closeShort();
+    }
     if (entryId === null) {
       pinnedRef.current = null;
       setLorePinned(null);
@@ -232,7 +259,7 @@ function App() {
       pinnedRef.current = null;
       setLorePinned(null);
     }
-  }, [setLoreItem, setLorePinned]);
+  }, [closeShort, setLoreItem, setLorePinned]);
 
   const onShortChanged = useCallback<OnShortChange>((entryId, item) => {
     if (entryId !== shortIdRef.current) return;
@@ -414,6 +441,7 @@ function App() {
         anchor={shortAnchor}
         open={shortOpen}
         source={shortSource}
+        long={shortLong}
         onCardEnter={() => {
           clearShortTimer();
           shortHoverCard.current = true;

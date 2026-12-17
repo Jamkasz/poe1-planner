@@ -91,3 +91,9 @@ button:disabled { opacity: 1; color: #b4b1a6; background: linear-gradient(var(--
 .char-label { color: var(--light); }
 input::placeholder, textarea::placeholder { color: #5f523d; opacity: 1; }
 .lore-wiki a, .parchment a { color: var(--red); }
+
+.info-card-long { width: 360px; max-height: min(320px, 60vh); overflow-y: auto; }
+.info-card-head { display: flex; align-items: center; gap: 8px; }
+.info-card-head h3 { margin: 0; }
+.info-card-wiki { margin-top: 8px; }
+@media (max-width: 720px) { .info-card-long { width: auto; max-height: min(50vh, 420px); } }

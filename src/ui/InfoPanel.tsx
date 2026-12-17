@@ -46,12 +46,13 @@ type ShortCardProps = {
   anchor: HTMLElement | null;
   open: boolean;
   source?: InspectSource;
+  long?: boolean;
   onCardEnter: () => void;
   onCardLeave: () => void;
   onBlur: (event: React.FocusEvent<HTMLElement>) => void;
 };
 
-export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter, onCardLeave, onBlur }: ShortCardProps) {
+export function ShortCard({ item, anchor, open, source = 'pointer', long = false, onCardEnter, onCardLeave, onBlur }: ShortCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<React.CSSProperties>({});
 
@@ -64,8 +65,9 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
       const vh = window.innerHeight;
       const phone = phoneMedia().matches || (vw <= 720 && typeof window.matchMedia !== 'function');
       const margin = 8;
-      const cardW = Math.max(180, Math.min(352, vw - margin * 2));
-      const cardH = card ? Math.min(card.offsetHeight, 420) : 200;
+      const cardW = Math.max(180, Math.min(long ? 360 : 352, vw - margin * 2));
+      const cap = long ? Math.min(320, Math.round(vh * 0.6)) : 420;
+      const cardH = card ? Math.min(card.offsetHeight, cap) : 200;
       const apply = (css: React.CSSProperties) =>
         setStyle((prev) => (prev.left === css.left && prev.top === css.top && prev.width === css.width && prev.maxHeight === css.maxHeight && prev.position === css.position ? prev : css));
       if (phone) {
@@ -90,7 +92,7 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
       // overlaps its row, or the pointer would leave the row and the card would flicker.
       let left: number;
       let top: number;
-      let maxHeight = 420;
+      let maxHeight = cap;
       if (a.right + 16 + cardW <= vw - margin) {
         left = a.right + 16;
         top = clamp(a.top, margin, Math.max(margin, vh - margin - cardH));
@@ -103,9 +105,9 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
         const above = a.top - 8 - margin;
         if (below >= Math.min(cardH, 160) || below >= above) {
           top = a.bottom + 8;
-          maxHeight = Math.max(80, Math.min(420, below));
+          maxHeight = Math.max(80, Math.min(cap, below));
         } else {
-          maxHeight = Math.max(80, Math.min(420, above));
+          maxHeight = Math.max(80, Math.min(cap, above));
           top = a.top - 8 - Math.min(cardH, maxHeight);
         }
       }
@@ -120,15 +122,15 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [open, item, anchor]);
+  }, [open, item, anchor, long]);
 
   if (!open || !item) return null;
   return (
     <div
       ref={ref}
-      className="info-card"
+      className={long ? 'info-card info-card-long' : 'info-card'}
       role="region"
-      aria-label="Stat details"
+      aria-label={long ? 'Entry details' : 'Stat details'}
       aria-live={source === 'pointer' ? 'off' : 'polite'}
       tabIndex={-1}
       style={style}
@@ -136,7 +138,14 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
       onMouseLeave={onCardLeave}
       onBlur={onBlur}
     >
-      <h3>{item.name}</h3>
+      {long && item.icon ? (
+        <div className="info-card-head">
+          <Icon file={item.icon} label={item.name} size={40} />
+          <h3>{item.name}</h3>
+        </div>
+      ) : (
+        <h3>{item.name}</h3>
+      )}
       {item.description !== '' && <p className="info-card-desc">{item.description}</p>}
       {item.lines.length > 0 && (
         <ul className="info-card-lines">
@@ -144,6 +153,13 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
             <li key={i}>{line}</li>
           ))}
         </ul>
+      )}
+      {long && item.wiki !== null && (
+        <div className="info-card-wiki">
+          <a href={item.wiki} target="_blank" rel="noreferrer">
+            Wiki
+          </a>
+        </div>
       )}
     </div>
   );
