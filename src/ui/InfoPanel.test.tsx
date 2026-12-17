@@ -185,6 +185,37 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull(), { timeout: 1000 });
   });
 
+  test('the first option the pointer reaches keeps its card when the browser fires the old target leave after React enter', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByLabelText('Race');
+    await user.click(trigger);
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    const target = within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!;
+    // Browser order: mouseout first (React runs onMouseEnter for the new row), then mouseleave on the old element, then mouseover.
+    act(() => { fireEvent.mouseOut(trigger, { relatedTarget: target }); });
+    act(() => { trigger.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false, relatedTarget: target })); });
+    act(() => { fireEvent.mouseOver(target, { relatedTarget: trigger }); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)); });
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Wood Elf');
+  });
+
+  test('moving from one option to the next keeps the new card when the old row leave arrives late', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Race'));
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    const first = within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!;
+    const second = within(list).getAllByRole('option', { name: /^Pale Elf/ })[0]!;
+    await user.hover(first);
+    // Raw events, no act wrapper, so React has not yet swapped the old row's leave listener when the browser's mouseleave arrives.
+    second.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: first }));
+    first.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: second }));
+    first.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false, relatedTarget: second }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)); });
+    expect(screen.getByRole('region', { name: 'Entry details' })).toHaveTextContent('Pale Elf');
+  });
+
   test('a mouse hover on an ability row opens a silent card and a click keeps it open until Escape', async () => {
     const user = userEvent.setup();
     render(<App />);

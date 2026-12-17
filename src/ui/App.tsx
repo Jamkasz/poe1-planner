@@ -143,6 +143,8 @@ function App() {
     const anchor = shortAnchor;
     const leave = () => {
       if (shortStickyRef.current) return;
+      // The browser's mouseleave on the old row comes after React already opened the next row's card: that card is not ours to close.
+      if (lastShortAnchor.current !== anchor) return;
       shortHoverRow.current = false;
       scheduleCloseShort();
     };
@@ -151,9 +153,12 @@ function App() {
   }, [shortOpen, shortLong, shortAnchor, scheduleCloseShort]);
   useEffect(() => {
     const note = (event: Event) => { if (event.target instanceof Element) lastTarget.current = event.target; };
+    // React runs a row's enter handler from the mouseout of the old element, before the browser's mouseover: note where the pointer is going.
+    const noteOut = (event: MouseEvent) => { if (event.relatedTarget instanceof Element) lastTarget.current = event.relatedTarget; };
     const events = ['pointerover', 'mouseover', 'focusin', 'pointerdown'] as const;
     for (const name of events) document.addEventListener(name, note, true);
-    return () => { for (const name of events) document.removeEventListener(name, note, true); };
+    document.addEventListener('mouseout', noteOut, true);
+    return () => { for (const name of events) document.removeEventListener(name, note, true); document.removeEventListener('mouseout', noteOut, true); };
   }, []);
 
   const [opening] = useState(readStartup);
