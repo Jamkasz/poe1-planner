@@ -174,6 +174,10 @@ function App() {
       }
       if (request.refresh) return;
       clearShortTimer();
+      // A stat card is always short, even when it replaces a long card that was still open.
+      shortLongRef.current = false;
+      shortStickyRef.current = false;
+      setShortLong(false);
       shortHoverRow.current = true;
       if (request.anchor) lastShortAnchor.current = request.anchor;
       shortIdRef.current = request.entryId;

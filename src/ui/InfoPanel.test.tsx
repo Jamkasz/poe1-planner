@@ -204,6 +204,19 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
+  test('a stat card opened by hover keeps the short-card style even right after a long card', async () => {
+    mockViewport(false, 1440);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    await user.hover(within(screen.getByRole('listbox', { name: 'Class' })).getAllByRole('option')[0]!);
+    expect(document.querySelector('.info-card-long')).not.toBeNull();
+    await user.hover(stat('accuracy'));
+    const card = await screen.findByRole('region', { name: 'Stat details' });
+    expect(card).not.toHaveClass('info-card-long');
+    expect(document.querySelector('.info-card-long')).toBeNull();
+  });
+
   test('a clicked card stays open after the pointer enters and leaves it', async () => {
     const user = userEvent.setup();
     render(<App />);
