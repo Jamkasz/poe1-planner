@@ -5,7 +5,7 @@ import type { Item } from '../data';
 import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
 import type { GearTarget } from '../rules/gear';
 import type { Action, State } from '../rules/reducer';
-import type { Inspectable } from './App';
+import type { LoreRequest, OnInspect } from './InfoPanel';
 import { SLOT_LABELS, iconFile, itemToInspectable } from './gearView';
 import Icon from './Icon';
 import ItemPicker from './ItemPicker';
@@ -13,7 +13,10 @@ import ItemPicker from './ItemPicker';
 export type GearPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
+  onRefreshLore?: LoreRequest;
+  onPickerOpenChange?: (open: boolean) => void;
 };
 
 /** Where a target sits, as a stable CSS selector, so focus can come back to it after the picker. */
@@ -45,6 +48,7 @@ function SlotRow({
   choosing,
   onOpen,
   onInspect,
+  onLoreLeave,
 }: {
   label: string;
   item: Item | undefined;
@@ -52,15 +56,20 @@ function SlotRow({
   reason: string;
   choosing: boolean;
   onOpen: (target: GearTarget) => void;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
 }) {
   const dim = reason !== '';
   const name = item ? item.name : 'Empty';
   const effect = item ? (item.effects[0] ?? '') : reason;
-  const focus = () => onInspect(item ? itemToInspectable(item) : null);
-  // A blocked slot is inert: no picker, no click handler at all, while still readable with a screen reader.
+  const focus = (source: 'focus' | 'pointer' | 'click') => {
+    if (!item) return;
+    onInspect({ item: itemToInspectable(item), kind: 'long', source, entryId: `gear:${item.id}`, pin: source === 'click' });
+  };
   const open = () => {
-    if (!dim) onOpen(target);
+    if (dim) return;
+    focus('click');
+    onOpen(target);
   };
 
   return (
@@ -71,8 +80,9 @@ function SlotRow({
       aria-label={`${label}, ${name}${dim ? ', ' + reason : ''}${choosing ? ', choosing' : ''}`}
       aria-disabled={dim ? true : undefined}
       aria-current={choosing ? true : undefined}
-      onFocus={focus}
-      onMouseEnter={focus}
+      onFocus={() => { if (!dim) focus('focus'); }}
+      onMouseEnter={() => { if (!dim) focus('pointer'); }}
+      onMouseLeave={() => { if (!dim) onLoreLeave?.(); }}
       onClick={open}
     >
       <span className={'ico' + (item ? ' has-art' : '')}>
@@ -89,10 +99,33 @@ function SlotRow({
  * The Equipment tab: the eight worn slots, then one row pair for every weapon set the character may
  * use. The item picker opens below the slots, the same place on every width.
  */
-export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps) {
+export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onRefreshLore, onPickerOpenChange }: GearPanelProps) {
   const character = state.build.slots[state.build.active - 1] ?? null;
   const [choosing, setChoosing] = useState<GearTarget | null>(null);
   const opener = useRef<string | null>(null);
+  const activeOwner = `${state.build.mode}:${state.build.active}:${character?.kind ?? 'none'}:${character?.companionId ?? 'custom'}:${character?.name ?? ''}:${state.build.notes}`;
+  const wornEntries = character
+    ? JSON.stringify([character.gear.body, character.gear.sets.slice(0, weaponSetCount(character))])
+    : '';
+
+  // Names of what is worn now, so the drawer can keep a pinned item exactly while it is still worn.
+  const wornNames = character
+    ? [
+        ...Object.values(character.gear.body),
+        ...character.gear.sets.slice(0, weaponSetCount(character)).flatMap((set) => [set.main, set.off]),
+      ]
+        .map((id) => DATA.items.find((entry) => entry.id === id)?.name)
+        .filter((name): name is string => typeof name === 'string')
+        .join('|')
+    : '';
+
+  const lastWorn = useRef('');
+  useEffect(() => {
+    const next = `${activeOwner}|${wornEntries}|${wornNames}`;
+    if (lastWorn.current === next) return;
+    lastWorn.current = next;
+    onRefreshLore?.(`gear:${next}`);
+  }, [activeOwner, wornEntries, wornNames, onRefreshLore]);
 
   // Closing the picker puts focus back on the slot that opened it, looked up fresh because the
   // panel is rebuilt whenever the gear changes.
@@ -109,6 +142,11 @@ export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps
   const open = (target: GearTarget) => {
     opener.current = targetKey(target);
     setChoosing(target);
+    onPickerOpenChange?.(true);
+  };
+  const closePicker = () => {
+    setChoosing(null);
+    onPickerOpenChange?.(false);
   };
 
   const choosingLabel =
@@ -136,6 +174,7 @@ export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps
               choosing={choosing === slot}
               onOpen={open}
               onInspect={onInspect}
+              onLoreLeave={onLoreLeave}
             />
           );
         })}
@@ -152,6 +191,7 @@ export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps
             choosing={typeof choosing === 'object' && choosing !== null && choosing.set === index && choosing.hand === 'main'}
             onOpen={open}
             onInspect={onInspect}
+            onLoreLeave={onLoreLeave}
           />
           <SlotRow
             label="Off hand"
@@ -161,12 +201,13 @@ export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps
             choosing={typeof choosing === 'object' && choosing !== null && choosing.set === index && choosing.hand === 'off'}
             onOpen={open}
             onInspect={onInspect}
+            onLoreLeave={onLoreLeave}
           />
         </div>
       ))}
 
       {choosing !== null ? (
-        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={() => setChoosing(null)} />
+        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={closePicker} onInspect={onInspect} onLoreLeave={onLoreLeave} />
       ) : null}
     </div>
   );

@@ -121,7 +121,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(priest!.name) }));
     // The class row is the current one, so its lore is in the details until a deity is pointed at.
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
 
     expect(screen.getByRole('combobox', { name: /^Deity/ })).toHaveTextContent(/^Deity$/);
     const picker = document.getElementById('character-sub') as HTMLElement;
@@ -167,7 +167,7 @@ describe('CharacterPanel', () => {
       expect(row.querySelector('[data-empty]')).not.toBeNull();
     }
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     const expected: [string, string, string][] = [
       ['Bleak Walkers', 'Remember Rakhan Field: +25% Corrode damage', 'The Black Path'],
       ['Darcozzi Paladini', 'Fires of Darcozzi Palace: +5 Damage Reduction (DR) vs Freeze', 'Inspiring Liberation'],
@@ -195,7 +195,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByRole('option', { name: /^Berath/ }));
     await user.click(picker);
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(details).toHaveTextContent('god of death, doors, and the wheel of reincarnation');
     expect(details).toHaveTextContent('Wiki');
   });
@@ -249,7 +249,7 @@ describe('CharacterPanel', () => {
 
     await user.hover(screen.getByRole('option', { name: /Bear/ }));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(details).toHaveTextContent("natural connection to the bear");
     expect(details).toHaveTextContent('Grants Bear Terrifying Roar: Foe AoE: Frightened for 10.0 sec at level 1');
     expect(details).toHaveTextContent('Wiki');
@@ -281,7 +281,7 @@ describe('CharacterPanel', () => {
 
     await user.click(screen.getByLabelText('Race'));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByText('Fighting Spirit')).toBeInTheDocument();
   });
 
@@ -290,7 +290,7 @@ describe('CharacterPanel', () => {
 
     await user.click(screen.getByLabelText('Culture'));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByText('Aedyr')).toBeInTheDocument();
     expect(within(details).getByText('+1 Resolve')).toBeInTheDocument();
     expect(within(details).getByText(/largest and most powerful force/)).toBeInTheDocument();
@@ -306,7 +306,7 @@ describe('CharacterPanel', () => {
 
     await user.click(trigger);
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByText(background!.description)).toBeInTheDocument();
   });
 
@@ -320,7 +320,7 @@ describe('CharacterPanel', () => {
 
     await user.click(trigger);
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByText(klass!.description)).toBeInTheDocument();
   });
 
@@ -332,7 +332,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Race'));
     await user.click(screen.getByRole('option', { name: new RegExp(target.name) }));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: target.name })).toBeInTheDocument();
   });
 
@@ -344,7 +344,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Culture'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
   });
 
@@ -356,7 +356,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Background'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
@@ -369,7 +369,7 @@ describe('CharacterPanel', () => {
     await user.click(screen.getByLabelText('Class'));
     await user.click(screen.getByRole('option', { name: new RegExp(target!.name) }));
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: target!.name })).toBeInTheDocument();
     expect(within(details).getByText(target!.description)).toBeInTheDocument();
   });
@@ -471,7 +471,7 @@ describe('CharacterPanel', () => {
 
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(trigger).toHaveTextContent('Human');
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: 'Human' })).toBeInTheDocument();
   });
 
@@ -490,8 +490,8 @@ describe('CharacterPanel', () => {
       expect(list.querySelectorAll('.opt-ico img')).toHaveLength(rows.length);
       expect(list.querySelector('.ico-empty')).toBeNull();
 
-      const details = screen.getByRole('region', { name: 'Details' });
-      expect(details.querySelector('.head img')).not.toBeNull();
+      const details = screen.getByRole('complementary', { name: 'Information' });
+      expect(details.querySelector('.lore-head img')).not.toBeNull();
       expect(details.querySelector('.ico-empty')).toBeNull();
 
       await user.keyboard('{Escape}');

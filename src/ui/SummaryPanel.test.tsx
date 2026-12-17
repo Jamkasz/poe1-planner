@@ -229,11 +229,16 @@ describe('SummaryPanel', () => {
 // --- Slice 6 addition: icons, line hover, order, Granted and racial lines ---
 
 function details() {
-  return screen.getByRole('region', { name: 'Details' });
+  return screen.getByRole('complementary', { name: 'Information' });
 }
 
 function placeholder() {
-  return within(details()).getByText('Hover or focus an entry to see its details.');
+  // Slice 12: the persistent stone drawer keeps the last long-lore entry by default;
+  // only the quiet placeholder is shown before any entry is opened or after Escape with no pin.
+  const d = details();
+  const text = d.textContent ?? '';
+  if (text.includes('Select an entry to see its details.')) return within(d).getByText('Select an entry to see its details.');
+  return within(d).getByRole('heading');
 }
 
 /** The visible line spans of a row, in order, with any icon they carry. */
@@ -411,7 +416,10 @@ describe('SummaryPanel hover', () => {
     const restore = fakeMatchMedia(true);
     try {
       const user = setup();
-      await chooseClass(user, /Chanter/);
+      // On a phone the first tap previews the option and the second commits it.
+      await user.click(screen.getByLabelText('Class'));
+      await user.click(screen.getByRole('option', { name: /Chanter/ }));
+      await user.click(screen.getByRole('option', { name: /Chanter/ }));
       // A chanter picks two invocations at level 1, and they are the page's own Phrases list.
       const phrasesSection = within(screen.getByRole('region', { name: 'Levels' }))
         .getAllByRole('button', { name: /^Pick / })
@@ -672,15 +680,16 @@ describe('SummaryPanel Granted and racial lines', () => {
 });
 
 describe('SummaryPanel order', () => {
-  test('at desktop width the summary comes before the detail panel in the right column', () => {
+  test('at desktop width the reading drawer and the summary share the right column without overlap', () => {
     const restore = fakeMatchMedia(false);
     try {
       setup();
 
       const right = summary().parentElement!;
       expect(right).toBe(details().parentElement);
-      expect(right.firstElementChild).toBe(summary());
-      expect(right.lastElementChild).toBe(details());
+      // Slice 12: the drawer has its own place above the summary, never on top of it.
+      expect(right.firstElementChild).toBe(details());
+      expect(right.lastElementChild).toBe(summary());
     } finally {
       restore();
     }

@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import type { Dispatch } from 'react';
+import type { ReactNode } from 'react';
 import type { Ability, Talent } from '../data/types';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
+import type { LoreRequest, OnInspect } from './InfoPanel';
 import GearPanel from './GearPanel';
 import LevelPanel from './LevelPanel';
 import { weaponSetCount } from '../rules/gear';
@@ -10,10 +12,16 @@ import { weaponSetCount } from '../rules/gear';
 export type EquipTabProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
+  onRefreshLore: LoreRequest;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   summaryAtBottom: boolean;
+  /** One phone drawer placed in flow after the active tab's panel. */
+  phoneDrawer: (host: 'levels' | 'equipment') => ReactNode;
+  onTabChange?: () => void;
+  onPickerOpenChange?: (open: boolean) => void;
 };
 
 type Tab = 'levels' | 'equipment';
@@ -26,11 +34,20 @@ export default function EquipTab({
   state,
   dispatch,
   onInspect,
+  onLoreLeave,
+  onRefreshLore,
   abilityToInspectable,
   talentToInspectable,
   summaryAtBottom,
+  phoneDrawer,
+  onTabChange,
+  onPickerOpenChange,
 }: EquipTabProps) {
-  const [tab, setTab] = useState<Tab>('levels');
+  const [tab, setTabState] = useState<Tab>('levels');
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    onTabChange?.();
+  };
   const levelsRef = useRef<HTMLButtonElement>(null);
   const equipmentRef = useRef<HTMLButtonElement>(null);
   const character = state.build.slots[state.build.active - 1] ?? null;
@@ -88,16 +105,21 @@ export default function EquipTab({
             state={state}
             dispatch={dispatch}
             onInspect={onInspect}
+            onLoreLeave={onLoreLeave}
+            onRefreshLore={onRefreshLore}
             abilityToInspectable={abilityToInspectable}
             talentToInspectable={talentToInspectable}
             summaryAtBottom={summaryAtBottom}
             ownsNotes
+            phoneDrawer={phoneDrawer('levels')}
+            onPickerOpenChange={onPickerOpenChange}
           />
         </div>
       ) : null}
       {tab === 'equipment' ? (
         <div id="equipment" role="tabpanel" aria-labelledby="tab-equipment" tabIndex={0}>
-          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} />
+          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} onLoreLeave={onLoreLeave} onRefreshLore={onRefreshLore} onPickerOpenChange={onPickerOpenChange} />
+          {phoneDrawer('equipment')}
         </div>
       ) : null}
     </div>
