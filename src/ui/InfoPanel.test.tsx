@@ -217,6 +217,19 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(document.querySelector('.info-card-long')).toBeNull();
   });
 
+  test('on phone opening a picker never opens a card by itself', async () => {
+    mockViewport(true);
+    const user = userEvent.setup();
+    render(<App />);
+    for (const label of ['Race', 'Culture', 'Background', 'Class']) {
+      await user.click(screen.getByLabelText(label));
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+      expect(screen.getByRole('listbox', { name: label })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+      await user.keyboard('{Escape}');
+    }
+  });
+
   test('a clicked card stays open after the pointer enters and leaves it', async () => {
     const user = userEvent.setup();
     render(<App />);

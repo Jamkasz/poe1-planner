@@ -199,7 +199,8 @@ function App() {
     if (inPicker && request.source === 'click') { closeShort(); return; }
     // A second tap on the open row closes its sticky card.
     if (request.source === 'click' && shortStickyRef.current && shortIdRef.current === request.entryId && lastShortAnchor.current === hit) { closeShort(); return; }
-    if (phoneLayout && (request.source === 'pointer' || inPicker)) return;
+    // On phone a picker's own button never opens a card: the open list previews rows inline.
+    if (phoneLayout && (request.source === 'pointer' || inPicker || hit.getAttribute('role') === 'combobox')) return;
     clearShortTimer();
     shortHoverRow.current = request.source === 'pointer';
     lastShortAnchor.current = hit;
