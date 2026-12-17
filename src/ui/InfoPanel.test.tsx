@@ -412,3 +412,56 @@ describe('Slice 12 QA round: placement, quiet picker, selection pin', () => {
     expect(drawer()).toHaveTextContent(name);
   });
 });
+
+describe('Slice 12 three-fix round', () => {
+  const wait = (ms = 400) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+
+  test('the short card closes after the pointer leaves the card, and stays when it goes back to the row', async () => {
+    mockViewport(false, 1440);
+    const user = userEvent.setup();
+    render(<App />);
+    const row = document.querySelector('[data-stat="health"]') as HTMLElement;
+    await user.hover(row);
+    await user.hover(document.querySelector('.info-card') as HTMLElement);
+    await user.unhover(document.querySelector('.info-card') as HTMLElement);
+    await wait();
+    expect(document.querySelector('.info-card')).toBeNull();
+
+    await user.hover(row);
+    await user.hover(document.querySelector('.info-card') as HTMLElement);
+    await user.hover(row);
+    await wait();
+    expect(document.querySelector('.info-card')).not.toBeNull();
+  });
+
+  test('phone: the Character drawer stays visible after an ability row was opened on Levels', async () => {
+    mockViewport(true, 390);
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    const pick = screen.getAllByRole('button', { name: /^Pick / })[0]!;
+    await user.click(pick.closest('li') as HTMLElement);
+    await user.click(screen.getByLabelText('Race'));
+    await user.click(within(screen.getByRole('listbox', { name: 'Race' })).getByRole('option', { name: /^Wood Elf/ }));
+    await wait(30);
+    const aside = container.querySelector('.col.left [data-phone-drawer] aside') as HTMLElement;
+    expect(aside).not.toBeNull();
+    expect(aside.hasAttribute('data-lore-hidden')).toBe(false);
+    expect(aside).toHaveTextContent('Wood Elf');
+  });
+
+  test('a gear pick stays pinned while it is worn, so Escape returns to it', async () => {
+    mockViewport(false, 1440);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('tab', { name: /equipment/i }));
+    await user.click(screen.getByRole('button', { name: /^Head,/i }));
+    const dialog = screen.getByRole('dialog', { name: /head/i });
+    const row = within(dialog).getAllByRole('button').filter((b) => b.closest('li'))[0]!;
+    const name = row.querySelector('.nm')!.textContent!;
+    await user.click(row);
+    await wait(30);
+    expect(drawer()).toHaveTextContent(name);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(drawer()).toHaveTextContent(name);
+  });
+});

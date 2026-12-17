@@ -223,7 +223,7 @@ function App() {
     const keep = (entry: Inspectable | null) => {
       if (entry === null) return true;
       if ((loreScopes.get(entry) ?? 'offer') !== scope) return true;
-      return scope === 'identity' && present.includes(entry.name);
+      return (scope === 'identity' || scope === 'gear') && present.includes(entry.name);
     };
     const current = loreRef.current;
     if (!keep(current)) setLoreItem(null);
@@ -346,11 +346,12 @@ function App() {
   const phoneDrawer = (host: 'character' | 'levels' | 'equipment') =>
     phoneLayout && host === loreHost ? (
       <div className="phone-lore" data-phone-drawer>
-        <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} hideFrame live={loreAnnounce ? 'polite' : 'off'} hidden={pickerOpen} />
+        <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} hideFrame live={loreAnnounce ? 'polite' : 'off'} hidden={pickerOpen && host !== 'character'} />
       </div>
     ) : null;
   // A tab switch drops an entry whose block is no longer on screen.
   const onTabChange = () => {
+    setPickerOpen(false);
     if (loreHost !== 'character') {
       pinnedRef.current = null;
       setLorePinned(null);
@@ -416,7 +417,6 @@ function App() {
         onCardEnter={() => {
           clearShortTimer();
           shortHoverCard.current = true;
-          shortHoverRow.current = true;
         }}
         onCardLeave={() => {
           shortHoverCard.current = false;

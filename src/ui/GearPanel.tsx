@@ -108,13 +108,24 @@ export default function GearPanel({ state, dispatch, onInspect, onLoreLeave, onR
     ? JSON.stringify([character.gear.body, character.gear.sets.slice(0, weaponSetCount(character))])
     : '';
 
+  // Names of what is worn now, so the drawer can keep a pinned item exactly while it is still worn.
+  const wornNames = character
+    ? [
+        ...Object.values(character.gear.body),
+        ...character.gear.sets.slice(0, weaponSetCount(character)).flatMap((set) => [set.main, set.off]),
+      ]
+        .map((id) => DATA.items.find((entry) => entry.id === id)?.name)
+        .filter((name): name is string => typeof name === 'string')
+        .join('|')
+    : '';
+
   const lastWorn = useRef('');
   useEffect(() => {
-    const next = `${activeOwner}|${wornEntries}`;
+    const next = `${activeOwner}|${wornEntries}|${wornNames}`;
     if (lastWorn.current === next) return;
     lastWorn.current = next;
     onRefreshLore?.(`gear:${next}`);
-  }, [activeOwner, wornEntries, onRefreshLore]);
+  }, [activeOwner, wornEntries, wornNames, onRefreshLore]);
 
   // Closing the picker puts focus back on the slot that opened it, looked up fresh because the
   // panel is rebuilt whenever the gear changes.
