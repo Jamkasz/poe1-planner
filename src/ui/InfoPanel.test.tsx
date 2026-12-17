@@ -204,6 +204,34 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
+  test('a clicked card stays open after the pointer enters and leaves it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /^Wizard/ }));
+    const rowEl = screen.getAllByRole('button', { name: /^Pick / })[0]!.closest('li') as HTMLElement;
+    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
+    await user.unhover(rowEl);
+    const card = screen.getByRole('region', { name: 'Entry details' });
+    await user.hover(card);
+    await user.unhover(card);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    expect(screen.getByRole('region', { name: 'Entry details' })).toBeInTheDocument();
+  });
+
+  test('on phone a second tap on the open row closes its card', async () => {
+    mockViewport(true);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Class'));
+    await user.click(screen.getByRole('option', { name: /^Wizard/ }));
+    const rowEl = screen.getAllByRole('button', { name: /^Pick / })[0]!.closest('li') as HTMLElement;
+    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
+    expect(screen.getByRole('region', { name: 'Entry details' })).toBeInTheDocument();
+    await user.click(rowEl.querySelector('.pnm') as HTMLElement);
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+  });
+
   test('a long entry card shows a Wiki link when the source has one and closes on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);

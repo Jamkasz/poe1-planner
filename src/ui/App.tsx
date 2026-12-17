@@ -193,6 +193,8 @@ function App() {
     // Focus handed back to a field after a pick is not a request to read it.
     if (request.source === 'focus' && Date.now() - lastChange.current < 300) return;
     if (inPicker && request.source === 'click') { closeShort(); return; }
+    // A second tap on the open row closes its sticky card.
+    if (request.source === 'click' && shortStickyRef.current && shortIdRef.current === request.entryId && lastShortAnchor.current === hit) { closeShort(); return; }
     if (phoneLayout && (request.source === 'pointer' || inPicker)) return;
     clearShortTimer();
     shortHoverRow.current = request.source === 'pointer';
@@ -361,6 +363,7 @@ function App() {
         }}
         onCardLeave={() => {
           shortHoverCard.current = false;
+          if (shortStickyRef.current) return;
           scheduleCloseShort();
         }}
         onBlur={onShortBlur}
