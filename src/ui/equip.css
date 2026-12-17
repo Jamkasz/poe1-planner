@@ -112,6 +112,5 @@ button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink); }
 /* E, F: Build summary, level number and the "-" of an empty level on a hovered or selected row. */
 .sumrow:hover .num, .sumrow:hover .dim, .sumrow[aria-pressed='true'] .dim { color: var(--ink); }
 
-/* G: Build summary, red effect lines on a hovered or selected row (same darker red as the picker rows in round 1). */
-.sumrow:hover .red, .sumrow:hover .bonus,
-.sumrow[aria-pressed='true'] .red, .sumrow[aria-pressed='true'] .bonus { color: #5e140c; }
+/* G, G2: red effect line (.pfx) of a Levels pick row that is hovered, focused or picked (same darker red as the picker rows in round 1). */
+.picklist > li.pickrow:hover .pfx, .picklist > li.pickrow:focus .pfx, .picklist > li.pickrow.picked .pfx { color: #5e140c; }
