@@ -3,6 +3,7 @@ import type { Dispatch } from 'react';
 import type { Ability, Talent } from '../data/types';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
+import type { OnInspect } from './InfoPanel';
 import GearPanel from './GearPanel';
 import LevelPanel from './LevelPanel';
 import { weaponSetCount } from '../rules/gear';
@@ -10,7 +11,8 @@ import { weaponSetCount } from '../rules/gear';
 export type EquipTabProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   summaryAtBottom: boolean;
@@ -26,6 +28,7 @@ export default function EquipTab({
   state,
   dispatch,
   onInspect,
+  onLoreLeave,
   abilityToInspectable,
   talentToInspectable,
   summaryAtBottom,
@@ -88,6 +91,7 @@ export default function EquipTab({
             state={state}
             dispatch={dispatch}
             onInspect={onInspect}
+            onLoreLeave={onLoreLeave}
             abilityToInspectable={abilityToInspectable}
             talentToInspectable={talentToInspectable}
             summaryAtBottom={summaryAtBottom}
@@ -97,7 +101,7 @@ export default function EquipTab({
       ) : null}
       {tab === 'equipment' ? (
         <div id="equipment" role="tabpanel" aria-labelledby="tab-equipment" tabIndex={0}>
-          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} />
+          <GearPanel state={state} dispatch={dispatch} onInspect={onInspect} onLoreLeave={onLoreLeave} />
         </div>
       ) : null}
     </div>

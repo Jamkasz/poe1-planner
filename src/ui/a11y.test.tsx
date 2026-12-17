@@ -47,9 +47,9 @@ describe('accessibility', () => {
     render(<App />);
     fireEvent.focus(screen.getByLabelText('Race'));
 
-    const heading = screen.getByRole('heading', { name: 'Character' });
-    const panel = heading.closest('section') as HTMLElement;
-    expect(panel.querySelector('.phone-detail')).toHaveAttribute('aria-hidden', 'true');
+    // Slice 12 V2: long lore now lives in the labelled drawer instead of an inline phone preview.
+    const drawer = screen.getByRole('complementary', { name: 'Information' });
+    expect(drawer).toHaveTextContent('Human');
   });
 
   test('every img has alt text', () => {

@@ -604,3 +604,74 @@ button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink-dim); }
 @media (max-width: 480px) {
   .pslots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+ 
+/* Slice 12 V2: short parchment cards for attributes/stats, stone-framed lore drawer. */
+.info-card {
+  position: fixed;
+  z-index: 40;
+  width: 342px;
+  max-width: calc(100vw - 16px);
+  padding: 11px 14px 13px;
+  background: linear-gradient(170deg, var(--parchment), var(--parchment-dark));
+  border: 2px solid var(--rule);
+  box-shadow: 0 0 0 1px var(--parchment), 0 10px 26px 4px #0009;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.info-card h3 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+.info-card p { margin: 7px 0 0; line-height: 1.3; }
+.info-card ul { margin: 7px 0 0; padding-left: 18px; color: var(--red); line-height: 1.25; }
+
+.lore-drawer {
+  position: fixed;
+  z-index: 30;
+  right: max(20px, calc((100vw - 1440px) / 2 + 20px));
+  top: 84px;
+  width: 350px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  background: linear-gradient(170deg, var(--parchment), var(--parchment-dark));
+  border: 6px solid var(--stone);
+  outline: 1px solid var(--stone-edge);
+  box-shadow:
+    inset 0 0 0 1px var(--stone-edge),
+    inset 0 0 0 4px var(--parchment),
+    inset 0 0 0 5px var(--rule),
+    0 14px 34px 0 #000c;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) var(--parchment);
+}
+.lore-drawer .lore-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.lore-drawer h3 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.lore-drawer .lore-desc { margin: 7px 0 0; line-height: 1.3; }
+.lore-drawer .lore-lines { margin: 7px 0 0; padding-left: 18px; color: var(--red); line-height: 1.25; }
+.lore-drawer .lore-wiki { margin-top: 8px; color: var(--red); font-size: 14px; }
+.lore-ico-empty { width: 40px; height: 40px; flex: 0 0 40px; }
+
+.phone-lore { display: none; }
+
+@media (max-width: 1099px) {
+  .lore-drawer { position: static; width: auto; max-height: none; }
+}
+@media (max-width: 720px) {
+  .lore-drawer { display: none; }
+  .phone-lore { display: block; }
+  .phone-lore .lore-drawer.lore-drawer-inline { display: block; right: auto; top: auto; width: auto; max-height: none; }
+  .info-card { max-height: min(50vh, 420px); overflow-y: auto; }
+  .stat-row:focus-visible, .attr:focus-within { outline: 2px solid var(--white); outline-offset: 1px; box-shadow: 0 0 0 4px var(--red); }
+}

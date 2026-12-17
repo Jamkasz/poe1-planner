@@ -12,6 +12,7 @@ import {
   skillTotal,
 } from '../rules/skills';
 import type { Inspectable } from './App';
+import type { OnInspect } from './InfoPanel';
 import { movedLevels } from './movedMessage';
 import PickList from './PickList';
 import type { PickItem } from './PickList';
@@ -22,7 +23,8 @@ import SummaryPanel from './SummaryPanel';
 type LevelPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
   /** True when the summary cannot sit in the right column, so it belongs at the end of this panel. */
@@ -111,7 +113,7 @@ export default function LevelPanel({
   const inspect = (kind: 'ability' | 'talent') => (id: number | null) => {
     if (id === null) return;
     const detail = details.get(keyOf(kind, id));
-    if (detail) onInspect(detail);
+    if (detail) onInspect({ item: detail, kind: 'long', source: 'focus', pin: false });
   };
 
   const abilityPicked = entry?.abilities.length ?? 0;

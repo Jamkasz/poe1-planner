@@ -8,6 +8,7 @@ import { MAX_LEVEL } from '../rules/build';
 import { grantedAtLevel } from '../rules/picks';
 import type { Action, State } from '../rules/reducer';
 import type { Inspectable } from './App';
+import type { OnInspect } from './InfoPanel';
 import { SLOT_LABELS, itemToInspectable } from './gearView';
 import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
 import type { Item } from '../data';
@@ -21,7 +22,8 @@ type Props = {
   /** Inside the level page on a phone, the heading is one of the panel's own h3 sections. */
   asSection?: boolean;
   /** Hovering a line shows its entry in the detail panel; null restores the placeholder. */
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
   abilityToInspectable: (ability: Ability) => Inspectable;
   talentToInspectable: (talent: Talent) => Inspectable;
 };
@@ -112,7 +114,7 @@ function levelLines(character: Character, level: number, sources: DetailSources)
  * All 16 levels, each a button that jumps to that level. It lives in the right column above the detail
  * panel above 720 px, and inside the level page below that, where the right column is hidden.
  */
-export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, ...props }: Props) {
+export default function SummaryPanel({ state, dispatch, asSection = false, onInspect, onLoreLeave, ...props }: Props) {
   // A pointer entering a row's frame (its number, or the gap around its lines) lands on no entry. A
   // line sets this flag for the move it is part of, and the frame's clear then stays its hand: the
   // line's preview survives, whatever order the two handlers run in. A line with no entry (a skill,
@@ -123,7 +125,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
   // behind: onInspect is the App's own setter, so the empty place below hardly changes when it does.
   // The phone copy takes no hover handlers at all; this cleanup keeps that safe, because a copy that
   // arrives as the screen narrows mounts against a fresh ref rather than the pointer's half-made move.
-  useEffect(() => () => onInspect(null), [onInspect]);
+  useEffect(() => () => onLoreLeave?.(), [onInspect, onLoreLeave]);
 
   const character = state.build.slots[state.build.active - 1];
   if (!character) return null;
@@ -135,16 +137,17 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
       lineOwnsEnter.current = false;
       return;
     }
-    onInspect(null);
+    onLoreLeave?.();
   };
-  const showLine = (detail: Inspectable) => {
+  const showLine = (detail: Inspectable, source: 'pointer' | 'focus' | 'click' = 'focus') => {
+    if (asSection) return;
     lineOwnsEnter.current = true;
-    onInspect(detail);
+    onInspect({ item: detail, kind: 'long', source, pin: false });
   };
   /** A pointer leaving the summary, by any route including a click elsewhere, clears it at once. */
   const clearNow = () => {
     lineOwnsEnter.current = false;
-    onInspect(null);
+    onLoreLeave?.();
   };
   const rows = Array.from({ length: MAX_LEVEL }, (_, index) => {
     const level = index + 1;
@@ -186,7 +189,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
                   key={lineIndex}
                   className="ln"
                   onMouseOver={
-                    !asSection && line.detail ? () => showLine(line.detail as Inspectable) : undefined
+                    !asSection && line.detail ? () => showLine(line.detail as Inspectable, 'pointer') : undefined
                   }
                 >
                   {line.icon !== '' && <Icon file={line.icon} label={line.text} size={24} />}
@@ -231,7 +234,7 @@ export default function SummaryPanel({ state, dispatch, asSection = false, onIns
 }
 
 /** What the character wears, one line per filled row: the worn slots, then each usable weapon set. */
-function EquipmentSummary({ character, onInspect }: { character: Character; onInspect: (item: Inspectable) => void }) {
+function EquipmentSummary({ character, onInspect }: { character: Character; onInspect: (item: Inspectable, source?: 'pointer' | 'focus' | 'click') => void }) {
   const rows: { label: string; item: Item }[] = [];
   for (const slot of BODY_SLOTS) {
     const item = DATA.items.find((entry) => entry.id === character.gear.body[slot]);
@@ -259,7 +262,7 @@ function EquipmentSummary({ character, onInspect }: { character: Character; onIn
       {rows.map((row) => (
         <div key={row.label} className="sumgear">
           <span className="gn">{row.label}</span>
-          <button type="button" className="gv" onClick={() => onInspect(itemToInspectable(row.item))}>
+          <button type="button" className="gv" onMouseEnter={() => onInspect(itemToInspectable(row.item), 'pointer')} onFocus={() => onInspect(itemToInspectable(row.item), 'focus')} onClick={() => onInspect(itemToInspectable(row.item), 'click')}>
             {row.item.name}
           </button>
         </div>

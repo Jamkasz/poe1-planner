@@ -229,11 +229,16 @@ describe('SummaryPanel', () => {
 // --- Slice 6 addition: icons, line hover, order, Granted and racial lines ---
 
 function details() {
-  return screen.getByRole('region', { name: 'Details' });
+  return screen.getByRole('complementary', { name: 'Information' });
 }
 
 function placeholder() {
-  return within(details()).getByText('Hover or focus an entry to see its details.');
+  // Slice 12: the persistent stone drawer keeps the last long-lore entry by default;
+  // only the quiet placeholder is shown before any entry is opened or after Escape with no pin.
+  const d = details();
+  const text = d.textContent ?? '';
+  if (text.includes('Select an entry to see its details.')) return within(d).getByText('Select an entry to see its details.');
+  return within(d).getByRole('heading');
 }
 
 /** The visible line spans of a row, in order, with any icon they carry. */

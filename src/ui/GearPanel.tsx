@@ -5,7 +5,7 @@ import type { Item } from '../data';
 import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
 import type { GearTarget } from '../rules/gear';
 import type { Action, State } from '../rules/reducer';
-import type { Inspectable } from './App';
+import type { OnInspect } from './InfoPanel';
 import { SLOT_LABELS, iconFile, itemToInspectable } from './gearView';
 import Icon from './Icon';
 import ItemPicker from './ItemPicker';
@@ -13,7 +13,8 @@ import ItemPicker from './ItemPicker';
 export type GearPanelProps = {
   state: State;
   dispatch: Dispatch<Action>;
-  onInspect: (item: Inspectable | null, source?: import('./App').InspectSource) => void;
+  onInspect: OnInspect;
+  onLoreLeave?: () => void;
 };
 
 /** Where a target sits, as a stable CSS selector, so focus can come back to it after the picker. */
@@ -52,14 +53,18 @@ function SlotRow({
   reason: string;
   choosing: boolean;
   onOpen: (target: GearTarget) => void;
-  onInspect: (item: Inspectable | null) => void;
+  onInspect: OnInspect;
 }) {
   const dim = reason !== '';
   const name = item ? item.name : 'Empty';
   const effect = item ? (item.effects[0] ?? '') : reason;
-  const focus = () => onInspect(item ? itemToInspectable(item) : null);
+  const focus = (source: 'focus' | 'pointer' | 'click' = 'focus') => {
+    if (!item) return;
+    onInspect({ item: itemToInspectable(item), kind: 'long', source, pin: source !== 'pointer' });
+  };
   // A blocked slot is inert: no picker, no click handler at all, while still readable with a screen reader.
   const open = () => {
+    if (item) onInspect({ item: itemToInspectable(item), kind: 'long', source: 'click', pin: true });
     if (!dim) onOpen(target);
   };
 
@@ -71,8 +76,9 @@ function SlotRow({
       aria-label={`${label}, ${name}${dim ? ', ' + reason : ''}${choosing ? ', choosing' : ''}`}
       aria-disabled={dim ? true : undefined}
       aria-current={choosing ? true : undefined}
-      onFocus={focus}
-      onMouseEnter={focus}
+      onFocus={() => focus('focus')}
+      onMouseEnter={() => focus('pointer')}
+      onMouseLeave={() => { /* restore handled by parent onLoreLeave */ }}
       onClick={open}
     >
       <span className={'ico' + (item ? ' has-art' : '')}>
@@ -89,7 +95,7 @@ function SlotRow({
  * The Equipment tab: the eight worn slots, then one row pair for every weapon set the character may
  * use. The item picker opens below the slots, the same place on every width.
  */
-export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps) {
+export default function GearPanel({ state, dispatch, onInspect, onLoreLeave }: GearPanelProps) {
   const character = state.build.slots[state.build.active - 1] ?? null;
   const [choosing, setChoosing] = useState<GearTarget | null>(null);
   const opener = useRef<string | null>(null);
@@ -166,7 +172,7 @@ export default function GearPanel({ state, dispatch, onInspect }: GearPanelProps
       ))}
 
       {choosing !== null ? (
-        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={() => setChoosing(null)} />
+        <ItemPicker state={state} dispatch={dispatch} target={choosing} label={choosingLabel} onClose={() => setChoosing(null)} onInspect={onInspect} onLoreLeave={onLoreLeave} />
       ) : null}
     </div>
   );

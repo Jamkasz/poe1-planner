@@ -26,7 +26,7 @@ async function linkWith(build: Parameters<typeof encodeBuild>[0]): Promise<strin
 }
 
 function details() {
-  return screen.getByRole('region', { name: 'Details' });
+  return screen.getByRole('complementary', { name: 'Information' });
 }
 
 // The autosave effect runs on every build change, so each test starts from an empty store.

@@ -138,7 +138,7 @@ describe('a link the planner rearranged', () => {
       (item) => item.querySelector('.pnm')?.textContent === 'Carnage',
     )!;
     fireEvent.mouseEnter(row);
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(details).toHaveTextContent('Carnage');
   });
 

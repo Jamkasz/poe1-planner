@@ -46,7 +46,7 @@ describe('PopList', () => {
     await user.keyboard('{Enter}');
 
     expect(trigger).toHaveTextContent(playableRaces[1].name);
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: playableRaces[1].name })).toBeInTheDocument();
   });
 
@@ -71,7 +71,7 @@ describe('PopList', () => {
 
     fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
     expect(onHover).toHaveBeenCalledTimes(1);
-    expect(onHover.mock.calls[0][0]).toMatchObject({ name: current.name });
+    expect(onHover.mock.calls[0][0].item).toMatchObject({ name: current.name });
 
     fireEvent.pointerLeave(trigger, { pointerType: 'mouse' });
     expect(onHover).toHaveBeenCalledTimes(1);
@@ -80,13 +80,13 @@ describe('PopList', () => {
     onHover.mockClear();
     fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
     expect(onHover).toHaveBeenCalledTimes(1);
-    expect(onHover.mock.calls[0][0]).toMatchObject({ name: current.name });
+    expect(onHover.mock.calls[0][0].item).toMatchObject({ name: current.name });
     const afterPreview = onHover.mock.calls.length;
 
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     for (const call of onHover.mock.calls.slice(afterPreview)) {
-      expect(call[0]).toMatchObject({ name: current.name });
+      expect(call[0].item).toMatchObject({ name: current.name });
     }
   });
 
@@ -95,7 +95,7 @@ describe('PopList', () => {
     const trigger = screen.getByLabelText('Race');
     fireEvent.focus(trigger);
 
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: playableRaces[0].name })).toBeInTheDocument();
     expect(details).not.toHaveTextContent(/Hover or focus an entry/);
   });
@@ -106,7 +106,7 @@ describe('PopList', () => {
     fireEvent.pointerEnter(trigger, { pointerType: 'mouse' });
 
     const aedyr = DATA.cultures.find((culture) => culture.name === 'Aedyr');
-    const details = screen.getByRole('region', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Information' });
     expect(within(details).getByRole('heading', { name: aedyr!.name })).toBeInTheDocument();
   });
 
@@ -219,14 +219,14 @@ describe('PopList', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     // The only call may come from the closed field's own preview, never from opening the list.
     for (const call of onHover.mock.calls) {
-      expect(call[0]).toMatchObject({ name: playableRaces[0].name });
+      expect(call[0].item).toMatchObject({ name: playableRaces[0].name });
     }
     onHover.mockClear();
 
     await user.keyboard('{ArrowDown}');
 
     expect(onHover).toHaveBeenCalledTimes(1);
-    expect(onHover.mock.calls[0][0]).toMatchObject({ name: playableRaces[1].name });
+    expect(onHover.mock.calls[0][0].item).toMatchObject({ name: playableRaces[1].name });
   });
 
   test('type-ahead wraps to the first matching row from the top', async () => {

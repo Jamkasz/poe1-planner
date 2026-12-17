@@ -7,7 +7,8 @@ import { initialState, reducer } from '../rules/reducer';
 import type { State } from '../rules/reducer';
 import { loadSavedBuild, saveBuild } from '../rules/storage';
 import CharacterPanel from './CharacterPanel';
-import DetailPanel from './DetailPanel';
+import { LoreDrawer, ShortCard } from './InfoPanel';
+import type { InspectRequest, OnInspect } from './InfoPanel';
 import EquipTab from './EquipTab';
 import Footer from './Footer';
 import Header from './Header';
@@ -55,13 +56,6 @@ export type Inspectable = {
   wiki: string | null;
 };
 
-export type OnInspect = (item: Inspectable | null, source?: InspectSource) => void;
-
-/**
- * The first sheet. A link in the address opens as the empty one that is filled in a moment later,
- * so it is never saved over the player's own build; otherwise the player's own saved build is
- * there before the first paint.
- */
 type Startup = { state: State; fromLink: boolean; hash: string };
 
 function readStartup(): Startup {
@@ -95,33 +89,132 @@ function talentInspectable(talent: Talent): Inspectable {
   };
 }
 
+const LORE_PLACEHOLDER = 'Select an entry to see its details.';
+
 function App() {
-  const [item, setItem] = useState<Inspectable | null>(null);
-  const [announceInspect, setAnnounceInspect] = useState(true);
-  const inspect = useCallback((next: Inspectable | null, source: InspectSource = 'focus') => {
-    // Set the mode before the content so pointer-only movement is not announced.
-    setAnnounceInspect(source !== 'pointer');
-    setItem(next);
-  }, []);
+  const [shortItem, setShortItem] = useState<Inspectable | null>(null);
+  const [shortAnchor, setShortAnchor] = useState<HTMLElement | null>(null);
+  const [shortOpen, setShortOpen] = useState(false);
+  const [shortSource, setShortSource] = useState<InspectSource>('pointer');
+  const [loreItem, setLoreItem] = useState<Inspectable | null>(null);
+  const [lorePinned, setLorePinned] = useState<Inspectable | null>(null);
+  const [loreAnnounce, setLoreAnnounce] = useState('');
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const phoneLayout = usePhoneLayout();
+  const shortTimer = useRef<number | null>(null);
+  const shortHoverCard = useRef(false);
+  const shortHoverRow = useRef(false);
+  const lastShortAnchor = useRef<HTMLElement | null>(null);
 
-  // Read once, before the first paint: React StrictMode runs this parser twice, and a second read
-  // of the address (or of a build an effect has just saved) would open a different sheet.
+  const clearShortTimer = () => {
+    if (shortTimer.current !== null) {
+      window.clearTimeout(shortTimer.current);
+      shortTimer.current = null;
+    }
+  };
+  const closeShort = useCallback(() => {
+    clearShortTimer();
+    shortHoverCard.current = false;
+    shortHoverRow.current = false;
+    setShortOpen(false);
+    setShortItem(null);
+    setShortAnchor(null);
+  }, []);
+  const scheduleCloseShort = useCallback(() => {
+    clearShortTimer();
+    shortTimer.current = window.setTimeout(() => {
+      if (!shortHoverCard.current && !shortHoverRow.current) {
+        closeShort();
+      }
+    }, 150);
+  }, [closeShort]);
+
+  const inspect = useCallback<OnInspect>((request: InspectRequest) => {
+    if (request.kind === 'short') {
+      if (request.item === null) {
+        shortHoverRow.current = false;
+        scheduleCloseShort();
+        return;
+      }
+      clearShortTimer();
+      shortHoverRow.current = true;
+      lastShortAnchor.current = request.anchor ?? null;
+      setShortItem(request.item);
+      setShortAnchor(request.anchor ?? null);
+      setShortSource(request.source);
+      setShortOpen(true);
+      return;
+    }
+    if (request.item === null) return;
+    const shouldAnnounce = request.source !== 'pointer';
+    setLoreAnnounce(shouldAnnounce ? `${request.item.name}. ${request.item.description || request.item.lines[0] || ''}` : '');
+    setLoreItem(request.item);
+    if (request.pin) {
+      setLorePinned(request.item);
+    }
+  }, [scheduleCloseShort]);
+
+  const restorePinnedLore = useCallback(() => {
+    setLoreItem(lorePinned ?? null);
+  }, [lorePinned]);
+
+  // Preview-only pointer movement is cleared when the pointer leaves the entry;
+  // tapping or keyboard focus pins it; Escape restores the pinned entry or the quiet placeholder.
+
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setLoreItem(lorePinned ?? null);
+      setLoreAnnounce('');
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [lorePinned]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (shortOpen) {
+        const anchor = lastShortAnchor.current ?? shortAnchor;
+        closeShort();
+        anchor?.focus?.();
+        return;
+      }
+      setLoreItem(lorePinned ?? null);
+      setLoreAnnounce('');
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!shortOpen) return;
+      const t = e.target as Node;
+      if (t instanceof Element && (t.closest('.info-card') || t.closest('[data-stat], .attr'))) return;
+      closeShort();
+    };
+    const onAnyClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      // A pointer click on a non-pinned element without a pin request should not lock the drawer forever.
+      if (t && t.closest('.slot, .pfield, .pick, .opt')) return;
+    };
+    void onAnyClick;
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [shortOpen, shortAnchor, lorePinned, closeShort]);
+
   const [opening] = useState(readStartup);
-
-  // A build in the address beats the autosave, and the autosave beats an empty sheet. A build from a
-  // link is not saved and keeps its address until the player edits it.
   const [state, dispatch] = useReducer(reducer, opening.state);
-
-  // A link is decoded off the main thread: it is compressed, so it takes a moment. Until it lands,
-  // the sheet is the empty one and nothing is saved.
   const { fromLink: openedFromLink, hash: openingHash } = opening;
   useEffect(() => {
     if (!openedFromLink) return;
     const hash = openingHash;
     if (!hash.startsWith(LINK_PREFIX)) return;
-
     let cancelled = false;
     void decodeBuild(hash.slice(LINK_PREFIX.length)).then(
       ({ build, removed, sent }) => {
@@ -130,29 +223,18 @@ function App() {
       },
       (error: unknown) => {
         if (cancelled) return;
-        // The empty build is already on screen; the message says why it is empty.
         setLinkMessage(error instanceof Error && error.message === 'newer version' ? NEWER_VERSION : BROKEN_LINK);
       },
     );
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [openedFromLink, openingHash]);
 
-  // A build opened from a link waits for an edit; every other build is the player's own from the
-  // first paint on, so it is saved straight away. The empty sheet a link opens with is only there
-  // until the link lands, so it is never saved either: writing it would put a blank build in the
-  // store over one the player already had. A first visit with nothing saved waits the same way.
   useEffect(() => {
     if (state.fromLink) return;
     if (openedFromLink && state.loadedWith === null) return;
     saveBuild(state.build);
   }, [openedFromLink, state.build, state.fromLink, state.loadedWith]);
 
-  // With the first edit of a build from a link, the address goes back to the plain planner: the
-  // sheet is the player's own now, and a reload must bring their autosaved version, not the link.
-  // It waits for the link to land: until then nothing of the player's is saved, so a plain visit
-  // that lost its link to a broken one loses nothing either.
   const hashCleared = useRef(false);
   useEffect(() => {
     if (!openedFromLink || state.loadedWith === null || state.fromLink || hashCleared.current) return;
@@ -163,17 +245,14 @@ function App() {
   }, [openedFromLink, state.loadedWith, state.fromLink]);
 
   const reset = () => dispatch({ type: 'resetCharacter' });
-
-  // The character on the page: in party mode the pressed slot, in single mode the Watcher.
   const activeCharacter = state.build.slots[state.build.active - 1] ?? null;
-
-  // A random fill of the character on the page, never the whole party. Throws only if there is
-  // nobody on the page to fill, which the header turns into its own error line.
   const randomizeActive = () => {
     if (!activeCharacter) throw new Error('no character');
     const filled = randomize(activeCharacter, Math.random);
     dispatch({ type: 'replaceCharacter', character: filled });
   };
+
+  const loreVisible = loreItem;
 
   return (
     <div className="app">
@@ -192,35 +271,57 @@ function App() {
         <CharacterSelect state={state} dispatch={dispatch} />
       )}
       <div className="cols">
-        <CharacterPanel state={state} dispatch={dispatch} onInspect={inspect} />
+        <div className="col left">
+          <CharacterPanel state={state} dispatch={dispatch} onInspect={inspect} onLoreLeave={restorePinnedLore} />
+          {phoneLayout && (
+            <div className="phone-lore">
+              <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} hideFrame live={loreAnnounce ? 'polite' : 'off'} />
+            </div>
+          )}
+        </div>
         <EquipTab
           state={state}
           dispatch={dispatch}
           onInspect={inspect}
+          onLoreLeave={restorePinnedLore}
           abilityToInspectable={abilityInspectable}
           talentToInspectable={talentInspectable}
           summaryAtBottom={phoneLayout}
         />
         <div className="col right">
-          {/* Summary first, so a growing detail box below it never moves the rows under the pointer. */}
-          {/* Above 720 px only: below that the same summary sits at the end of the level page. */}
           {!phoneLayout && (
             <SummaryPanel
               state={state}
               dispatch={dispatch}
               onInspect={inspect}
+              onLoreLeave={restorePinnedLore}
               abilityToInspectable={abilityInspectable}
               talentToInspectable={talentInspectable}
             />
           )}
-          <DetailPanel item={item} announce={announceInspect} />
+          {!phoneLayout && <LoreDrawer item={loreVisible} placeholder={LORE_PLACEHOLDER} live={loreAnnounce ? 'polite' : 'off'} />}
         </div>
       </div>
+      <ShortCard
+        item={shortItem}
+        anchor={shortAnchor}
+        open={shortOpen}
+        source={shortSource}
+        onCardEnter={() => {
+          clearShortTimer();
+          shortHoverCard.current = true;
+        }}
+        onCardLeave={() => {
+          shortHoverCard.current = false;
+          scheduleCloseShort();
+        }}
+        onClose={closeShort}
+      />
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{loreAnnounce}</div>
       <Footer />
       <Toast
         message={linkMessage ?? (state.noticeDone ? null : noticeMessage(state.removed, state.moved))}
         tone={linkMessage !== null ? 'error' : 'info'}
-        // A link that could not be read is the only explanation of an empty sheet, so it waits.
         sticky={linkMessage !== null}
         onDone={() => {
           if (linkMessage !== null) setLinkMessage(null);

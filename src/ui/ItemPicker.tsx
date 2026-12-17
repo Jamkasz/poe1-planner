@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
+import type { OnInspect } from './InfoPanel';
 import type { Item } from '../data';
 import { itemsFor } from '../rules/gear';
 import type { GearTarget } from '../rules/gear';
@@ -14,6 +15,8 @@ export type PickerProps = {
   /** The slot's name as the player reads it: "Head", "Main hand", ... */
   label: string;
   onClose: () => void;
+  onInspect?: OnInspect;
+  onLoreLeave?: () => void;
 };
 
 /**
@@ -35,7 +38,7 @@ function filterItems(items: Item[], query: string, uniqueOnly: boolean): Item[] 
  * A native dialog that lists what one slot may take. Opening it moves focus to the search box; Escape
  * and Close return it to the slot that opened it, which the parent puts back.
  */
-export default function ItemPicker({ state, dispatch, target, label, onClose }: PickerProps) {
+export default function ItemPicker({ state, dispatch, target, label, onClose, onInspect, onLoreLeave }: PickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -112,9 +115,18 @@ export default function ItemPicker({ state, dispatch, target, label, onClose }: 
           <input type="checkbox" checked={uniqueOnly} onChange={(event) => setUniqueOnly(event.target.checked)} /> Unique only
         </label>
         <ul className="picker-list">
-          {items.map((item) => (
+          {items.map((item) => {
+            const insp = { icon: iconFile(item), name: item.name, lines: [item.type, ...item.effects], description: item.location ? 'Found: ' + item.location : '', wiki: item.wiki || null };
+            return (
             <li key={item.id} className="item">
-              <button type="button" onClick={() => choose(item.id)} aria-label={item.name + ', ' + item.type}>
+              <button
+                type="button"
+                onMouseEnter={() => onInspect?.({ item: insp, kind: 'long', source: 'pointer' })}
+                onMouseLeave={() => onLoreLeave?.()}
+                onFocus={() => onInspect?.({ item: insp, kind: 'long', source: 'focus', pin: false })}
+                onClick={() => { onInspect?.({ item: insp, kind: 'long', source: 'click', pin: true }); choose(item.id); }}
+                aria-label={item.name + ', ' + item.type}
+              >
                 <span className="ico ico-24">
                   <Icon file={iconFile(item)} label="" size={24} />
                 </span>
@@ -124,7 +136,8 @@ export default function ItemPicker({ state, dispatch, target, label, onClose }: 
                 </span>
               </button>
             </li>
-          ))}
+          ); })}
+        
         </ul>
         {items.length === 0 ? <p className="picker-empty">No items match.</p> : null}
         <div className="foot">
