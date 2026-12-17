@@ -637,3 +637,8 @@ button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink-dim); }
   .info-card { max-height: min(50vh, 420px); overflow-y: auto; }
   .stat-row:focus-visible, .attr:focus-within { outline: 2px solid var(--white); outline-offset: 1px; box-shadow: 0 0 0 4px var(--red); }
 }
+
+/* Build summary rows keep dark text on hover: the global button hover turns text white, 1.9:1 on parchment. */
+.sumrow:hover { color: var(--ink); filter: none; }
+/* The Wiki link in the card: a darker blue than the browser default, 4.5:1 or more on the darkest parchment. */
+.info-card-wiki a { color: #0a2f8a; }
