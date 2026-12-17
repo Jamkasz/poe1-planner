@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from './App';
 
 const originalMatchMedia = window.matchMedia;
@@ -342,5 +342,73 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     const row = screen.getByRole('group', { name: 'Endurance: 48' });
     expect(row).toHaveAttribute('tabindex', '0');
     expect(row).toHaveAttribute('aria-description', expect.stringContaining('Fight stamina.'));
+  });
+});
+
+describe('Slice 12 QA round: placement, quiet picker, selection pin', () => {
+  const rect = (r: Partial<DOMRect>) => ({ x: r.left ?? 0, y: r.top ?? 0, width: (r.right ?? 0) - (r.left ?? 0), height: (r.bottom ?? 0) - (r.top ?? 0), toJSON: () => ({}), left: 0, top: 0, right: 0, bottom: 0, ...r }) as DOMRect;
+
+  test('desktop card never overlaps its row, so a stationary pointer cannot make it flicker', () => {
+    mockViewport(false, 1440);
+    Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 600 });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 600 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 500 });
+    render(<App />);
+    const row = stat('accuracy');
+    // No room beside the row at 600 wide: the card must go fully below it, even near the bottom.
+    const spy = vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(rect({ left: 100, right: 560, top: 380, bottom: 420 }));
+    const heightSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    act(() => { fireEvent.mouseEnter(row); });
+    const card = screen.getByRole('region', { name: 'Stat details' });
+    heightSpy.mockRestore();
+    const top = parseFloat(card.style.top);
+    const maxH = parseFloat(card.style.maxHeight);
+    const bottom = top + Math.min(300, maxH);
+    // Either wholly above the row (ends before 380) or wholly below it (starts after 420), and on screen.
+    expect(bottom <= 380 || top >= 420).toBe(true);
+    expect(top).toBeGreaterThanOrEqual(8);
+    expect(bottom).toBeLessThanOrEqual(500);
+    spy.mockRestore();
+  });
+
+  test('phone card is page-positioned just below the row and fits the visible width', () => {
+    mockViewport(true, 390);
+    Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 375 });
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    render(<App />);
+    const row = stat('accuracy');
+    vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(rect({ left: 23, right: 360, top: 300, bottom: 334 }));
+    act(() => { fireEvent.click(row); });
+    const card = screen.getByRole('region', { name: 'Stat details' });
+    expect(card.style.position).toBe('absolute');
+    expect(parseFloat(card.style.left) + parseFloat(card.style.width)).toBeLessThanOrEqual(375 - 8);
+    expect(parseFloat(card.style.top)).toBe(342);
+  });
+
+  test('hovering picker rows with the mouse is not announced', async () => {
+    mockViewport(false, 1024);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Race'));
+    const list = screen.getByRole('listbox', { name: 'Race' });
+    await user.hover(within(list).getAllByRole('option', { name: /^Wood Elf/ })[0]!);
+    const status = document.querySelector('.popwrap [role="status"]');
+    expect(status?.textContent ?? '').toBe('');
+    expect(drawer()).toHaveAttribute('aria-live', 'off');
+  });
+
+  test('choosing a culture pins it, so Escape returns to it and not to an older pin', async () => {
+    mockViewport(false, 1024);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('Race'));
+    await user.click(screen.getByRole('option', { name: /^Wood Elf/ }));
+    await user.click(screen.getByLabelText('Culture'));
+    const name = 'Deadfire Archipelago';
+    await user.click(screen.getByRole('option', { name: /^Deadfire Archipelago/ }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    await user.hover(screen.getByLabelText('Race'));
+    await user.keyboard('{Escape}');
+    expect(drawer()).toHaveTextContent(name);
   });
 });

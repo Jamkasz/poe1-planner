@@ -73,6 +73,8 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
   const intentionalKeys = useRef(false);
   const pointerSource = useRef<'click' | 'focus'>('click');
   const pointerClick = useRef(false);
+  // A row only previewed by the mouse is not announced; keyboard and touch moves are.
+  const [quietRow, setQuietRow] = useState(false);
 
   const items = groups.flatMap((group) => group.items);
   const selected = items.find((item) => item.id === value);
@@ -83,6 +85,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
   const activate = useCallback(
     (item: PopItem | undefined, source: InspectSource, pin = false) => {
       if (!item) return;
+      setQuietRow(source === 'pointer');
       if (item.id !== activeId) {
         setActiveId(item.id);
         setShownSubRow?.(item.id);
@@ -358,7 +361,7 @@ export default function PopList({ id, label, groups, value, onPick, onHover, onL
 
       {open && shown && (
         <span key={shown.id} className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {`${shown.inspectable.name}.${rowEffect(shown.inspectable.lines) !== null ? ` ${rowEffect(shown.inspectable.lines)}.` : ''}`}
+          {quietRow ? '' : `${shown.inspectable.name}.${rowEffect(shown.inspectable.lines) !== null ? ` ${rowEffect(shown.inspectable.lines)}.` : ''}`}
         </span>
       )}
 

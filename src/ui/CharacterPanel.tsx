@@ -131,8 +131,12 @@ export default function CharacterPanel({ state, dispatch, onInspect, onLoreLeave
     selectedIdentity.current = now;
     // First render and slot switches only record the selection; a change in one field shows that field.
     if (before === null || before.key !== now.key) return;
-    if (klass && before.klass !== now.klass) onInspect({ item: classInspectable(klass), kind: 'long', source: 'focus', entryId: `class:${klass.id}`, pin: false });
-    else if (race && before.race !== now.race) onInspect({ item: raceInspectable(race), kind: 'long', source: 'focus', entryId: `race:${race.id}`, pin: false });
+    // A real selection pins its entry, so Escape later returns to it.
+    const pinned = (item: Inspectable, entryId: string) => onInspect({ item, kind: 'long', source: 'focus', entryId, pin: true });
+    if (klass && before.klass !== now.klass) pinned(classInspectable(klass), `class:${klass.id}`);
+    else if (race && before.race !== now.race) pinned(raceInspectable(race), `race:${race.id}`);
+    else if (culture && before.culture !== now.culture) pinned(cultureInspectable(culture), `culture:${culture.id}`);
+    else if (background && before.background !== now.background) pinned(backgroundInspectable(background), `background:${background.id}`);
   }, [state.build.active, race, culture, background, klass, onInspect]);
 
   // A new class has its own sub-choices, so any row remembered from the last class is dropped.

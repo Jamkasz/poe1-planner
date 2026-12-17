@@ -60,27 +60,21 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
     const place = () => {
       const a = anchor.getBoundingClientRect();
       const card = ref.current;
-      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vw = Math.min(document.documentElement.clientWidth || window.innerWidth, window.innerWidth);
       const vh = window.innerHeight;
       const phone = phoneMedia().matches || (vw <= 720 && typeof window.matchMedia !== 'function');
       const margin = 8;
-      const width = Math.max(180, Math.min(352, vw - margin * 2));
-      const cardW = width;
+      const cardW = Math.max(180, Math.min(352, vw - margin * 2));
       const cardH = card ? Math.min(card.offsetHeight, 420) : 200;
+      const apply = (css: React.CSSProperties) =>
+        setStyle((prev) => (prev.left === css.left && prev.top === css.top && prev.width === css.width && prev.maxHeight === css.maxHeight && prev.position === css.position ? prev : css));
       if (phone) {
-        // The card is fixed to the viewport, so it stays just below the tapped row as the page scrolls.
-        const left = clamp(a.left, margin, Math.max(margin, vw - margin - cardW));
-        let top = a.bottom + 8;
-        const safeTop = margin;
-        const safeBottom = vh - margin;
-        if (top + cardH > safeBottom) {
-          const availableBelow = safeBottom - top;
-          const availableAbove = a.top - 8 - safeTop;
-          if (availableBelow < cardH && availableAbove > availableBelow) top = Math.max(safeTop, a.top - 8 - cardH);
-          else top = Math.max(safeTop, safeBottom - cardH);
-        }
-        if (top < safeTop) top = safeTop;
-        setStyle({ position: 'fixed', left, top, width: cardW, maxWidth: `calc(100vw - ${margin * 2}px)`, maxHeight: 'min(50vh, 420px)', zIndex: 40 });
+        // The card is part of the page just below the tapped row, so it scrolls with the row and
+        // never leaves the visible width.
+        const base = (card?.offsetParent ?? document.documentElement).getBoundingClientRect();
+        const left = clamp(a.left, margin, Math.max(margin, vw - margin - cardW)) - base.left;
+        const top = a.bottom + 8 - base.top;
+        apply({ position: 'absolute', left, top, width: cardW, maxWidth: `${vw - margin * 2}px`, maxHeight: 'min(50vh, 420px)', overflowY: 'auto', zIndex: 40 });
         requestAnimationFrame(() => {
           const c = ref.current;
           if (!c) return;
@@ -92,24 +86,30 @@ export function ShortCard({ item, anchor, open, source = 'pointer', onCardEnter,
         });
         return;
       }
-      const preferRight = a.right + 16 + cardW <= vw - margin;
-      const preferLeft = a.left - 16 - cardW >= margin;
+      // Desktop: beside the row when there is room, otherwise below or above it. The card never
+      // overlaps its row, or the pointer would leave the row and the card would flicker.
       let left: number;
       let top: number;
-      if (preferRight) {
+      let maxHeight = 420;
+      if (a.right + 16 + cardW <= vw - margin) {
         left = a.right + 16;
-        top = a.top;
-      } else if (preferLeft) {
+        top = clamp(a.top, margin, Math.max(margin, vh - margin - cardH));
+      } else if (a.left - 16 - cardW >= margin) {
         left = a.left - 16 - cardW;
-        top = a.top;
+        top = clamp(a.top, margin, Math.max(margin, vh - margin - cardH));
       } else {
-        left = a.left;
-        top = a.bottom + 8;
-        if (top + cardH > vh - margin && a.top - 8 - cardH >= margin) top = a.top - 8 - cardH;
+        left = clamp(a.left, margin, Math.max(margin, vw - margin - cardW));
+        const below = vh - margin - (a.bottom + 8);
+        const above = a.top - 8 - margin;
+        if (below >= Math.min(cardH, 160) || below >= above) {
+          top = a.bottom + 8;
+          maxHeight = Math.max(80, Math.min(420, below));
+        } else {
+          maxHeight = Math.max(80, Math.min(420, above));
+          top = a.top - 8 - Math.min(cardH, maxHeight);
+        }
       }
-      left = clamp(left, margin, Math.max(margin, vw - margin - cardW));
-      top = clamp(top, margin, Math.max(margin, vh - margin - cardH));
-      setStyle({ position: 'fixed', left, top, width: cardW, maxWidth: `calc(100vw - ${margin * 2}px)`, maxHeight: 'min(420px, 70vh)', overflowY: 'auto', zIndex: 40 });
+      apply({ position: 'fixed', left, top, width: cardW, maxWidth: `calc(100vw - ${margin * 2}px)`, maxHeight: `${maxHeight}px`, overflowY: 'auto', zIndex: 40 });
     };
     place();
     const raf = requestAnimationFrame(place);
