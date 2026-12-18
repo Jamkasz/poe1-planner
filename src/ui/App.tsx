@@ -203,6 +203,9 @@ function App() {
     const inPicker = hit.closest('[role="listbox"], [role="dialog"], dialog') !== null;
     // Focus handed back to a field after a pick is not a request to read it.
     if (request.source === 'focus' && Date.now() - lastChange.current < 300) return;
+    // A focus event that follows a click or hover on the very same row is a re-focus, not a new
+    // request: keep the original source so the card keeps its click/hover behaviour.
+    if (request.source === 'focus' && shortIdRef.current === request.entryId && (shortStickyRef.current || shortHoverRow.current)) return;
     if (inPicker && request.source === 'click') { closeShort(); return; }
     // A second tap on the open row closes its sticky card.
     if (request.source === 'click' && shortStickyRef.current && shortIdRef.current === request.entryId && lastShortAnchor.current === hit) { closeShort(); return; }
@@ -244,6 +247,23 @@ function App() {
   // One Escape owner: a visible card closes and returns focus to its row; with no card, Escape does nothing.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        // The card sits at the end of the page, so Tab from its row skips the Wiki link. Send the
+        // first Tab into the link when focus is on the card, or on a row the player clicked or
+        // hovered. A card opened only by keyboard focus must keep normal row-to-row tabbing.
+        if (!shortOpen || !shortLong) return;
+        const card = document.querySelector<HTMLElement>('.info-card-long');
+        const link = card?.querySelector<HTMLElement>('.info-card-wiki a');
+        if (!card || !link) return;
+        const active = document.activeElement;
+        const anchor = lastShortAnchor.current;
+        const fromRow = active === anchor && (shortStickyRef.current || shortSource === 'pointer');
+        if (active === card || fromRow) {
+          event.preventDefault();
+          link.focus();
+        }
+        return;
+      }
       if (event.key !== 'Escape') return;
       if (shortOpen) {
         const anchor = lastShortAnchor.current;
@@ -264,7 +284,7 @@ function App() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
     };
-  }, [shortOpen, closeShort]);
+  }, [shortOpen, shortLong, shortSource, closeShort]);
 
   useEffect(() => {
     if (!openedFromLink) return;

@@ -314,6 +314,23 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
+  test('Tab from a long card or its row reaches its Wiki link', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const row = screen.getByRole('button', { name: 'Pick Frenzy' });
+    await user.click(row);
+    const card = screen.getByRole('region', { name: 'Entry details' });
+    const link = within(card).getByRole('link', { name: 'Wiki' });
+    // From the row that opened the card.
+    act(() => { row.focus(); });
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(link).toHaveFocus();
+    // From the card itself.
+    act(() => { card.focus(); });
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(link).toHaveFocus();
+  });
+
   test('phone short cards sit below the tapped row and scroll into view without a duplicate drawer', async () => {
     mockViewport(true, 390);
     const scrollBy = vi.fn();
