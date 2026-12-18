@@ -48,6 +48,8 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    // A card opened just before the picker was shown would sit behind the modal top layer, unseen.
+    onInspect?.({ item: null, kind: 'long' });
     if (typeof dialog.showModal === 'function') {
       try {
         dialog.showModal();
@@ -58,7 +60,7 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
       dialog.setAttribute('open', '');
     }
     searchRef.current?.focus();
-  }, []);
+  }, [onInspect]);
 
   const items = useMemo(() => {
     if (!character) return [];
