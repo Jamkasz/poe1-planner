@@ -483,6 +483,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
         title="Change class?"
         body="This removes every ability and talent you picked for this character."
         confirmLabel="Change class"
+        returnTo="#character-class"
         onConfirm={() => {
           if (pendingClassId !== null) {
             dispatch({ type: 'setClass', classId: pendingClassId });

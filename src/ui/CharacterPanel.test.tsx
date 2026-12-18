@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import App from './App';
@@ -585,5 +585,23 @@ describe('CharacterPanel', () => {
       if (original) Object.defineProperty(window, 'matchMedia', { value: original, configurable: true });
       else Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
     }
+  });
+
+  test('the class-change dialog returns focus to the Class button on cancel and on confirm', async () => {
+    const user = setup();
+    await user.click(screen.getByRole('button', { name: 'Pick Frenzy' }));
+    const trigger = screen.getByLabelText('Class');
+    const fighter = () => screen.getByRole('option', { name: /Fighter/ });
+
+    await user.click(trigger);
+    fireEvent.click(fighter());
+    expect(screen.getByRole('heading', { name: 'Change class?' })).toBeInTheDocument();
+    await user.click(within(document.querySelector('dialog.confirm') as HTMLElement).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    await user.click(trigger);
+    fireEvent.click(fighter());
+    await user.click(within(document.querySelector('dialog.confirm') as HTMLElement).getByRole('button', { name: 'Change class' }));
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });
