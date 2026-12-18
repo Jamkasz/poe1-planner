@@ -192,7 +192,9 @@ function App() {
       setShortOpen(true);
       return;
     }
-    if (request.item === null) return;
+    // The gear picker sends an empty long request when it opens. Any card already shown sits behind
+    // the dialog's top layer, so drop it rather than leave a card the player cannot see.
+    if (request.item === null) { closeShort(); return; }
     const item = request.item;
     if (!item || !Array.isArray(item.lines)) return;
     // Long entries open the parchment card beside their row, not the drawer.
