@@ -445,6 +445,25 @@ describe('Slice 12 three-fix round', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
+
+  test('opening the gear picker closes a card already open behind it', async () => {
+    mockViewport(false, 1440);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('tab', { name: /equipment/i }));
+    const head = screen.getByRole('button', { name: /^Head,/i });
+    await user.click(head);
+    const dialog = screen.getByRole('dialog', { name: /head/i });
+    const row = within(dialog).getAllByRole('button').filter((b) => b.closest('li'))[0]!;
+    await user.click(row);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    const slot = screen.getByRole('button', { name: /^Head,/i });
+    await user.hover(slot);
+    expect(screen.getByRole('region', { name: 'Entry details' })).toBeInTheDocument();
+    await user.click(slot);
+    expect(screen.getByRole('dialog', { name: /head/i })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+  });
 });
 
 describe('Slice 12 phone hover does not move the picker', () => {
