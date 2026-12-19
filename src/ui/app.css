@@ -259,7 +259,7 @@ header .actions { display: flex; gap: 10px; margin-left: 12px; }
   border-bottom: 1px solid var(--rule-faint);
 }
 .attr b { font-size: 15px; letter-spacing: .06em; }
-.attr .tot { font-size: 21px; font-weight: 700; text-align: right; }
+.attr .tot { font-size: 21px; font-weight: 700; text-align: right; white-space: nowrap; }
 /* The panel's `anywhere` wrap would split "Concentration" across two lines mid-word in the
    narrow effect column. Break only at a space or when a word alone cannot fit. */
 .attr .fx { color: var(--red); font-size: 14.5px; line-height: 1.15; overflow-wrap: break-word; }
