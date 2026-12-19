@@ -267,8 +267,14 @@ function App() {
       if (event.key !== 'Escape') return;
       if (shortOpen) {
         const anchor = lastShortAnchor.current;
+        // A card opened from a listbox/combobox is left to that widget's own Escape handling.
+        const ownedByList = !!(anchor?.isConnected && (anchor.closest('[role="listbox"]') || anchor.getAttribute('role') === 'combobox'));
         closeShort();
-        anchor?.focus?.({ preventScroll: true });
+        // Return focus to the row or control that opened the card. A missing anchor falls back.
+        if (!ownedByList && anchor?.isConnected) {
+          anchor.focus({ preventScroll: true });
+          event.stopPropagation();
+        }
         return;
       }
     };
@@ -278,10 +284,11 @@ function App() {
       if (target?.closest('.info-card') || (lastShortAnchor.current && target && lastShortAnchor.current.contains(target))) return;
       closeShort();
     };
-    document.addEventListener('keydown', onKey);
+    // Capture so Escape is claimed before a dropdown/list handler moves focus to its trigger.
+    document.addEventListener('keydown', onKey, true);
     document.addEventListener('pointerdown', onDown);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onDown);
     };
   }, [shortOpen, shortLong, shortSource, closeShort]);

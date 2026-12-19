@@ -314,6 +314,17 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
   });
 
+  test('Escape closes a long card and returns focus to the row that opened it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const row = screen.getByRole('button', { name: 'Pick Frenzy' });
+    await user.click(row);
+    expect(screen.getByRole('region', { name: 'Entry details' })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    expect(row).toHaveFocus();
+  });
+
   test('Tab from a long card or its row reaches its Wiki link', async () => {
     const user = userEvent.setup();
     render(<App />);
