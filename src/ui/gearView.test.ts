@@ -10,13 +10,13 @@ describe('itemEffectLines', () => {
     [['Of Fortitude 9 Of Reflex 9 Of Will 9'], ['+9 Fortitude', '+9 Reflex', '+9 Will']],
   ])('translates %j', (input, expected) => expect(itemEffectLines(input)).toEqual(expected));
 
-  test('keeps text-only line and marks it as not counted', () => {
-    expect(itemEffectLines(['Max Endurance Bonus'])).toEqual(['Max Endurance Bonus (effect text only, not counted in sheet totals)']);
+  test('keeps text-only line unchanged', () => {
+    expect(itemEffectLines(['Max Endurance Bonus'])).toEqual(['Max Endurance Bonus']);
   });
 
   test('shows translated and text-only lines together', () => {
     expect(itemEffectLines(['Of Resolve 3', 'Spellbind'])).toEqual([
-      '+3 Resolve', 'Spellbind (effect text only, not counted in sheet totals)',
+      '+3 Resolve', 'Spellbind',
     ]);
   });
 });

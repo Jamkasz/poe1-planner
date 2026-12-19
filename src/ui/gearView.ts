@@ -9,7 +9,7 @@ const LABELS: Record<string, string> = { mig: 'Might', con: 'Constitution', dex:
 export function itemEffectLines(effects: string[]): string[] {
   const parsed = parseItemEffects(effects);
   const numeric = parsed.bonuses.map((bonus) => `+${bonus.value} ${LABELS[bonus.stat]}`);
-  const textOnly = parsed.unparsed.map((line) => `${line} (effect text only, not counted in sheet totals)`);
+  const textOnly = parsed.unparsed;
   return [...numeric, ...textOnly];
 }
 
