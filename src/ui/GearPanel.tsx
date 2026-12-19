@@ -6,7 +6,7 @@ import { BODY_SLOTS, weaponSetCount } from '../rules/gear';
 import type { GearTarget } from '../rules/gear';
 import type { Action, State } from '../rules/reducer';
 import type { LoreRequest, OnInspect } from './InfoPanel';
-import { SLOT_LABELS, iconFile, itemToInspectable } from './gearView';
+import { SLOT_LABELS, iconFile, itemEffectLines, itemToInspectable } from './gearView';
 import Icon from './Icon';
 import ItemPicker from './ItemPicker';
 
@@ -57,7 +57,7 @@ function SlotRow({
 }) {
   const dim = reason !== '';
   const name = item ? item.name : 'Empty';
-  const effect = item ? (item.effects[0] ?? '') : reason;
+  const effect = item ? (itemEffectLines(item.effects)[0] ?? '') : reason;
   const focus = (source: 'focus' | 'pointer' | 'click') => {
     if (!item) return;
     onInspect({ item: itemToInspectable(item), kind: 'long', source, entryId: `gear:${item.id}` });

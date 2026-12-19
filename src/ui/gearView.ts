@@ -1,6 +1,17 @@
 import type { Item } from '../data';
 import type { BodySlot } from '../rules/gear';
 import type { Inspectable } from './App';
+import { parseItemEffects } from '../rules/gearEffects';
+
+const LABELS: Record<string, string> = { mig: 'Might', con: 'Constitution', dex: 'Dexterity', per: 'Perception', int: 'Intellect', res: 'Resolve', deflection: 'Deflection', fortitude: 'Fortitude', reflex: 'Reflex', will: 'Will' };
+
+/** Display translated numeric bonuses alongside any untouched, uncomputable source lines. */
+export function itemEffectLines(effects: string[]): string[] {
+  const parsed = parseItemEffects(effects);
+  const numeric = parsed.bonuses.map((bonus) => `+${bonus.value} ${LABELS[bonus.stat]}`);
+  const textOnly = parsed.unparsed.map((line) => `${line} (effect text only, not counted in sheet totals)`);
+  return [...numeric, ...textOnly];
+}
 
 /** How a player reads each worn slot. */
 export const SLOT_LABELS: Record<BodySlot, string> = {
@@ -24,7 +35,7 @@ export function itemToInspectable(item: Item): Inspectable {
   return {
     icon: iconFile(item),
     name: item.name,
-    lines: [item.type, ...item.effects],
+    lines: [item.type, ...itemEffectLines(item.effects)],
     description: item.location ? 'Found: ' + item.location : '',
     wiki: item.wiki || null,
   };

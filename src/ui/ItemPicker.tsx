@@ -5,7 +5,7 @@ import type { Item } from '../data';
 import { itemsFor } from '../rules/gear';
 import type { GearTarget } from '../rules/gear';
 import type { Action, State } from '../rules/reducer';
-import { iconFile } from './gearView';
+import { iconFile, itemEffectLines } from './gearView';
 import Icon from './Icon';
 
 export type PickerProps = {
@@ -118,7 +118,8 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
         </label>
         <ul className="picker-list">
           {items.map((item) => {
-            const insp = { icon: iconFile(item), name: item.name, lines: [item.type, ...item.effects], description: item.location ? 'Found: ' + item.location : '', wiki: item.wiki || null };
+            const displayEffects = itemEffectLines(item.effects);
+            const insp = { icon: iconFile(item), name: item.name, lines: [item.type, ...displayEffects], description: item.location ? 'Found: ' + item.location : '', wiki: item.wiki || null };
             const entryId = `gear:${item.id}`;
             return (
             <li key={item.id} className="item">
@@ -134,7 +135,7 @@ export default function ItemPicker({ state, dispatch, target, label, onClose, on
                 </span>
                 <span className="txt">
                   <span className="nm">{item.name}</span> <span className="ty">{item.type}</span>
-                  <span className="fx">{item.effects[0] ?? ''}</span>
+                  <span className="fx" title={item.effects[0] ?? ''}>{displayEffects[0] ?? ''}</span>
                 </span>
               </button>
               {activeId === item.id ? (
