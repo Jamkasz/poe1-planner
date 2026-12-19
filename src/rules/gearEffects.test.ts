@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { attrTotal } from './attrs';
+import { newCharacter } from './build';
+import { emptyGear } from './gear';
 import { parseItemEffects, resolveWornGearEffects } from './gearEffects';
+import { derivedStats } from './stats';
 
 describe('parseItemEffects', () => {
   it('parses a single attribute bonus', () => {
@@ -104,5 +108,80 @@ describe('resolveWornGearEffects', () => {
       itemName: 'First Helm',
       suppressed: [{ stat: 'mig', value: 2, itemName: 'Second Ring' }],
     });
+  });
+});
+
+describe('gear effects wiring', () => {
+  it('leaves an unequipped character unchanged', () => {
+    const c = newCharacter();
+    const resBase = attrTotal(c, 'res');
+    const statsBase = derivedStats(c, 1);
+
+    const equipped = { ...c, gear: emptyGear() };
+    expect(attrTotal(equipped, 'res')).toBe(resBase);
+    expect(derivedStats(equipped, 1)).toEqual(statsBase);
+  });
+
+  it('raises Resolve and derived defences when wearing Of Resolve 3, and restores on unequip', () => {
+    const c = newCharacter();
+    const resBase = attrTotal(c, 'res');
+    const statsBase = derivedStats(c, 1);
+
+    const withHelm = {
+      ...c,
+      gear: { ...emptyGear(), body: { ...emptyGear().body, head: 8 } }, // Argwes Adra's Helm (Of Resolve 3)
+    };
+    expect(attrTotal(withHelm, 'res')).toBe(resBase + 3);
+    expect(derivedStats(withHelm, 1).deflection).toBe(statsBase.deflection + 3);
+    expect(derivedStats(withHelm, 1).will).toBe(statsBase.will + 6);
+
+    const unequipped = { ...withHelm, gear: emptyGear() };
+    expect(attrTotal(unequipped, 'res')).toBe(resBase);
+    expect(derivedStats(unequipped, 1)).toEqual(statsBase);
+  });
+
+  it('applies only the highest bonus when two worn items boost the same attribute', () => {
+    const c = newCharacter();
+    const resBase = attrTotal(c, 'res');
+
+    const withBoth = {
+      ...c,
+      gear: {
+        ...emptyGear(),
+        body: {
+          ...emptyGear().body,
+          head: 8, // Argwes Adra's Helm (Of Resolve 3)
+          neck: 3, // Amulet of Joka'te (Of Resolve 2)
+        },
+      },
+    };
+    expect(attrTotal(withBoth, 'res')).toBe(resBase + 3);
+  });
+
+  it('adds direct defense bonuses from worn items', () => {
+    const c = newCharacter();
+    const base = derivedStats(c, 1);
+
+    const withCloak = {
+      ...c,
+      gear: { ...emptyGear(), body: { ...emptyGear().body, neck: 47 } }, // Cloak of Protection (+9 Fort/Ref/Will)
+    };
+    const next = derivedStats(withCloak, 1);
+    expect(next.fortitude).toBe(base.fortitude + 9);
+    expect(next.reflex).toBe(base.reflex + 9);
+    expect(next.will).toBe(base.will + 9);
+  });
+
+  it('counts the active weapon set (set 0) and ignores inactive weapon sets', () => {
+    const c = newCharacter();
+    const base = derivedStats(c, 1);
+
+    const gearActive = emptyGear();
+    gearActive.sets[0].off = 318; // Aila Braccia (Deflection +12)
+    expect(derivedStats({ ...c, gear: gearActive }, 1).deflection).toBe(base.deflection + 12);
+
+    const gearInactive = emptyGear();
+    gearInactive.sets[1].off = 318; // inactive set
+    expect(derivedStats({ ...c, gear: gearInactive }, 1).deflection).toBe(base.deflection);
   });
 });

@@ -1,3 +1,7 @@
+import { DATA } from '../data';
+import type { Character } from './build';
+import { BODY_SLOTS } from './gear';
+
 export type AttrKey = 'mig' | 'con' | 'dex' | 'per' | 'int' | 'res';
 export type DefenseKey = 'deflection' | 'fortitude' | 'reflex' | 'will';
 export type GearStatKey = AttrKey | DefenseKey;
@@ -149,4 +153,33 @@ export function resolveWornGearEffects(wornItems: WornItemInput[]): ResolvedGear
   }
 
   return resolved;
+}
+
+/**
+ * Collect the items worn in body slots plus the active weapon set only.
+ * Inactive weapon sets are ignored.
+ */
+export function wornItemsForEffects(c: Character, activeSet = 0): WornItemInput[] {
+  const worn: WornItemInput[] = [];
+  const pushById = (id: number | null | undefined) => {
+    if (id === null || id === undefined) return;
+    const item = DATA.items.find((entry) => entry.id === id);
+    if (item) worn.push({ name: item.name, effects: item.effects });
+  };
+
+  for (const slot of BODY_SLOTS) {
+    pushById(c.gear.body[slot]);
+  }
+  const set = c.gear.sets[activeSet];
+  if (set) {
+    pushById(set.main);
+    pushById(set.off);
+  }
+
+  return worn;
+}
+
+/** Resolve all worn-item stat bonuses for a character (active weapon set only). */
+export function gearEffectsForCharacter(c: Character, activeSet = 0): ResolvedGearEffects {
+  return resolveWornGearEffects(wornItemsForEffects(c, activeSet));
 }

@@ -2,6 +2,7 @@ import { DATA } from '../data';
 import { ATTR_KEYS } from '../data/types';
 import type { AttrKey } from '../data/types';
 import type { Character } from './build';
+import { gearEffectsForCharacter } from './gearEffects';
 
 export function attrBonus(c: Character, key: AttrKey): number {
   const race = DATA.races.find((item) => item.id === c.raceId);
@@ -10,7 +11,8 @@ export function attrBonus(c: Character, key: AttrKey): number {
 }
 
 export function attrTotal(c: Character, key: AttrKey): number {
-  return c.attrs[key] + attrBonus(c, key);
+  const gearBonus = gearEffectsForCharacter(c)[key]?.value ?? 0;
+  return c.attrs[key] + attrBonus(c, key) + gearBonus;
 }
 
 export function attrPointsLeft(c: Character): number {
