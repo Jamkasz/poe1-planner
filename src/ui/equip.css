@@ -114,3 +114,15 @@ button.pslot-card[aria-pressed='true'] .plevel { color: var(--ink); }
 
 /* G, G2: red effect line (.pfx) of a Levels pick row that is hovered, focused or picked (same darker red as the picker rows in round 1). */
 .picklist > li.pickrow:hover .pfx, .picklist > li.pickrow:focus .pfx, .picklist > li.pickrow.picked .pfx { color: #5e140c; }
+
+/* Task #197: subtle marker on numbers modified by worn gear (not colour-only). */
+.gear-mod {
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 2px;
+}
+.gear-mark {
+  font-size: 0.72em;
+  vertical-align: super;
+  margin-left: 1px;
+  font-weight: 700;
+}

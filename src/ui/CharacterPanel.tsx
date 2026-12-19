@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch } from 'react';
 import { DATA } from '../data';
 import type { Background, ClassDef, Culture, Race, SkillKey, SubOption } from '../data/types';
-import { attrBonus, attrEffectText, attrPointsLeft, canChangeAttr } from '../rules/attrs';
+import { attrBonus, attrEffectText, attrPointsLeft, attrTotal, canChangeAttr } from '../rules/attrs';
+import { gearEffectsForCharacter } from '../rules/gearEffects';
+import type { DefenseKey } from '../rules/gearEffects';
 import type { Action, State } from '../rules/reducer';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
@@ -247,6 +249,7 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
   ];
 
   const stats = derivedStats(character, state.level);
+  const gearEffects = gearEffectsForCharacter(character);
 
 
   const statRows: [string, number][] = [
@@ -399,7 +402,9 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
           const key = attribute.key;
           const base = character.attrs[key];
           const bonus = attrBonus(character, key);
-          const total = base + bonus;
+          const gearBonus = gearEffects[key]?.value ?? 0;
+          const totalBonus = bonus + gearBonus;
+          const total = attrTotal(character, key);
           const effects = attrEffectText(key, total);
           const attrItem = attrInspectable(character, key);
           const attrId = `attr:${key}`;
@@ -430,8 +435,13 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
                   label={attribute.abbr}
                 />
               )}
-              <span className="bonus">{bonus !== 0 ? `(${signed(bonus)})` : ''}</span>
-              <b className="tot">{total}</b>
+              <span className="bonus">{totalBonus !== 0 ? `(${signed(totalBonus)})` : ''}</span>
+              <b className={gearBonus !== 0 ? 'tot gear-mod' : 'tot'}>
+                {total}
+                {gearBonus !== 0 && (
+                  <span className="gear-mark" aria-label={`includes ${signed(gearBonus)} from gear`}>+</span>
+                )}
+              </b>
               <span className="fx">
                 {effects.map((effect, index) => (
                   <span key={index}>
@@ -451,6 +461,11 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
           {statRows.map(([label, value]) => {
             const statItem = statInspectable(character, state.level, label);
             const statId = `stat:${label.toLowerCase()}`;
+            const statKey = label.toLowerCase();
+            const directGearBonus =
+              statKey === 'deflection' || statKey === 'fortitude' || statKey === 'reflex' || statKey === 'will'
+                ? (gearEffects[statKey as DefenseKey]?.value ?? 0)
+                : 0;
             const show = (source: 'pointer' | 'focus' | 'click', anchor: HTMLElement | null) => {
               onInspect({ item: statItem, kind: 'short', source, entryId: statId, anchor });
             };
@@ -458,10 +473,14 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
               <div
                 key={label}
                 className="stat-row"
-                data-stat={label.toLowerCase()}
+                data-stat={statKey}
                 tabIndex={0}
                 role="group"
-                aria-label={`${label}: ${value}`}
+                aria-label={
+                  directGearBonus !== 0
+                    ? `${label}: ${value}, includes ${signed(directGearBonus)} from gear`
+                    : `${label}: ${value}`
+                }
                 aria-description={statItem.description}
                 onMouseEnter={(e) => show('pointer', e.currentTarget)}
                 onMouseLeave={(e) => onInspect({ item: statItem, kind: 'short', source: 'pointer', entryId: statId, anchor: e.currentTarget, leaving: true })}
@@ -471,7 +490,12 @@ export default function CharacterPanel({ state, dispatch, onInspect, onRefreshLo
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show('click', e.currentTarget); } }}
               >
                 <span>{label}</span>
-                <b>{value}</b>
+                <b className={directGearBonus !== 0 ? 'gear-mod' : undefined}>
+                  {value}
+                  {directGearBonus !== 0 && (
+                    <span className="gear-mark" aria-hidden="true">+</span>
+                  )}
+                </b>
               </div>
             );
           })}

@@ -2,6 +2,8 @@ import { DATA } from '../data';
 import type { Attribute, AttrKey } from '../data/types';
 import { attrBonus, attrEffectText, attrTotal } from '../rules/attrs';
 import type { Character } from '../rules/build';
+import { gearEffectsForCharacter } from '../rules/gearEffects';
+import type { DefenseKey } from '../rules/gearEffects';
 import { derivedStats } from '../rules/stats';
 import type { Inspectable } from './App';
 
@@ -47,13 +49,25 @@ export function attrInspectable(character: Character, key: AttrKey): Inspectable
   const attr = DATA.attributes.find((a) => a.key === key) as Attribute;
   const base = character.attrs[key];
   const bonus = attrBonus(character, key);
+  const gear = gearEffectsForCharacter(character)[key];
+  const combinedBonus = bonus + (gear?.value ?? 0);
   const total = attrTotal(character, key);
-  const bonusLine = bonus === 0 ? `Total ${total} (base ${base})` : `Total ${total} (base ${base}, bonus ${signed(bonus)})`;
+  const bonusLine =
+    combinedBonus === 0
+      ? `Total ${total} (base ${base})`
+      : `Total ${total} (base ${base}, bonus ${signed(combinedBonus)})`;
+  const lines = [...attrEffectText(key, total), bonusLine];
+  if (gear) {
+    lines.push(`From ${gear.itemName}: ${signed(gear.value)} ${attr.name}`);
+    for (const sup of gear.suppressed) {
+      lines.push(`Suppressed: ${signed(sup.value)} ${attr.name} from ${sup.itemName} (higher bonus active)`);
+    }
+  }
   return {
     icon: '',
     name: attr.name,
     description: attrMeaning(key),
-    lines: [...attrEffectText(key, total), bonusLine],
+    lines,
     wiki: null,
   };
 }
@@ -106,6 +120,21 @@ export function statInspectable(character: Character, level: number, label: stri
       lines.push(`From Intellect: ${signed(2 * d('int'))} (Intellect ${total('int')})`);
       lines.push(`From Resolve: ${signed(2 * d('res'))} (Resolve ${total('res')})`);
       break;
+  }
+  const defenseKey = label.toLowerCase();
+  if (
+    defenseKey === 'deflection' ||
+    defenseKey === 'fortitude' ||
+    defenseKey === 'reflex' ||
+    defenseKey === 'will'
+  ) {
+    const gear = gearEffectsForCharacter(character)[defenseKey as DefenseKey];
+    if (gear) {
+      lines.push(`From ${gear.itemName}: ${signed(gear.value)} ${label}`);
+      for (const sup of gear.suppressed) {
+        lines.push(`Suppressed: ${signed(sup.value)} ${label} from ${sup.itemName} (higher bonus active)`);
+      }
+    }
   }
   return { icon: '', name, description: statDesc(label), lines, wiki: null };
 }
