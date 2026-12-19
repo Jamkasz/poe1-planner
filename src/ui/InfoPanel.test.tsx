@@ -325,6 +325,36 @@ describe('Slice 12 V2 lore routing and drawer', () => {
     expect(row).toHaveFocus();
   });
 
+  test('Escape from the card Wiki link returns focus to the opening row', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const row = screen.getByRole('button', { name: 'Pick Frenzy' });
+    await user.click(row);
+    const card = screen.getByRole('region', { name: 'Entry details' });
+    const link = within(card).getByRole('link', { name: 'Wiki' });
+    // Real path: Tab moves focus into the card's Wiki link, then Escape closes the card.
+    act(() => { row.focus(); });
+    await user.keyboard('{Tab}');
+    expect(link).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    expect(row).toHaveFocus();
+  });
+
+  test('Escape from a card opened from a dropdown option returns focus to the combobox', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const trigger = screen.getByLabelText('Class');
+    await user.click(trigger);
+    const option = within(screen.getByRole('listbox', { name: 'Class' })).getByRole('option', { name: /^Fighter/ });
+    await user.hover(option);
+    const card = screen.getByRole('region', { name: 'Entry details' });
+    expect(card).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Entry details' })).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
   test('Tab from a long card or its row reaches its Wiki link', async () => {
     const user = userEvent.setup();
     render(<App />);

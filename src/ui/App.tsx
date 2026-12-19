@@ -267,13 +267,24 @@ function App() {
       if (event.key !== 'Escape') return;
       if (shortOpen) {
         const anchor = lastShortAnchor.current;
-        // A card opened from a listbox/combobox is left to that widget's own Escape handling.
+        const active = document.activeElement as HTMLElement | null;
+        const focusInCard = !!active?.closest('.info-card');
+        // A listbox/combobox owns Escape for its own options (close list, return to trigger).
+        // But if focus moved into the card (e.g. Tab to the Wiki link), this handler must
+        // return focus to the opening anchor instead of leaving it on a removed node (body).
         const ownedByList = !!(anchor?.isConnected && (anchor.closest('[role="listbox"]') || anchor.getAttribute('role') === 'combobox'));
         closeShort();
-        // Return focus to the row or control that opened the card. A missing anchor falls back.
-        if (!ownedByList && anchor?.isConnected) {
-          anchor.focus({ preventScroll: true });
+        if (anchor?.isConnected && (!ownedByList || focusInCard)) {
+          // Mark the return as programmatic so the anchor's focus handler does not reopen the card.
+          lastChange.current = Date.now();
+          if (ownedByList && focusInCard) {
+            const trigger = anchor.closest<HTMLElement>('.popwrap')?.querySelector<HTMLElement>('[role="combobox"]');
+            (trigger ?? anchor).focus({ preventScroll: true });
+          } else {
+            anchor.focus({ preventScroll: true });
+          }
           event.stopPropagation();
+          event.preventDefault();
         }
         return;
       }
